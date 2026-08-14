@@ -1,0 +1,62 @@
+<div class="dialog-content dx3rd-roll-type-select">
+  {{#if showConditionFearNotice}}
+  <p class="dx3rd-condition-fear-notice" role="status">{{{conditionFearAccuracyNotice}}}</p>
+  {{/if}}
+  {{#if showUrgeDistasteNotice}}
+  <p class="dx3rd-condition-fear-notice" role="status">{{localize "DX3rd.Conditions.UrgeDistasteModifyNotice"}}</p>
+  {{/if}}
+  {{#if showHorrorDependenceNotice}}
+  <p class="dx3rd-condition-fear-notice" role="status">{{localize "DX3rd.Conditions.HorrorDependenceDiceNotice"}}</p>
+  {{/if}}
+  {{#if showMadnessParanoiaNotice}}
+  <p class="dx3rd-condition-fear-notice" role="status">{{localize "DX3rd.Conditions.MadnessParanoiaDiceNotice"}}</p>
+  {{/if}}
+  {{#if showStealthTargetNotice}}
+  {{{stealthTargetNoticeHtml}}}
+  {{/if}}
+  <div class="dx3rd-roll-type-select__stats">
+    <div class="dx3rd-roll-type-select__stat-grid dx3rd-roll-type-select__stat-grid--head">
+      <span class="dx3rd-roll-type-select__stat-h">{{localize "DX3rd.Attributes.Dice"}}</span>
+      <span class="dx3rd-roll-type-select__stat-h">{{localize "DX3rd.Attributes.Critical"}}</span>
+      <span class="dx3rd-roll-type-select__stat-h">{{localize "DX3rd.Attributes.Modify"}}</span>
+    </div>
+    <div class="dx3rd-roll-type-select__stat-grid dx3rd-roll-type-select__stat-grid--current">
+      <span class="dx3rd-roll-type-select__stat-current" data-dx3rd-stat="dice">{{diceCurrent}}</span>
+      <span class="dx3rd-roll-type-select__stat-current" data-dx3rd-stat="critical">{{criticalCurrent}}</span>
+      <span class="dx3rd-roll-type-select__stat-current" data-dx3rd-stat="add">{{addCurrent}}</span>
+    </div>
+    <div class="dx3rd-roll-type-select__stat-grid dx3rd-roll-type-select__stat-grid--adjust">
+      <input type="number" step="any" class="dx3rd-roll-type-select__adjust" name="dx3rd-roll-adjust-dice" />
+      <input type="number" step="any" class="dx3rd-roll-type-select__adjust" name="dx3rd-roll-adjust-critical" />
+      <input type="number" step="any" class="dx3rd-roll-type-select__adjust" name="dx3rd-roll-adjust-modify" />
+    </div>
+    <div class="dx3rd-roll-type-select__difficulty">
+      <label class="dx3rd-roll-type-select__stat-h dx3rd-roll-type-select__difficulty-head" for="dx3rd-roll-difficulty-input">{{localize "DX3rd.CommonData.Difficulty"}}</label>
+      <input
+        type="text"
+        class="dx3rd-roll-type-select__difficulty-input"
+        name="dx3rd-roll-difficulty"
+        id="dx3rd-roll-difficulty-input"
+        autocomplete="off"
+        value="{{defaultDifficulty}}"
+      />
+    </div>
+  </div>
+  <div class="dx3rd-roll-type-select__buttons" role="group" aria-label="{{localize "DX3rd.CommonData.RollType"}}">
+    {{#if showRollTypeMajor}}
+    <button type="button" class="dx3rd-roll-type-select__btn" data-roll-type="major">{{localize "DX3rd.Timings.Major"}}</button>
+    {{/if}}
+    {{#if showRollTypeReaction}}
+    <button type="button" class="dx3rd-roll-type-select__btn" data-roll-type="reaction">{{localize "DX3rd.Timings.Reaction"}}</button>
+    {{/if}}
+    {{#if showRollTypeDodge}}
+    <button type="button" class="dx3rd-roll-type-select__btn" data-roll-type="dodge">{{localize "DX3rd.Dodge"}}</button>
+    {{/if}}
+    {{#if showRollTypeUrge}}
+    <button type="button" class="dx3rd-roll-type-select__btn" data-roll-type="urge">{{localize "DX3rd.NarrativeRoll.ImpulseCheck"}}</button>
+    {{/if}}
+    {{#if showRollTypeFear}}
+    <button type="button" class="dx3rd-roll-type-select__btn" data-roll-type="fear">{{localize "DX3rd.NarrativeRoll.FearCheck"}}</button>
+    {{/if}}
+  </div>
+</div>

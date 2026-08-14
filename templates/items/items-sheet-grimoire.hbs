@@ -1,0 +1,211 @@
+<div class="dx3rd-fvtt {{cssClass}} dx3rd-item-sheet grimoire-sheet">
+  <div class="dx3rd-sheet-wrapper">
+    <button type="button" style="display: none;">Input Button Click bypass</button>
+
+    <section class="dx3rd-sheet-top" aria-label="{{localize 'DX3rd.Items.Grimoire'}}">
+      <div class="dx3rd-sheet-top__icon">
+        <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{dx3rdItemNameSheet item.name}}" alt="" />
+      </div>
+      <div class="dx3rd-sheet-top__name-block">
+        <label class="dx3rd-sheet-top__name-label">{{localize "DX3rd.Name"}}</label>
+        {{#if editable}}
+          <input class="dx3rd-sheet-top__name-field" type="text" name="name" value="{{item.name}}" />
+        {{else}}
+          <span class="dx3rd-sheet-top__name-readonly">{{{dx3rdItemNameRubyHtml item.name}}}</span>
+        {{/if}}
+      </div>
+    </section>
+
+    <nav class="sheet-tabs tabs dx3rd-sheet-tabs" data-group="grimoire" aria-label="{{localize 'DX3rd.Items.Grimoire'}}">
+      <a class="item active" data-tab="detail">{{localize "Basic.Detail"}}</a>
+      <a class="item" data-tab="spell">{{localize "DX3rd.Items.Spell"}}</a>
+    </nav>
+
+    <section
+      class="dx3rd-sheet-tab-panel dx3rd-sheet-tab-panel--detail active"
+      data-group="grimoire"
+      data-tab="detail"
+      aria-label="{{localize 'Basic.Detail'}}"
+    >
+      <div class="dx3rd-detail-grid" role="group" aria-label="{{localize 'Basic.Detail'}}">
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "Basic.Type"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            <span class="dx3rd-detail-readonly">{{localize "DX3rd.Items.Grimoire"}}</span>
+          </div>
+        </div>
+
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Items.GrimoireDifficulty"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <input
+                class="dx3rd-detail-input"
+                type="text"
+                name="system.grimoireDifficulty"
+                value="{{system.grimoireDifficulty}}"
+                data-dtype="String"
+                aria-label="{{localize 'DX3rd.Items.GrimoireDifficulty'}}"
+              />
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{#if system.grimoireDifficulty}}{{system.grimoireDifficulty}}{{else}}-{{/if}}</span>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Items.SellStock"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <div class="dx3rd-detail-split">
+                <input
+                  class="dx3rd-detail-split__input dx3rd-detail-split__input--text"
+                  type="text"
+                  name="system.sell.value"
+                  value="{{system.sell.value}}"
+                  data-dtype="String"
+                />
+                <span class="dx3rd-detail-split__sep">/</span>
+                <input
+                  class="dx3rd-detail-split__input dx3rd-detail-split__input--text"
+                  type="text"
+                  name="system.stock.value"
+                  value="{{system.stock.value}}"
+                  data-dtype="String"
+                />
+              </div>
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{system.sell.value}} / {{system.stock.value}}</span>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.CommonData.ExpCost"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <input
+                class="dx3rd-detail-input"
+                type="number"
+                name="system.expCost"
+                value="{{system.expCost}}"
+                data-dtype="Number"
+                min="0"
+                step="1"
+                aria-label="{{localize 'DX3rd.CommonData.ExpCost'}}"
+              />
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{system.expCost}}</span>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+
+      <section class="dx3rd-desc" aria-label="{{localize 'DX3rd.Description'}}">
+        <div class="dx3rd-desc__head">
+          <div class="dx3rd-desc__head-left">
+            <span class="dx3rd-desc__label">{{localize "DX3rd.Items.Buy"}}</span>
+            {{#if canUpdateItem}}
+              <input
+                type="checkbox"
+                class="weapon-buy-checkbox"
+                name="system.buy"
+                {{#if system.buy}}checked{{/if}}
+                data-dtype="Boolean"
+              />
+            {{else}}
+              <input type="checkbox" class="weapon-buy-checkbox" disabled {{#if system.buy}}checked{{/if}} />
+            {{/if}}
+          </div>
+          <span class="dx3rd-desc__head-center">{{localize "DX3rd.Description"}}</span>
+          <div class="dx3rd-desc__head-right" aria-hidden="true"></div>
+        </div>
+        {{#if editable}}
+          {{#if descriptionField}}
+            {{{descriptionField}}}
+          {{else}}
+            <p class="notification error">{{localize "DX3rd.Error.EditorUnavailable"}}</p>
+          {{/if}}
+        {{else}}
+          <div class="dx3rd-desc__view editor-content">{{{enrichedDescription}}}</div>
+        {{/if}}
+      </section>
+    </section>
+
+    <section
+      class="dx3rd-sheet-tab-panel dx3rd-sheet-tab-panel--spell"
+      data-group="grimoire"
+      data-tab="spell"
+      aria-label="{{localize 'DX3rd.Items.Spell'}}"
+    >
+      <div class="dx3rd-grimoire-spell-tab">
+        {{#if editable}}
+          <div class="dx3rd-grimoire-spell-search">
+            <input
+              id="dx3rd-grimoire-spell-search-{{item.id}}"
+              type="search"
+              class="dx3rd-grimoire-spell-search-input"
+              placeholder="{{localize 'Basic.SearchByNamePlaceholder'}}"
+              autocomplete="off"
+              aria-label="{{localize 'DX3rd.Items.GrimoireSpellSearch'}}"
+            />
+            <ul class="dx3rd-grimoire-spell-search-results" aria-live="polite" hidden></ul>
+          </div>
+        {{/if}}
+
+        <div class="dx3rd-grimoire-spell-linked">
+          <div class="dx3rd-detail-cell__head dx3rd-grimoire-spell-linked-section-head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Items.Spell"}}</span>
+          </div>
+          <div class="dx3rd-grimoire-spell-linked-section-body">
+            {{#if grimoireSpellRows.length}}
+              <ol class="dx3rd-grimoire-spell-linked-list">
+                {{#each grimoireSpellRows}}
+                  <li class="dx3rd-grimoire-spell-linked-row" data-uuid="{{uuid}}">
+                    <img class="dx3rd-grimoire-spell-linked-icon" src="{{img}}" alt="" />
+                    <div class="dx3rd-grimoire-spell-linked-body">
+                      <div class="dx3rd-grimoire-spell-linked-name-row">
+                        <span class="dx3rd-grimoire-spell-linked-name{{#if missing}} dx3rd-grimoire-spell-missing{{/if}}">{{name}}</span>
+                      </div>
+                      {{#unless missing}}
+                        <div class="dx3rd-item-meta dx3rd-grimoire-spell-linked-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{spelltype spelltype}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timing timing}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Spells.InvokeValue"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{invokeValue}}{{#ifNotEquals evocationValue "-"}}/{{evocationValue}}{{/ifNotEquals}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Encroach"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{encroachValue}}</span>
+                        </div>
+                      {{/unless}}
+                    </div>
+                    {{#if ../editable}}
+                      <button
+                        type="button"
+                        class="dx3rd-grimoire-spell-remove-btn"
+                        data-tooltip="Basic.Delete"
+                        aria-label="{{localize 'Basic.Delete'}}"
+                      >
+                        <i class="fas fa-trash" aria-hidden="true"></i>
+                      </button>
+                    {{/if}}
+                  </li>
+                {{/each}}
+              </ol>
+            {{else}}
+              <p class="dx3rd-grimoire-spell-linked-empty">{{localize "DX3rd.Items.GrimoireSpellLinkedEmpty"}}</p>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,107 @@
+<div class="dialog-content">
+  {{#if showMoveBattleFull}}
+  <table class="dx3rd-fvtt-ability-table dx3rd-fvtt-ability-table--npc dx3rd-fvtt-ability-table--move-battle-full">
+    <tr>
+      <td class="dx3rd-npc-move-row-label-cell"></td>
+      <td>{{colTotalLabel}}</td>
+      <td>{{colBaseLabel}}</td>
+      <td>{{colItemLabel}}</td>
+    </tr>
+    <tr>
+      <td class="dx3rd-npc-move-row-label-cell">{{rowBattleMoveLabel}}</td>
+      <td>
+        <input type="number" id="npc-attr-setting-total" class="text ability-input-box auto-sign" value="{{totalValue}}" data-dtype="number" step="1" disabled tabindex="-1" aria-label="{{rowBattleAriaLabel}}">
+      </td>
+      <td>
+        <input
+          type="number"
+          id="npc-attr-setting-base-input"
+          class="text ability-input-box auto-sign"
+          value="{{baseValue}}"
+          data-dtype="number"
+          step="1"
+          aria-label="{{colBaseLabel}}"
+          {{#unless canEdit}}disabled tabindex="-1"{{/unless}}
+        >
+      </td>
+      <td>
+        <input type="number" id="npc-attr-setting-item" class="text ability-input-box auto-sign" value="{{itemBonus}}" data-dtype="number" step="1" disabled tabindex="-1" aria-label="{{colItemLabel}}">
+      </td>
+    </tr>
+    <tr>
+      <td class="dx3rd-npc-move-row-label-cell">{{rowFullMoveLabel}}</td>
+      <td>
+        <input type="number" id="npc-attr-setting-full-total" class="text ability-input-box auto-sign" value="{{fullTotalValue}}" data-dtype="number" step="1" disabled tabindex="-1" aria-label="{{rowFullAriaLabel}}">
+      </td>
+      <td>
+        <input
+          type="number"
+          id="npc-attr-setting-full-base"
+          class="text ability-input-box auto-sign"
+          value="{{fullBaseValue}}"
+          data-dtype="number"
+          step="1"
+          disabled
+          tabindex="-1"
+          aria-label="{{fullBaseAriaLabel}}"
+        >
+      </td>
+      <td>
+        <input type="number" id="npc-attr-setting-full-item" class="text ability-input-box auto-sign" value="{{fullItemBonus}}" data-dtype="number" step="1" disabled tabindex="-1" aria-label="{{colItemLabel}}">
+      </td>
+    </tr>
+  </table>
+  {{else}}
+  <table class="dx3rd-fvtt-ability-table dx3rd-fvtt-ability-table--npc{{#if showEvasionActive}} dx3rd-fvtt-ability-table--evasion{{/if}}">
+    <tr>
+      <td>{{colTotalLabel}}</td>
+      <td>{{colBaseLabel}}</td>
+      <td>{{colItemLabel}}</td>
+      {{#if showEvasionActive}}
+      <td>{{evasionActiveColLabel}}</td>
+      {{/if}}
+    </tr>
+    <tr>
+      <td>
+        <input type="number" id="npc-attr-setting-total" class="text ability-input-box auto-sign" value="{{totalValue}}" data-dtype="number" step="1" disabled tabindex="-1" aria-label="{{colTotalLabel}}">
+      </td>
+      <td>
+        <input
+          type="number"
+          id="npc-attr-setting-base-input"
+          class="text ability-input-box auto-sign"
+          value="{{baseValue}}"
+          data-dtype="number"
+          step="1"
+          aria-label="{{colBaseLabel}}"
+          {{#unless canEdit}}disabled tabindex="-1"{{/unless}}
+        >
+      </td>
+      <td>
+        <input type="number" id="npc-attr-setting-item" class="text ability-input-box auto-sign" value="{{itemBonus}}" data-dtype="number" step="1" disabled tabindex="-1" aria-label="{{colItemLabel}}">
+      </td>
+      {{#if showEvasionActive}}
+      <td class="dx3rd-npc-evasion-active-cell">
+        <input
+          type="checkbox"
+          id="npc-attr-setting-evasion-active"
+          {{#if evasionActive}}checked{{/if}}
+          {{#unless canEdit}}disabled tabindex="-1"{{/unless}}
+          data-dtype="Boolean"
+          aria-label="{{evasionActiveColLabel}}"
+        />
+      </td>
+      {{/if}}
+    </tr>
+  </table>
+  {{/if}}
+
+  <div class="dialog-buttons">
+    <button type="button" class="dialog-button" data-button="save" {{#unless canEdit}}disabled tabindex="-1"{{/unless}}>
+      <i class="fas fa-save"></i> {{localize "Basic.Save"}}
+    </button>
+    <button type="button" class="dialog-button" data-button="cancel">
+      <i class="fas fa-times"></i> {{localize "Basic.Cancel"}}
+    </button>
+  </div>
+</div>

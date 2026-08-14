@@ -1,0 +1,79 @@
+<div class="dx3rd-fvtt {{cssClass}} dx3rd-item-sheet record-sheet">
+  <div class="dx3rd-sheet-wrapper">
+    <button type="button" style="display: none;">Input Button Click bypass</button>
+
+    <section class="dx3rd-sheet-top" aria-label="{{localize 'DX3rd.Items.Record'}}">
+      <div class="dx3rd-sheet-top__icon">
+        <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{dx3rdItemNameSheet item.name}}" alt="" />
+      </div>
+      <div class="dx3rd-sheet-top__name-block">
+        <label class="dx3rd-sheet-top__name-label">{{localize "DX3rd.Name"}}</label>
+        {{#if editable}}
+          <input class="dx3rd-sheet-top__name-field" type="text" name="name" value="{{item.name}}" />
+        {{else}}
+          <span class="dx3rd-sheet-top__name-readonly">{{{dx3rdItemNameRubyHtml item.name}}}</span>
+        {{/if}}
+      </div>
+    </section>
+
+    <section class="record-sheet__detail" role="group" aria-label="{{localize 'DX3rd.Items.Record'}}">
+      <div class="dx3rd-detail-grid dx3rd-detail-grid--cols2 dx3rd-detail-grid--gap6" role="group">
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Record.ExpAppend"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <input
+                class="dx3rd-detail-input"
+                type="number"
+                name="system.exp"
+                value="{{system.exp}}"
+                data-dtype="Number"
+                step="1"
+              />
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{system.exp}}</span>
+            {{/if}}
+          </div>
+        </div>
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Record.EcroachmentIncrease"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <input
+                class="dx3rd-detail-input"
+                type="number"
+                name="system.encroach.init"
+                value="{{system.encroach.init}}"
+                data-dtype="Number"
+                step="1"
+              />
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{system.encroach.init}}</span>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dx3rd-desc" aria-label="{{localize 'DX3rd.Description'}}">
+      <div class="dx3rd-desc__head">
+        <div class="dx3rd-desc__head-left"></div>
+        <span class="dx3rd-desc__head-center">{{localize "DX3rd.Description"}}</span>
+        <div class="dx3rd-desc__head-right"></div>
+      </div>
+      {{#if editable}}
+        {{#if descriptionField}}
+          {{{descriptionField}}}
+        {{else}}
+          <p class="notification error">{{localize "DX3rd.Error.EditorUnavailable"}}</p>
+        {{/if}}
+      {{else}}
+        <div class="dx3rd-desc__view editor-content">{{{enrichedDescription}}}</div>
+      {{/if}}
+    </section>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+{{!--
+  콤보 전용: 액터가 보유한 이펙트(power) 연결. 마도서 술식/무기 슬롯과 유사하나 partial·클래스는 별도.
+  순서: 검색 → 목록
+--}}
+<div class="dx3rd-combo-powers-tab">
+  {{#if editable}}
+    <div class="dx3rd-combo-powers-search">
+      <input
+        type="search"
+        class="dx3rd-combo-powers-search-input"
+        placeholder="{{localize 'Basic.SearchByNamePlaceholder'}}"
+        autocomplete="off"
+        aria-label="{{localize 'DX3rd.Combo.PowerSearch'}}"
+      />
+      <ul class="dx3rd-combo-powers-search-results" aria-live="polite" hidden></ul>
+    </div>
+  {{/if}}
+
+  <div class="dx3rd-combo-powers-linked">
+    <div class="dx3rd-detail-cell__head dx3rd-combo-powers-section-head">
+      <span class="dx3rd-detail-label">{{localize "DX3rd.Combo.PowersLinked"}}</span>
+    </div>
+    <div class="dx3rd-combo-powers-section-body">
+      {{#if comboPowerRows.length}}
+        <ol class="dx3rd-combo-powers-list">
+          {{#each comboPowerRows}}
+            <li class="dx3rd-combo-powers-row" data-item-id="{{id}}">
+              <img class="dx3rd-combo-powers-icon" src="{{img}}" alt="" />
+              <div class="dx3rd-combo-powers-body">
+                <div class="dx3rd-combo-powers-name-row">
+                  <span class="dx3rd-combo-powers-name{{#if missing}} dx3rd-combo-powers-missing{{/if}}">{{name}}</span>
+                </div>
+                {{#unless missing}}
+                  <div class="dx3rd-item-meta dx3rd-combo-powers-meta">
+                    <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Level"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{level}}</span>
+                    <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                    <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timingLabel}}</span>
+                    <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                    <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillLabel}}</span>
+                    <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                    <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Target"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{target}}</span>
+                    <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                    <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Range"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{range}}</span>
+                    <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                    <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Encroach"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{encroachCost}}</span>
+                    <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                    <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Limit"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{limit}}</span>
+                  </div>
+                {{/unless}}
+              </div>
+              {{#if @root.editable}}
+                <button
+                  type="button"
+                  class="dx3rd-combo-powers-remove-btn"
+                  data-item-id="{{id}}"
+                  data-tooltip="DX3rd.Combo.PowerRemove"
+                  aria-label="{{localize 'DX3rd.Combo.PowerRemove'}}"
+                >
+                  <i class="fas fa-trash" aria-hidden="true"></i>
+                </button>
+              {{/if}}
+            </li>
+          {{/each}}
+        </ol>
+      {{/if}}
+    </div>
+  </div>
+</div>

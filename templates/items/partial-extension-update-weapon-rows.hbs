@@ -1,0 +1,86 @@
+{{#if extensionUpdateWeaponRows.length}}
+<div
+  class="dx3rd-ext-feature-block dx3rd-ext-update-weapon-rows"
+  role="group"
+  aria-label="{{localize 'DX3rd.Extension.AddFeatureUpdateWeapon'}}"
+>
+  {{#each extensionUpdateWeaponRows}}
+    <div class="dx3rd-ext-update-weapon-card" data-extension-feature-index="{{idx}}">
+      <input type="hidden" name="system.extension.features.{{idx}}.id" value="{{row.id}}" />
+      <input type="hidden" name="system.extension.features.{{idx}}.kind" value="updateWeapon" />
+      <input type="hidden" name="system.extension.features.{{idx}}.timing" value="immediate" />
+
+      <div class="dx3rd-ext-reset-header dx3rd-ext-update-weapon-header" role="group" aria-label="{{localize 'DX3rd.Extension.AddFeatureUpdateWeapon'}}">
+        <div class="dx3rd-ext-reset-header__left" aria-hidden="true"></div>
+        <div class="dx3rd-ext-reset-header__title">{{localize "DX3rd.Extension.AddFeatureUpdateWeapon"}}</div>
+        <div class="dx3rd-ext-reset-header__right">
+          {{#if @root.editable}}
+            <button
+              type="button"
+              class="white-btn dx3rd-ext-update-weapon-header__delete"
+              data-action="dx3rd-ext-remove-feature"
+              data-index="{{idx}}"
+              aria-label="{{localize 'Basic.Delete'}}"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="dx3rd-ext-update-weapon-body" role="group" aria-label="{{localize 'DX3rd.Extension.AddFeatureUpdateWeapon'}}">
+        <div class="item-option-rows item-extension-rows">
+          {{!-- 1행: 수정치 · 공격력 --}}
+          <div class="item-option-row item-option-row--grid16 dx3rd-ext-update-weapon-row1">
+            <div class="item-option-field item-option-field--g16-s8">
+              <span class="item-option-label">{{localize "DX3rd.Attributes.Modify"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.modify" value="{{row.modify}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.modify}}</span>
+                {{/if}}
+              </div>
+            </div>
+            <div class="item-option-field item-option-field--g16-s8">
+              <span class="item-option-label">{{localize "DX3rd.Attributes.Attack"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.attack" value="{{row.attack}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.attack}}</span>
+                {{/if}}
+              </div>
+            </div>
+          </div>
+
+          {{!-- 2행: 가드 · 사정거리 --}}
+          <div class="item-option-row item-option-row--grid16 dx3rd-ext-update-weapon-row2">
+            <div class="item-option-field item-option-field--g16-s8">
+              <span class="item-option-label">{{localize "DX3rd.Attributes.Guard"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.guard" value="{{row.guard}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.guard}}</span>
+                {{/if}}
+              </div>
+            </div>
+            <div class="item-option-field item-option-field--g16-s8">
+              <span class="item-option-label">{{localize "DX3rd.CommonData.Range"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.range" value="{{row.range}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.range}}</span>
+                {{/if}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{/each}}
+</div>
+{{/if}}
+

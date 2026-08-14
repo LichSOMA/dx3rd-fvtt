@@ -1,0 +1,207 @@
+/* DX3rd Action UI (non-combat) — based on double-cross-3rd combat-ui.css side control look */
+
+#dx3rd-action-ui-side-control.dx3rd-action-ui-side-control {
+  position: fixed;
+  bottom: 44px;
+  z-index: 80;
+  pointer-events: none;
+  font-family: var(--dx3rd-font-ui, var(--font-primary));
+}
+
+#dx3rd-action-ui-side-control.hidden {
+  display: none;
+}
+
+.dx3rd-action-ui-side-control__buttons {
+  min-width: 180px;
+  max-width: 180px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+  font-family: var(--dx3rd-font-ui, var(--font-primary)) !important;
+}
+
+.dx3rd-action-ui-side-control__btn {
+  background: var(--color-cool-5, #0b0a13);
+  color: #ffffff;
+  border: none !important;
+  box-shadow: 0 0 0 1px rgba(68, 68, 68, 0.6) !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  padding: 10px 12px;
+  cursor: pointer;
+  text-align: center;
+  font-family: var(--dx3rd-font-ui, var(--font-primary)) !important;
+  font-size: 12px;
+  font-weight: bold;
+  transition: all 0.2s;
+  width: 100%;
+  transform: skewX(-20deg);
+  opacity: 0.7;
+}
+
+.dx3rd-action-ui-side-control__btn:hover {
+  color: #ffbb00;
+  opacity: 1;
+  transform: skewX(-20deg) translateX(-15px) scale(1.05);
+  box-shadow: 0 0 0 1px rgba(68, 68, 68, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 0, 0, 0.35) !important;
+}
+
+/* 비전투: 펼치기/접기 토글(1차 메뉴 표시 전) */
+.dx3rd-action-ui-side-control__btn.dx3rd-action-ui-side-control__btn--expand-toggle {
+  opacity: 0.88;
+  border-left: 3px solid rgba(255, 187, 0, 0.75) !important;
+}
+
+/* 펼치기: green */
+.dx3rd-action-ui-side-control__btn.dx3rd-action-ui-side-control__btn--expand-toggle-expand {
+  border-left-color: rgba(46, 204, 113, 0.85) !important;
+}
+
+/* 접기: red */
+.dx3rd-action-ui-side-control__btn.dx3rd-action-ui-side-control__btn--expand-toggle-collapse {
+  border-left-color: rgba(231, 76, 60, 0.85) !important;
+}
+
+/* 타이터스 로이스: 미호버 시에도 붉은 테·글로우(레이어·블러·불투명도 강화) */
+.dx3rd-action-ui-side-control__btn.dx3rd-action-ui-side-control__btn--lois-titus {
+  text-shadow:
+    0 0 2px rgba(255, 200, 210, 1),
+    0 0 4px rgba(240, 90, 105, 0.95),
+    0 0 8px rgba(220, 53, 69, 0.85),
+    0 0 14px rgba(185, 35, 55, 0.7),
+    0 0 22px rgba(130, 20, 40, 0.55),
+    0 0 32px rgba(80, 10, 25, 0.4),
+    2px 0 0 rgba(220, 53, 69, 0.7),
+    -2px 0 0 rgba(220, 53, 69, 0.7),
+    0 2px 0 rgba(180, 40, 55, 0.65),
+    0 -2px 0 rgba(255, 210, 220, 0.55),
+    1px 1px 0 rgba(160, 30, 45, 0.5),
+    -1px -1px 0 rgba(255, 180, 190, 0.45);
+}
+
+.dx3rd-action-ui-side-control__btn.dx3rd-action-ui-side-control__btn--lois-titus:hover {
+  color: #dc3545;
+  text-shadow: none;
+  box-shadow: 0 0 0 1px rgba(68, 68, 68, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 22px rgba(220, 53, 69, 0.65), 0 0 34px rgba(180, 30, 50, 0.45) !important;
+}
+
+/* 버튼 전환 애니메이션 (double-cross-3rd side control 느낌) */
+.dx3rd-action-ui-side-control__btn.slide-out-fade-out {
+  animation: dx3rdActionUiSlideOutFadeOut 0.2s ease-out forwards;
+}
+
+@keyframes dx3rdActionUiSlideOutFadeOut {
+  from {
+    opacity: 0.7;
+    transform: skewX(-20deg) translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: skewX(-20deg) translateX(50px);
+  }
+}
+
+.dx3rd-action-ui-side-control__btn.slide-in-fade-in {
+  animation: dx3rdActionUiSlideInFadeIn 0.2s ease-out forwards;
+  opacity: 0;
+  transform: skewX(-20deg) translateX(50px);
+}
+
+@keyframes dx3rdActionUiSlideInFadeIn {
+  from {
+    opacity: 0;
+    transform: skewX(-20deg) translateX(50px);
+  }
+  to {
+    opacity: 0.7;
+    transform: skewX(-20deg) translateX(0);
+  }
+}
+
+/* Window */
+.dx3rd-action-ui-window {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 250px;
+  max-width: 420px;
+  background: #1a1a1a;
+  border: 2px solid #444;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+  z-index: 10000;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: auto;
+}
+
+.dx3rd-action-ui-window-open {
+  opacity: 1;
+}
+
+.dx3rd-action-ui-window__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 40px;
+  padding: 0 15px;
+  background: #2a2a2a;
+  border-bottom: 1px solid #444;
+  border-radius: 6px 6px 0 0;
+}
+
+.dx3rd-action-ui-window__header h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.dx3rd-action-ui-window__close {
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.dx3rd-action-ui-window__close:hover {
+  color: #ff4444;
+}
+
+.dx3rd-action-ui-window__content {
+  padding: 15px;
+}
+
+.dx3rd-action-ui-window__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dx3rd-action-ui-window__btn {
+  background: #2a2a2a;
+  color: #ffffff;
+  border: 1px solid #444;
+  padding: 12px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.dx3rd-action-ui-window__btn:hover {
+  background: #3a3a3a;
+  border-color: #666;
+}
+

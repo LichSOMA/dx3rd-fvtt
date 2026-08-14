@@ -1,0 +1,23 @@
+<div class="dialog-content dx3rd-lois-s3-power-dialog">
+  {{#if hasRows}}
+    <div class="dx3rd-lois-s3-power-dialog__rows">
+      {{#each rows}}
+        <div class="dx3rd-lois-s3-power-dialog__row">
+          <label class="dx3rd-lois-s3-power-dialog__pick">
+            <img class="dx3rd-lois-s3-power-dialog__img" src="{{img}}" alt="" />
+            <span class="dx3rd-lois-s3-power-dialog__name">{{name}}</span>
+            <input type="checkbox" class="dx3rd-lois-s3-power-dialog__check" data-item-id="{{id}}" />
+          </label>
+        </div>
+      {{/each}}
+    </div>
+
+    <footer class="dx3rd-lois-s3-power-dialog__footer">
+      <button type="button" class="dx3rd-lois-s3-power-dialog__confirm" data-action="confirm">
+        {{confirmLabel}}
+      </button>
+    </footer>
+  {{else}}
+    <p class="dx3rd-lois-s3-power-dialog__empty">{{emptyLabel}}</p>
+  {{/if}}
+</div>

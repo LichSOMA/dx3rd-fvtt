@@ -1,0 +1,24 @@
+<div class="lois-sublimation-dialog">
+  {{#if hasChoices}}
+    <div class="lois-sublimation-dialog__body">
+      {{#each sections}}
+        {{#unless @first}}
+          <div class="lois-sublimation-dialog__sep" role="separator" aria-hidden="true"></div>
+        {{/unless}}
+        <div class="lois-sublimation-dialog__section" role="list">
+          {{#each choices}}
+            <button
+              type="button"
+              class="lois-sublimation-dialog__choice{{#if disabled}} lois-sublimation-dialog__choice--disabled{{/if}}"
+              data-choice-id="{{id}}"
+              role="listitem"
+              {{#if disabled}}aria-disabled="true" tabindex="-1"{{/if}}
+            >{{label}}</button>
+          {{/each}}
+        </div>
+      {{/each}}
+    </div>
+  {{else}}
+    <p class="lois-sublimation-dialog__empty">{{localize "Dialogs.LoisSublimation.NoChoices"}}</p>
+  {{/if}}
+</div>

@@ -1,0 +1,89 @@
+/* 판정 유형 선택 — D/C/M 미리보기 + 메이저 / 리액션 / 닷지 */
+
+.application.dx3rd-fvtt.roll-type-select-dialog .window-content.standard-form {
+  gap: 8px;
+}
+
+/* D/C/M + 난이도 한 덩어리 — 아래만 메이저/리액션/닷지와 간격 */
+.dx3rd-roll-type-select__stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-bottom: 14px;
+  gap: 6px;
+  align-items: center;
+}
+
+.dx3rd-roll-type-select__stat-grid--head {
+  margin-bottom: 4px;
+}
+
+.dx3rd-roll-type-select__stat-grid--current {
+  margin-bottom: 8px;
+}
+
+.dx3rd-roll-type-select__stat-h {
+  font-weight: 600;
+  text-align: center;
+}
+
+.dx3rd-roll-type-select__stat-current {
+  display: block;
+  text-align: center;
+  padding: 5px 6px;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.12);
+  min-height: 1.75rem;
+  box-sizing: border-box;
+}
+
+.dx3rd-roll-type-select__adjust {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.dx3rd-roll-type-select__difficulty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* 주사위/크리/수정 헤더(`.stat-h`)와 동일 굵기·가운데 정렬 */
+.dx3rd-roll-type-select__difficulty-head {
+  display: block;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  cursor: pointer;
+}
+
+.dx3rd-roll-type-select__difficulty-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.dx3rd-roll-type-select__buttons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* `majorOnly` — 메이저 버튼만 표시 */
+.dx3rd-roll-type-select--major-only .dx3rd-roll-type-select__btn[data-roll-type="major"] {
+  flex: 1 1 100%;
+}
+
+.dx3rd-roll-type-select__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 10px;
+  text-align: center;
+}

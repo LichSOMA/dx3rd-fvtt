@@ -1,0 +1,36 @@
+<form class="standard-form dx3rd-effect-refer-pick-dialog">
+  {{!-- 둘 다 효과 참조일 때 능력치를 위에 배치 --}}
+  {{#if showAbility}}
+  <div class="form-group dx3rd-effect-refer-pick-dialog__block">
+    <label for="dx3rd-effect-refer-ability">{{labelAbility}}</label>
+    <select
+      id="dx3rd-effect-refer-ability"
+      name="dx3rd-effect-refer-ability"
+      {{#unless hasAbilityOptions}}disabled{{/unless}}
+    >
+      {{#each abilityOptions}}
+      <option value="{{value}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  {{/if}}
+  {{#if showSkill}}
+  <div class="form-group dx3rd-effect-refer-pick-dialog__block">
+    <label for="dx3rd-effect-refer-skill">{{labelSkill}}</label>
+    <select
+      id="dx3rd-effect-refer-skill"
+      name="dx3rd-effect-refer-skill"
+      {{#unless hasSkillOptions}}disabled{{/unless}}
+    >
+      {{#each skillOptions}}
+      <option value="{{value}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  {{/if}}
+  <footer class="dialog-buttons flexrow">
+    <button type="button" data-action="confirm" class="dialog-button default" {{#unless canConfirm}}disabled{{/unless}}>
+      <i class="fas fa-check"></i> {{confirmLabel}}
+    </button>
+  </footer>
+</form>

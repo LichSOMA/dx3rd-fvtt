@@ -1,0 +1,356 @@
+<div class="dx3rd-fvtt {{cssClass}} dx3rd-item-sheet connection-sheet">
+  <div class="dx3rd-sheet-wrapper">
+    <button type="button" style="display: none;">Input Button Click bypass</button>
+
+    <section class="dx3rd-sheet-top" aria-label="{{localize 'DX3rd.Items.Connection'}}">
+      <div class="dx3rd-sheet-top__icon">
+        <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{dx3rdItemNameSheet item.name}}" alt="" />
+      </div>
+      <div class="dx3rd-sheet-top__name-block">
+        <label class="dx3rd-sheet-top__name-label">{{localize "DX3rd.Name"}}</label>
+        {{#if editable}}
+          <input class="dx3rd-sheet-top__name-field" type="text" name="name" value="{{item.name}}" />
+        {{else}}
+          <span class="dx3rd-sheet-top__name-readonly">{{{dx3rdItemNameRubyHtml item.name}}}</span>
+        {{/if}}
+      </div>
+    </section>
+
+    <nav class="sheet-tabs tabs dx3rd-sheet-tabs" data-group="connection" aria-label="{{localize 'DX3rd.Items.Connection'}}">
+      <a class="item active" data-tab="detail">{{localize "Basic.Detail"}}</a>
+      <a class="item" data-tab="option">{{localize "Basic.Effect"}}</a>
+    </nav>
+
+    <section
+      class="dx3rd-sheet-tab-panel dx3rd-sheet-tab-panel--detail active"
+      data-group="connection"
+      data-tab="detail"
+      aria-label="{{localize 'Basic.Detail'}}"
+    >
+      <div class="dx3rd-detail-grid" role="group" aria-label="{{localize 'Basic.Detail'}}">
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "Basic.Type"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            <span class="dx3rd-detail-readonly">{{localize "DX3rd.Items.Connection"}}</span>
+          </div>
+        </div>
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.CommonData.Skill"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <select class="dx3rd-detail-input" name="system.skill" data-dtype="String">
+                {{selectOptions connectionSkillSelectOptions selected=system.skill localize=false}}
+              </select>
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{connectionSkillLabel}}</span>
+            {{/if}}
+          </div>
+        </div>
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Items.SellStock"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <div class="dx3rd-detail-split">
+                <input
+                  class="dx3rd-detail-split__input dx3rd-detail-split__input--text"
+                  type="text"
+                  name="system.sell.value"
+                  value="{{system.sell.value}}"
+                  data-dtype="String"
+                />
+                <span class="dx3rd-detail-split__sep">/</span>
+                <input
+                  class="dx3rd-detail-split__input dx3rd-detail-split__input--text"
+                  type="text"
+                  name="system.stock.value"
+                  value="{{system.stock.value}}"
+                  data-dtype="String"
+                />
+              </div>
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{system.sell.value}} / {{system.stock.value}}</span>
+            {{/if}}
+          </div>
+        </div>
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.CommonData.ExpCost"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <input
+                class="dx3rd-detail-input"
+                type="number"
+                name="system.expCost"
+                value="{{system.expCost}}"
+                data-dtype="Number"
+                min="0"
+                step="1"
+                aria-label="{{localize 'DX3rd.CommonData.ExpCost'}}"
+              />
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{system.expCost}}</span>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+
+      <section class="dx3rd-desc" aria-label="{{localize 'DX3rd.Description'}}">
+        <div class="dx3rd-desc__head">
+          <div class="dx3rd-desc__head-left">
+            <span class="dx3rd-desc__label">{{localize "DX3rd.Items.Buy"}}</span>
+            {{#if canUpdateItem}}
+              <input
+                type="checkbox"
+                class="weapon-buy-checkbox"
+                name="system.buy"
+                {{#if system.buy}}checked{{/if}}
+                data-dtype="Boolean"
+              />
+            {{else}}
+              <input type="checkbox" class="weapon-buy-checkbox" disabled {{#if system.buy}}checked{{/if}} />
+            {{/if}}
+          </div>
+          <span class="dx3rd-desc__head-center">{{localize "DX3rd.Description"}}</span>
+          <div class="dx3rd-desc__head-right" aria-hidden="true"></div>
+        </div>
+        {{#if editable}}
+          {{#if descriptionField}}
+            {{{descriptionField}}}
+          {{else}}
+            <p class="notification error">{{localize "DX3rd.Error.EditorUnavailable"}}</p>
+          {{/if}}
+        {{else}}
+          <div class="dx3rd-desc__view editor-content">{{{enrichedDescription}}}</div>
+        {{/if}}
+      </section>
+    </section>
+
+    <section
+      class="dx3rd-sheet-tab-panel dx3rd-sheet-tab-panel--option"
+      data-group="connection"
+      data-tab="option"
+      aria-label="{{localize 'Basic.Effect'}}"
+    >
+      <div class="item-option-rows" role="group">
+        {{!-- 효과 사용 체크 없음: 1행은 실행 타이밍 · 해제만 --}}
+        <div class="item-option-row item-option-row--grid16">
+          <div class="item-option-field item-option-field--g16-s2 item-option-field--checkbox">
+            <span class="item-option-label">{{localize "DX3rd.CommonData.Active"}}</span>
+            <div class="item-option-control item-option-control--checkbox">
+              {{#if owner}}
+                <input
+                  type="checkbox"
+                  name="system.active.state"
+                  {{#if system.active.state}}checked{{/if}}
+                  data-dtype="Boolean"
+                  {{#if powerActiveLockedByDisable}}disabled{{/if}}
+                />
+              {{else}}
+                <input type="checkbox" disabled {{#if system.active.state}}checked{{/if}} />
+              {{/if}}
+            </div>
+          </div>
+          <div class="item-option-field item-option-field--g16-s7">
+            <span class="item-option-label">{{localize "DX3rd.CommonData.RunTiming"}}</span>
+            <div class="item-option-control">
+              <span class="dx3rd-detail-readonly item-option-readonly">{{itemRunTimingDisplayLabel}}</span>
+            </div>
+          </div>
+          <div class="item-option-field item-option-field--g16-s7">
+            <span class="item-option-label">{{localize "DX3rd.CommonData.Disable"}}</span>
+            <div class="item-option-control">
+              {{#if editable}}
+                <select class="dx3rd-detail-input item-option-input" name="system.disable" data-dtype="String">
+                  {{selectOptions itemDisableSelectOptions selected=system.disable localize=false}}
+                </select>
+              {{else}}
+                <span class="dx3rd-detail-readonly item-option-readonly">{{itemDisableLabel}}</span>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+
+        <div class="item-option-row item-option-row--grid16">
+          <div class="item-option-field item-option-field--g16-s8">
+            <span class="item-option-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+            <div class="item-option-control">
+              {{#if editable}}
+                <div class="dx3rd-detail-split item-option-split">
+                  <input
+                    class="dx3rd-detail-split__input"
+                    type="number"
+                    name="system.used.state"
+                    value="{{system.used.state}}"
+                    data-dtype="Number"
+                    step="1"
+                    {{#if powerUseLockedByReset}}disabled{{/if}}
+                  />
+                  <span class="dx3rd-detail-split__sep">/</span>
+                  <input
+                    class="dx3rd-detail-split__input"
+                    type="number"
+                    name="system.used.max"
+                    value="{{system.used.max}}"
+                    data-dtype="Number"
+                    step="1"
+                    {{#if powerUseLockedByReset}}disabled{{/if}}
+                  />
+                </div>
+              {{else if owner}}
+                {{#if powerUseLockedByReset}}
+                <span class="dx3rd-detail-readonly item-option-readonly">{{system.used.state}} / {{system.used.max}}</span>
+                {{else}}
+                <div class="dx3rd-detail-split item-option-split">
+                  <input
+                    class="dx3rd-detail-split__input"
+                    type="number"
+                    name="system.used.state"
+                    value="{{system.used.state}}"
+                    data-dtype="Number"
+                    step="1"
+                  />
+                  <span class="dx3rd-detail-split__sep">/</span>
+                  <input
+                    class="dx3rd-detail-split__input"
+                    type="number"
+                    name="system.used.max"
+                    value="{{system.used.max}}"
+                    data-dtype="Number"
+                    step="1"
+                    disabled
+                    aria-readonly="true"
+                  />
+                </div>
+                {{/if}}
+              {{else}}
+                <span class="dx3rd-detail-readonly item-option-readonly">{{system.used.state}} / {{system.used.max}}</span>
+              {{/if}}
+            </div>
+          </div>
+          <div class="item-option-field item-option-field--g16-s8">
+            <span class="item-option-label">{{localize "DX3rd.CommonData.UseReset"}}</span>
+            <div class="item-option-control">
+              {{#if editable}}
+                <select
+                  class="dx3rd-detail-input item-option-input"
+                  name="system.used.reset"
+                  data-dtype="String"
+                >
+                  {{selectOptions itemUseResetSelectOptions selected=system.used.reset localize=false}}
+                </select>
+              {{else}}
+                <span class="dx3rd-detail-readonly item-option-readonly">{{itemUseResetLabel}}</span>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+
+        <div class="item-option-row item-option-row--grid16 item-option-row--macro">
+          <div class="item-option-field item-option-field--macro-full">
+            <span class="item-option-label">{{localize "Basic.Macro"}}</span>
+            <div class="item-option-control item-option-control--macro">
+              {{#if editable}}
+                <input class="dx3rd-detail-input item-option-input item-option-macro-input" type="text" name="system.macro" value="{{system.macro}}" data-dtype="String" autocomplete="off" />
+              {{else}}
+                <span class="dx3rd-detail-readonly item-option-macro-readonly">{{system.macro}}</span>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-attr-effects" role="group" aria-label="{{localize 'DX3rd.Attributes.AttributeEffects'}}">
+        <div class="item-attr-effect-grid item-attr-effect-grid--head">
+          <span class="item-attr-effect-h">{{localize "DX3rd.Attributes.Attribute"}}</span>
+          <span class="item-attr-effect-h">{{localize "DX3rd.CommonData.Timing"}}</span>
+          <span class="item-attr-effect-h">{{localize "DX3rd.Attributes.Conditional"}}</span>
+          <span class="item-attr-effect-h">{{localize "DX3rd.Attributes.Formula"}}</span>
+          <div class="item-attr-effect-h item-attr-effect-h--action">
+            <div
+              class="item-controls plus-addon item-attr-effects-plus-addon"
+              {{#if editable}}data-tooltip="DX3rd.Attributes.AddAttribute" aria-label="{{localize 'DX3rd.Attributes.AddAttribute'}}"{{/if}}
+            >
+              <button
+                type="button"
+                class="item-control item-create white-btn"
+                data-action="power-add-attr-effect"
+                aria-label="{{localize 'DX3rd.Attributes.AddAttribute'}}"
+                {{#unless editable}}disabled aria-disabled="true"{{/unless}}
+              >
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        {{#each itemAttributeEffectRows}}
+          <div class="item-attr-effect-grid item-attr-effect-grid--row">
+            <div class="item-attr-effect-cell">
+              {{#if ../editable}}
+                <select class="dx3rd-detail-input item-attr-effect-input" name="system.attributes.{{@index}}.attribute" data-dtype="String" aria-label="{{localize 'DX3rd.Attributes.Attribute'}}">
+                  {{selectOptions ../itemAttributeSelectOptions selected=attribute localize=false}}
+                </select>
+              {{else}}
+                <span class="item-attr-effect-play">{{#if attribute}}{{attributeLabel}}{{else}}{{/if}}</span>
+              {{/if}}
+            </div>
+            <div class="item-attr-effect-cell">
+              {{#if ../editable}}
+                {{#if timingVisible}}
+                  <select class="dx3rd-detail-input item-attr-effect-input" name="system.attributes.{{@index}}.timing" data-dtype="String" aria-label="{{localize 'DX3rd.CommonData.Timing'}}">
+                    {{selectOptions ../itemAttrEffectTimingSelectOptions selected=timing localize=false}}
+                  </select>
+                {{else}}
+                  <span class="item-attr-effect-placeholder"></span>
+                {{/if}}
+              {{else}}
+                <span class="item-attr-effect-play">{{#if timingVisible}}{{#if timing}}{{timingLabel}}{{else}}{{/if}}{{else}}{{/if}}</span>
+              {{/if}}
+            </div>
+            <div class="item-attr-effect-cell">
+              {{#if ../editable}}
+                {{#if conditionalVisible}}
+                  <select class="dx3rd-detail-input item-attr-effect-input" name="system.attributes.{{@index}}.conditional" data-dtype="String" aria-label="{{localize 'DX3rd.Attributes.Conditional'}}">
+                    {{selectOptions conditionalSelectOptions selected=conditional localize=false}}
+                  </select>
+                {{else}}
+                  <span class="item-attr-effect-placeholder"></span>
+                {{/if}}
+              {{else}}
+                <span class="item-attr-effect-play">{{#if conditionalVisible}}{{#if conditional}}{{conditionalLabel}}{{else}}{{/if}}{{else}}{{/if}}</span>
+              {{/if}}
+            </div>
+            <div class="item-attr-effect-cell">
+              {{#if ../editable}}
+                <input class="dx3rd-detail-input item-attr-effect-input" type="text" name="system.attributes.{{@index}}.formula" value="{{formula}}" data-dtype="String" autocomplete="off" aria-label="{{localize 'DX3rd.Attributes.Formula'}}" />
+              {{else}}
+                <span class="item-attr-effect-play">{{#if formula}}{{formula}}{{else}}{{/if}}</span>
+              {{/if}}
+            </div>
+            <div
+              class="item-attr-effect-cell item-attr-effect-cell--action"
+              {{#if ../editable}}data-tooltip="DX3rd.Attributes.DeleteAttribute" aria-label="{{localize 'DX3rd.Attributes.DeleteAttribute'}}"{{/if}}
+            >
+              <button
+                type="button"
+                class="item-control item-delete white-btn item-attr-effect-remove"
+                data-action="power-remove-attr-effect"
+                data-index="{{@index}}"
+                aria-label="{{localize 'DX3rd.Attributes.DeleteAttribute'}}"
+                {{#unless ../editable}}disabled aria-disabled="true"{{/unless}}
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    </section>
+  </div>
+</div>

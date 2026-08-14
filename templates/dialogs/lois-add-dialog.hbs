@@ -1,0 +1,32 @@
+<div class="dx3rd-lois-add-dialog__body">
+    <div class="dx3rd-lois-add-dialog__row">
+      <label class="dx3rd-lois-add-dialog__label">{{typeLabel}}</label>
+      <select name="loisType" class="dx3rd-lois-add-dialog__select">
+        {{#each typeOptions}}
+          <option value="{{value}}">{{label}}</option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div class="dx3rd-lois-add-dialog__row">
+      <label class="dx3rd-lois-add-dialog__label">{{positiveLabel}}</label>
+      <input type="text" name="positiveFeeling" class="dx3rd-lois-add-dialog__input" />
+      <input type="checkbox" name="positiveSelected" class="dx3rd-lois-add-dialog__check" aria-label="{{positiveLabel}}" />
+    </div>
+
+    <div class="dx3rd-lois-add-dialog__row">
+      <label class="dx3rd-lois-add-dialog__label">{{negativeLabel}}</label>
+      <input type="text" name="negativeFeeling" class="dx3rd-lois-add-dialog__input" />
+      <input type="checkbox" name="negativeSelected" class="dx3rd-lois-add-dialog__check" aria-label="{{negativeLabel}}" />
+    </div>
+</div>
+
+<footer class="dx3rd-lois-add-dialog__footer">
+  <button type="button" class="dx3rd-lois-add-dialog__submit">
+    <i class="fa-solid fa-check"></i> {{okLabel}}
+  </button>
+  <button type="button" class="dx3rd-lois-add-dialog__cancel">
+    <i class="fa-solid fa-xmark"></i> {{cancelLabel}}
+  </button>
+</footer>
+

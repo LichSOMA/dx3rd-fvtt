@@ -1,0 +1,25 @@
+<div class="spell-eibon-dialog">
+  <p class="eibon-instruction">{{instruction}}</p>
+  <div class="eibon-chains">
+    {{#each chains}}
+    <div class="eibon-chain" data-chain-index="{{chainIndex}}">
+      <div class="eibon-dice-row">
+        {{#each dice}}
+        <button type="button" class="eibon-die" data-global-index="{{globalIndex}}" aria-pressed="false">{{value}}</button>
+        {{/each}}
+      </div>
+    </div>
+    {{#unless isLast}}
+    <hr class="eibon-chain-sep" />
+    {{/unless}}
+    {{/each}}
+  </div>
+  <footer class="eibon-dialog-buttons">
+    <button type="button" data-action="confirm" class="eibon-confirm" disabled>
+      <i class="fas fa-check"></i> {{localize "Basic.Confirm"}}
+    </button>
+    <button type="button" data-action="cancel" class="eibon-cancel">
+      <i class="fas fa-times"></i> {{localize "Basic.Cancel"}}
+    </button>
+  </footer>
+</div>

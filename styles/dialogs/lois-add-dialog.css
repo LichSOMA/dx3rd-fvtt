@@ -1,0 +1,48 @@
+/* 로이스 추가(채팅) — 1단 폼 */
+
+.dx3rd-fvtt.dialog.dx3rd-lois-add-dialog .window-content {
+  overflow: hidden;
+  gap: 8px;
+}
+
+.dx3rd-lois-add-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem;
+}
+
+.dx3rd-lois-add-dialog__row {
+  display: grid;
+  grid-template-columns: 84px 1fr 26px;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.dx3rd-lois-add-dialog__row:first-child {
+  grid-template-columns: 84px 1fr;
+}
+
+.dx3rd-lois-add-dialog__label {
+  font-size: 0.95em;
+  opacity: 0.9;
+}
+
+.dx3rd-lois-add-dialog__input,
+.dx3rd-lois-add-dialog__select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dx3rd-lois-add-dialog__footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.dx3rd-lois-add-dialog__submit,
+.dx3rd-lois-add-dialog__cancel {
+  width: 100%;
+  height: 38px;
+}
+

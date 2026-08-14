@@ -1,0 +1,131 @@
+<div class="dx3rd-fvtt {{cssClass}} dx3rd-item-sheet works-sheet">
+  <div class="dx3rd-sheet-wrapper">
+    <button type="button" style="display: none;">Input Button Click bypass</button>
+
+    <section class="dx3rd-sheet-top">
+      <div class="dx3rd-sheet-top__icon">
+        <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{dx3rdItemNameSheet item.name}}" alt="" />
+      </div>
+      <div class="dx3rd-sheet-top__name-block">
+        <label class="dx3rd-sheet-top__name-label">{{localize "DX3rd.Name"}}</label>
+        {{#if editable}}
+          <input class="dx3rd-sheet-top__name-field" type="text" name="name" value="{{item.name}}" />
+        {{else}}
+          <span class="dx3rd-sheet-top__name-readonly">{{{dx3rdItemNameRubyHtml item.name}}}</span>
+        {{/if}}
+      </div>
+    </section>
+
+    <nav class="sheet-tabs tabs works-tabs" data-group="works" aria-label="{{localize 'DX3rd.SheetClass.Works'}}">
+      <a class="item active" data-tab="detail">{{localize "Basic.Detail"}}</a>
+      <a class="item" data-tab="skill">{{localize "DX3rd.CommonData.Skill"}}</a>
+    </nav>
+
+    {{!-- 상세: 능력치·해설 — 신드롬과 같이 dx3rd-sheet-wrapper 직하위 → 동일 gap --}}
+    <section class="works-abilities active" data-group="works" data-tab="detail" aria-label="{{localize 'Basic.Detail'}}">
+      <div class="works-ability-grid">
+        <div class="stat-box works-ability">
+          <label class="works-section-title">{{localize "DX3rd.Body"}}</label>
+          <input class="stat" type="number" name="system.attributes.body.value" value="{{system.attributes.body.value}}" data-dtype="Number" step="1" {{#unless editable}}disabled{{/unless}} />
+        </div>
+        <div class="stat-box works-ability">
+          <label class="works-section-title">{{localize "DX3rd.Sense"}}</label>
+          <input class="stat" type="number" name="system.attributes.sense.value" value="{{system.attributes.sense.value}}" data-dtype="Number" step="1" {{#unless editable}}disabled{{/unless}} />
+        </div>
+        <div class="stat-box works-ability">
+          <label class="works-section-title">{{localize "DX3rd.Mind"}}</label>
+          <input class="stat" type="number" name="system.attributes.mind.value" value="{{system.attributes.mind.value}}" data-dtype="Number" step="1" {{#unless editable}}disabled{{/unless}} />
+        </div>
+        <div class="stat-box works-ability">
+          <label class="works-section-title">{{localize "DX3rd.Social"}}</label>
+          <input class="stat" type="number" name="system.attributes.social.value" value="{{system.attributes.social.value}}" data-dtype="Number" step="1" {{#unless editable}}disabled{{/unless}} />
+        </div>
+      </div>
+    </section>
+
+    <section class="works-flavor active" data-group="works" data-tab="detail">
+      <label class="works-section-title">{{localize "DX3rd.Description"}}</label>
+      {{#if editable}}
+        {{#if descriptionField}}
+          {{{descriptionField}}}
+        {{else}}
+          <p class="notification error">{{localize "DX3rd.Error.EditorUnavailable"}}</p>
+        {{/if}}
+      {{else}}
+        <div class="dx3rd-desc__view editor-content">{{{enrichedDescription}}}</div>
+      {{/if}}
+    </section>
+
+    <section class="works-skill-tab" data-group="works" data-tab="skill" aria-label="{{localize 'DX3rd.CommonData.Skill'}}">
+      {{#if editable}}
+        <table class="works-skill-table">
+          <thead>
+            <tr>
+              <th>{{localize "DX3rd.Name"}}</th>
+              <th>{{localize "DX3rd.Skills.Key"}}</th>
+              <th>{{localize "DX3rd.Items.Works"}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each worksSkills as |row idx|}}
+              <tr class="works-skill-row" data-index="{{idx}}">
+                <td>
+                  <select
+                    name="system.worksSkills.{{idx}}.key"
+                    class="works-skill-key-select"
+                    data-index="{{idx}}"
+                  >
+                    <option value="">-</option>
+                    {{#each ../worksSkillOptions as |opt|}}
+                      <option value="{{opt.key}}" {{#if (eq opt.key row.key)}}selected{{/if}}>
+                        {{opt.label}}
+                      </option>
+                    {{/each}}
+                  </select>
+                </td>
+                <td>
+                  <span>{{#if row.key}}{{row.key}}{{else}}-{{/if}}</span>
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    class="works-skill-value"
+                    name="system.worksSkills.{{idx}}.value"
+                    value="{{row.value}}"
+                    data-dtype="Number"
+                    step="1"
+                  />
+                </td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      {{else}}
+        <table class="works-skill-table works-skill-table--readonly">
+          <thead>
+            <tr>
+              <th>{{localize "DX3rd.Name"}}</th>
+              <th>{{localize "DX3rd.Skills.Key"}}</th>
+              <th>{{localize "DX3rd.Items.Works"}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each worksSkills as |row idx|}}
+              <tr class="works-skill-row" data-index="{{idx}}">
+                <td>
+                  <span>{{#if row.label}}{{row.label}}{{else}}-{{/if}}</span>
+                </td>
+                <td>
+                  <span>{{#if row.key}}{{row.key}}{{else}}-{{/if}}</span>
+                </td>
+                <td>
+                  <span>{{row.value}}</span>
+                </td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      {{/if}}
+    </section>
+  </div>
+</div>

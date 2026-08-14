@@ -1,0 +1,274 @@
+{
+  "id": "dx3rd-fvtt",
+  "title": "Double Cross 3rd",
+  "description": "A system for playing Double Cross 3rd in FVTT.",
+  "authors": [
+    {
+      "name": "LichSOMA",
+      "flags": {}
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "version": "2.0.0",
+  "scripts": [
+    "scripts/dx3rd-fvtt-authority.js",
+    "scripts/dx3rd-fvtt-conditions.js",
+    "scripts/dx3rd-fvtt-system-chat.js",
+    "scripts/dx3rd-client-canvas.js",
+    "scripts/dialogs/poisoned-value-dialog.js",
+    "scripts/dialogs/condition-target-token-dialog.js",
+    "scripts/dialogs/skill-settings-dialog.js",
+    "scripts/dx3rd-fvtt-settings.js",
+    "scripts/dialogs/spell-eibon-dialog.js",
+    "scripts/dialogs/spell-angel-dialog.js",
+    "scripts/dialogs/spell-roll-dialog.js",
+    "scripts/dx3rd-fvtt-dice-term.js",
+    "scripts/handlers/dx3rd-apply-heal.js",
+    "scripts/dx3rd-fvtt-sublimation-effects.js",
+    "scripts/dialogs/lois-sublimation-dialog.js",
+    "scripts/dialogs/lois-sublimation-s3-power-dialog.js",
+    "scripts/dialogs/backtrack-dialog.js",
+    "scripts/dialogs/grimoire-spell-select-dialog.js",
+    "scripts/dialogs/summon-actor-select-dialog.js",
+    "scripts/dx3rd-combo-utils.js",
+    "scripts/dialogs/effect-refer-pick-dialog.js",
+    "scripts/chat-item-box.js",
+    "scripts/sheets/actors/actor-sheet.js",
+    "scripts/sheets/actors/actor-sheet-character.js",
+    "scripts/sheets/actors/actor-sheet-npc.js",
+    "scripts/sheets/actors/actor-sheet-focus.js",
+    "scripts/documents/items/item.js",
+    "scripts/documents/items/item-syndrome.js",
+    "scripts/documents/items/item-works.js",
+    "scripts/documents/items/item-record.js",
+    "scripts/documents/items/item-power.js",
+    "scripts/documents/items/item-combo.js",
+    "scripts/documents/items/item-weapon.js",
+    "scripts/documents/items/item-protect.js",
+    "scripts/documents/items/item-vehicle.js",
+    "scripts/documents/items/item-grimoire.js",
+    "scripts/documents/items/item-connection.js",
+    "scripts/documents/items/item-etc.js",
+    "scripts/documents/items/item-expendable.js",
+    "scripts/documents/items/item-psionic.js",
+    "scripts/documents/items/item-spell.js",
+    "scripts/documents/items/item-lois.js",
+    "scripts/documents/items/item-applied.js",
+    "scripts/dx3rd-item-macros.js",
+    "scripts/sheets/items/item-sheet.js",
+    "scripts/sheets/items/item-sheet-syndrome.js",
+    "scripts/sheets/items/item-sheet-works.js",
+    "scripts/sheets/items/item-sheet-record.js",
+    "scripts/sheets/items/item-sheet-power.js",
+    "scripts/sheets/items/item-sheet-combo.js",
+    "scripts/sheets/items/item-sheet-weapon.js",
+    "scripts/sheets/items/item-sheet-protect.js",
+    "scripts/sheets/items/item-sheet-vehicle.js",
+    "scripts/sheets/items/item-sheet-etc.js",
+    "scripts/sheets/items/item-sheet-expendable.js",
+    "scripts/sheets/items/item-sheet-grimoire.js",
+    "scripts/sheets/items/item-sheet-connection.js",
+    "scripts/sheets/items/item-sheet-psionic.js",
+    "scripts/sheets/items/item-sheet-spell.js",
+    "scripts/sheets/items/item-sheet-lois.js",
+    "scripts/sheets/items/item-sheet-applied.js",
+    "scripts/documents/actors/actor.js",
+    "scripts/documents/actors/actor-character.js",
+    "scripts/documents/actors/actor-npc.js",
+    "scripts/documents/actors/actor-focus.js",
+    "scripts/dialogs/skill-dialog.js",
+    "scripts/dialogs/ability-dialog.js",
+    "scripts/dialogs/lois-add-dialog.js",
+    "scripts/dialogs/roll-type-select-dialog.js",
+    "scripts/apps/dx3rd-spell-disaster.js",
+    "scripts/dx3rd-fvtt-sheet-roll.js",
+    "scripts/dialogs/apply-damage-dialog.js",
+    "scripts/dx3rd-fvtt-socket.js",
+    "scripts/dialogs/damage-roll-dialog.js",
+    "scripts/dialogs/npc-attributes-setting-dialog.js",
+    "scripts/dx3rd-fvtt-disable-hooks.js",
+    "scripts/dialogs/equipment-change-dialog.js",
+    "scripts/dialogs/equipment-update-dialog.js",
+    "scripts/dx3rd-fvtt-grid-utils.js",
+    "scripts/apps/dx3rd-overlay-dialog.js",
+    "scripts/apps/dx3rd-combat-turn-anim.js",
+    "scripts/apps/dx3rd-action-hud.js",
+    "scripts/apps/dx3rd-narrative-roll.js",
+    "scripts/apps/dx3rd-open-scene.js",
+    "scripts/apps/dx3rd-action-ui.js",
+    "scripts/combats/dx3rd-combat.js",
+    "scripts/combats/dx3rd-combat-carousel.js",
+    "scripts/dx3rd-fvtt-main.js"
+  ],
+  "styles": [
+    "styles/main.css",
+    "styles/chats/chat-item.css",
+    "styles/chats/chat-system.css",
+    "styles/chats/chat-info.css",
+    "styles/dice-term.css",
+    "styles/sheets/actor-sheet.css",
+    "styles/sheets/focus-sheet.css",
+    "styles/sheets/item-sheet.css",
+    "styles/dialogs/poisoned-value-dialog.css",
+    "styles/dialogs/condition-target-token-dialog.css",
+    "styles/dialogs/ability-dialog.css",
+    "styles/dialogs/roll-type-select-dialog.css",
+    "styles/dialogs/damage-roll-dialog.css",
+    "styles/dialogs/apply-damage-dialog.css",
+    "styles/dialogs/apply-heal-dialog.css",
+    "styles/dialogs/lois-sublimation-dialog.css",
+    "styles/dialogs/lois-sublimation-s3-power-dialog.css",
+    "styles/dialogs/lois-add-dialog.css",
+    "styles/dialogs/skill-settings-dialog.css",
+    "styles/dialogs/skill-dialog.css",
+    "styles/dialogs/npc-attributes-setting-dialog.css",
+    "styles/dialogs/equipment-change-dialog.css",
+    "styles/dialogs/equipment-update-dialog.css",
+    "styles/dialogs/combat-dialog.css",
+    "styles/dialogs/spell-eibon-dialog.css",
+    "styles/dialogs/spell-angel-dialog.css",
+    "styles/dialogs/spell-roll-dialog.css",
+    "styles/dialogs/grimoire-spell-select-dialog.css",
+    "styles/dialogs/summon-actor-select-dialog.css",
+    "styles/overlays/dx3rd-overlay-dialog.css",
+    "styles/overlays/dx3rd-open-scene.css",
+    "styles/apps/dx3rd-combat-turn-anim.css",
+    "styles/apps/dx3rd-combat-carousel.css",
+    "styles/apps/dx3rd-webfont-css-editor.css",
+    "styles/apps/dx3rd-action-hud.css",
+    "styles/apps/dx3rd-action-ui.css",
+    "styles/apps/dx3rd-sublimation-cut-in.css"
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "npc": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "focus": {
+        "htmlFields": []
+      }
+    },
+    "Item": {
+      "syndrome": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "works": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "record": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "power": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "combo": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "weapon": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "protect": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "vehicle": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "grimoire": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "connection": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "etc": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "expendable": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "psionic": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "spell": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "lois": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "applied": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    }
+  },
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json",
+      "flags": {}
+    },
+    {
+      "lang": "ko",
+      "name": "Korean",
+      "path": "lang/ko.json",
+      "flags": {}
+    },
+    {
+      "lang": "ja",
+      "name": "Japanese",
+      "path": "lang/ja.json",
+      "flags": {}
+    }
+  ],
+  "grid": {
+    "distance": 1,
+    "units": "m"
+  },
+  "socket": true,
+  "url": "https://github.com/lichsoma/dx3rd-fvtt",
+  "manifest": "https://github.com/lichsoma/dx3rd-fvtt/releases/latest/download/system.json",
+  "download": "https://github.com/lichsoma/dx3rd-fvtt/releases/download/2.0.0/dx3rd-fvtt.zip",
+  "license": "https://github.com/lichsoma/dx3rd-fvtt/blob/main/LICENSE.md",
+  "readme": "https://github.com/lichsoma/dx3rd-fvtt/blob/main/README.md"
+}

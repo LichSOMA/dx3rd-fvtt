@@ -1,0 +1,144 @@
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .window-content {
+  overflow: hidden;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__body {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__row + .dx3rd-equipment-update__row {
+  margin-top: 0.5rem;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__row--exhausted {
+  background-color: rgba(65, 2, 7, 0.8);
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin: 5px;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__icon > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  cursor: pointer;
+  border: 1px solid #404040;
+  box-sizing: border-box;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__text {
+  min-width: 0;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__name {
+  font-size: 16px;
+  font-weight: bold;
+  min-height: 24px;
+  line-height: 24px;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__meta {
+  min-height: 20px;
+  font-size: 11px;
+  color: gray;
+  line-height: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: flex-start;
+  gap: 0;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__meta-sep {
+  opacity: 1;
+  padding: 0 0.4em;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__right {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 0.25rem;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__toggle-label {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__row--equipped {
+  border-color: rgba(25, 135, 84, 0.55);
+  background: rgba(25, 135, 84, 0.12);
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__btn {
+  height: 32px;
+  padding: 0 0.85rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+}
+
+/* 확인은 기본은 취소와 동일, 호버 시에만 강조색 */
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__btn--primary:hover {
+  color: #ffbb00;
+  border-color: rgba(255, 187, 0, 0.45);
+}
+
+/* 취소: 기본은 동일, 호버 시 경고색 */
+body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__btn:not(.dx3rd-equipment-update__btn--primary):hover {
+  color: #dc3545;
+  border-color: rgba(220, 53, 69, 0.45);
+}
+

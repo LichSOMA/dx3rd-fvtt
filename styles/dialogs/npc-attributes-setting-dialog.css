@@ -1,0 +1,112 @@
+/* NPC 속성 기본값 편집 다이얼로그 — 능력치 편집과 동일한 테이블·입력 패턴 (HP·행동치 등 공통) */
+
+.application.dx3rd-fvtt.npc-attributes-setting-dialog .window-content {
+  padding: 8px;
+}
+
+.application.dx3rd-fvtt.npc-attributes-setting-dialog .window-content.standard-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table {
+  width: 100%;
+  margin: 0;
+  table-layout: fixed;
+  border: 1px solid #404040;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table tr:first-child {
+  height: 32px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table tr:first-child td {
+  width: 33.33%;
+  padding: 2px 2px;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--evasion tr:first-child td {
+  width: 25%;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table tr:first-child td:not(:last-child) {
+  border-right: 2px solid #fff;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table tr:nth-child(2) {
+  text-align: center;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table tr:nth-child(2) td {
+  padding: 2px 2px;
+}
+
+/* 이동: 전투·전력 2행 (행 라벨 + 합계·기본·효과) */
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--move-battle-full tr:first-child td {
+  width: auto;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--move-battle-full tr:first-child td.dx3rd-npc-move-row-label-cell {
+  width: 22%;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--move-battle-full tr:first-child td:not(.dx3rd-npc-move-row-label-cell) {
+  width: 26%;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--move-battle-full tr:nth-child(2),
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--move-battle-full tr:nth-child(3) {
+  text-align: center;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--move-battle-full tr:nth-child(2) td,
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--move-battle-full tr:nth-child(3) td {
+  padding: 2px 2px;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table--move-battle-full .dx3rd-npc-move-row-label-cell {
+  font-weight: normal;
+  text-align: center;
+  vertical-align: middle;
+  padding: 2px 4px;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dialog-buttons {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dialog-buttons .dialog-button[data-button="save"] {
+  margin-right: 10px;
+}
+
+.application.dx3rd-fvtt.npc-attributes-setting-dialog .ability-input-box,
+.dx3rd-fvtt.npc-attributes-setting-dialog .ability-input-box {
+  background: var(--input-background-color);
+  border: 1px solid var(--input-border-color);
+  border-radius: 4px;
+  box-shadow: var(--input-box-shadow);
+  outline: 1px solid transparent;
+  width: 100%;
+  max-width: 99%;
+  box-sizing: border-box;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table input[type="number"] {
+  text-align: center;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table .dx3rd-npc-evasion-active-cell {
+  vertical-align: middle;
+}
+
+.dx3rd-fvtt.npc-attributes-setting-dialog .dx3rd-fvtt-ability-table .dx3rd-npc-evasion-active-cell input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  cursor: pointer;
+}

@@ -1,0 +1,3097 @@
+/*
+ * DX3rd 아이템 시트
+ * - 창: `form.application.sheet.item` + 코어 타입 클래스 `.syndrome` | `.works` | `.record` | `.power` | `.weapon` | … (워크스는 JS에서 `classes` 배열을 통째로 교체)
+ * - 본문 공통: 루트 `.dx3rd-item-sheet` + 타입별 보조 클래스(`.spell-sheet`, `.lois-sheet`, …). 레이아웃·상세 그리드·옵션 탭 등은 `.dx3rd-item-sheet` 기준으로 묶음
+ * - 이펙트 전용: 상단 이름 열 min-height 등은 `.power-sheet`로만 덮어씀(템플릿 `items-sheet-power.hbs`에만 부여)
+ * - 기본 크기: ItemSheetV2 `DEFAULT_OPTIONS.position`
+ */
+
+/* ----- 창 셸·본문 flex ----- */
+.window-app.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois),
+.window-app.system-dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois),
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) {
+  min-width: 480px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) > .window-content.dx3rd-fvtt-sheet-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) > .window-content.dx3rd-fvtt-sheet-content > [data-application-part="content"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.application.dx3rd-fvtt.sheet.item > .window-header {
+  position: relative;
+  z-index: 20;
+}
+
+/* Play / Edit — 헤더 스위치 (향후 아이템 시트 공통으로 확장 가능) */
+.window-app.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header,
+.window-app.system-dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header,
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header {
+  overflow: visible;
+}
+
+.window-app.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-toggle,
+.window-app.system-dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-toggle,
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-toggle {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  width: 2.25rem;
+  height: 1.125rem;
+  margin: 0 0.35rem 0 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.window-app.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-input,
+.window-app.system-dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-input,
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.window-app.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-visual,
+.window-app.system-dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-visual,
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-visual {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-cool-4, #302831);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+  transition: background 0.15s ease;
+}
+
+.window-app.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-visual::after,
+.window-app.system-dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-visual::after,
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois) .window-header .dx3rd-sheet-mode-visual::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: -0.375rem;
+  border-radius: 50%;
+  background: var(--color-light-2, #efe6d8);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition: left 0.15s ease;
+}
+
+.window-app.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois)
+  .window-header
+  .dx3rd-sheet-mode-input:checked
+  + .dx3rd-sheet-mode-visual,
+.window-app.system-dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois)
+  .window-header
+  .dx3rd-sheet-mode-input:checked
+  + .dx3rd-sheet-mode-visual,
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois)
+  .window-header
+  .dx3rd-sheet-mode-input:checked
+  + .dx3rd-sheet-mode-visual {
+  background: var(--color-warm-2, #c9593f);
+}
+
+.window-app.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois)
+  .window-header
+  .dx3rd-sheet-mode-input:checked
+  + .dx3rd-sheet-mode-visual::after,
+.window-app.system-dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois)
+  .window-header
+  .dx3rd-sheet-mode-input:checked
+  + .dx3rd-sheet-mode-visual::after,
+.application.dx3rd-fvtt.sheet.item:is(.syndrome, .works, .record, .power, .weapon, .protect, .vehicle, .grimoire, .connection, .etc, .expendable, .psionic, .spell, .lois)
+  .window-header
+  .dx3rd-sheet-mode-input:checked
+  + .dx3rd-sheet-mode-visual::after {
+  left: calc(100% - 0.75rem - 2px);
+}
+
+form.dx3rd-fvtt.sheet.item input,
+form.dx3rd-fvtt.sheet.item select,
+form.dx3rd-fvtt.sheet.item textarea {
+  box-sizing: border-box;
+}
+
+/* ----- 본문 래퍼·상단(아이콘+이름): 아이템 시트 공통 (.dx3rd-item-sheet) ----- */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__icon {
+  flex: 0 0 66px;
+  width: 66px;
+  height: 66px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__icon .profile-img {
+  display: block;
+  width: 66px;
+  height: 66px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-block {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 66px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  font-size: inherit;
+  background: #000;
+  color: #fff;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-field {
+  flex: 0 0 32px;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  line-height: 32px;
+  text-align: center;
+  color: #f5f5f5 !important;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-field:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-readonly {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  line-height: 1.2;
+  text-align: center;
+  color: #f5f5f5;
+  background: #404040;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 플레이 모드 이름 루비 — 높이는 루비 없을 때와 동일 32px 고정, 묶음만 세로·가로 중앙 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-readonly:has(ruby.dx3rd-item-name-ruby) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  align-self: stretch;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  padding: 0 8px;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+  line-height: 1.15;
+  text-align: center;
+}
+
+form.dx3rd-fvtt ruby.dx3rd-item-name-ruby {
+  ruby-align: center;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+form.dx3rd-fvtt ruby.dx3rd-item-name-ruby rt {
+  font-size: 0.6em;
+  color: rgba(245, 245, 245, 0.9);
+  letter-spacing: normal;
+  white-space: nowrap;
+  text-align: center;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-section-title,
+form.dx3rd-fvtt .works-sheet .works-section-title,
+form.dx3rd-fvtt .record-sheet .record-section-title,
+form.dx3rd-fvtt .dx3rd-item-sheet .weapon-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 34px;
+  min-height: 34px;
+  margin: 0 0 6px 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  font-size: inherit;
+  background: #000;
+  color: #fff;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-ability-grid,
+form.dx3rd-fvtt .works-sheet .works-ability-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+form.dx3rd-fvtt .record-sheet .record-exp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-ability .syndrome-section-title,
+form.dx3rd-fvtt .works-sheet .works-ability .works-section-title {
+  margin-bottom: 0;
+}
+
+form.dx3rd-fvtt .record-sheet .record-exp-stat .record-section-title {
+  margin-bottom: 0;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-ability,
+form.dx3rd-fvtt .works-sheet .works-ability {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+form.dx3rd-fvtt .record-sheet .record-exp-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-ability input.stat,
+form.dx3rd-fvtt .works-sheet .works-ability input.stat {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: inherit;
+  margin: 0;
+  padding: 6px 8px;
+  min-height: 28px;
+  color: #f5f5f5 !important;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+form.dx3rd-fvtt .record-sheet .record-exp-stat input.stat {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: inherit;
+  margin: 0;
+  padding: 6px 8px;
+  min-height: 28px;
+  color: #f5f5f5 !important;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-ability input.stat:focus,
+form.dx3rd-fvtt .works-sheet .works-ability input.stat:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+form.dx3rd-fvtt .record-sheet .record-exp-stat input.stat:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-flavor,
+form.dx3rd-fvtt .works-sheet .works-flavor,
+form.dx3rd-fvtt .record-sheet .record-flavor,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* 해설 헤더 왼쪽: 매입(무기·방어구·비클만) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-left .weapon-buy-checkbox {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  transform: translateY(-0.06em);
+  cursor: pointer;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-left .weapon-buy-checkbox:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-right .weapon-equip-checkbox,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-right .weapon-broken-checkbox {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  transform: translateY(-0.06em);
+  cursor: pointer;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-right .weapon-equip-checkbox:disabled,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-right .weapon-broken-checkbox:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-flavor > prose-mirror.dx3rd-desc__editor,
+form.dx3rd-fvtt .works-sheet .works-flavor > prose-mirror.dx3rd-desc__editor,
+form.dx3rd-fvtt .record-sheet .record-flavor > prose-mirror.dx3rd-desc__editor,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc > prose-mirror.dx3rd-desc__editor {
+  margin-top: 0;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-flavor .editor,
+form.dx3rd-fvtt .works-sheet .works-flavor .editor,
+form.dx3rd-fvtt .record-sheet .record-flavor .editor,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc .editor {
+  flex: 1 1 auto;
+  min-height: 120px;
+}
+
+/* ApplicationV2: prose-mirror — display:block 금지 */
+form.dx3rd-fvtt .syndrome-sheet .syndrome-flavor prose-mirror.dx3rd-desc__editor.editor.prosemirror,
+form.dx3rd-fvtt .works-sheet .works-flavor prose-mirror.dx3rd-desc__editor.editor.prosemirror,
+form.dx3rd-fvtt .record-sheet .record-flavor prose-mirror.dx3rd-desc__editor.editor.prosemirror,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.dx3rd-desc__editor.editor.prosemirror {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  gap: 0;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-flavor prose-mirror.dx3rd-desc__editor .editor-container,
+form.dx3rd-fvtt .works-sheet .works-flavor prose-mirror.dx3rd-desc__editor .editor-container,
+form.dx3rd-fvtt .record-sheet .record-flavor prose-mirror.dx3rd-desc__editor .editor-container,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.dx3rd-desc__editor .editor-container {
+  min-height: 8rem;
+  flex: 1 1 auto;
+  background: #404040 !important;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .syndrome-flavor prose-mirror.dx3rd-desc__editor .editor-container .editor-content.ProseMirror,
+form.dx3rd-fvtt .works-sheet .works-flavor prose-mirror.dx3rd-desc__editor .editor-container .editor-content.ProseMirror,
+form.dx3rd-fvtt .record-sheet .record-flavor prose-mirror.dx3rd-desc__editor .editor-container .editor-content.ProseMirror,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.dx3rd-desc__editor .editor-container .editor-content.ProseMirror {
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .syndrome-sheet .dx3rd-desc__view.editor-content,
+form.dx3rd-fvtt .works-sheet .dx3rd-desc__view.editor-content,
+form.dx3rd-fvtt .record-sheet .dx3rd-desc__view.editor-content,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__view.editor-content {
+  flex: 1 1 auto;
+  padding: 0 6px;
+  min-height: 80px;
+  overflow: auto;
+  background: #404040 !important;
+}
+
+/* ----- 워크스 전용: 탭 패널 표시 — 능력·해설은 dx3rd-sheet-wrapper 직하위(신드롬과 동일 gap) ----- */
+form.dx3rd-fvtt .works-sheet [data-group="works"][data-tab]:not(.active) {
+  display: none;
+}
+
+form.dx3rd-fvtt .works-sheet .works-abilities[data-group="works"][data-tab="detail"].active {
+  display: block;
+}
+
+form.dx3rd-fvtt .works-sheet .works-flavor[data-group="works"][data-tab="detail"].active {
+  display: flex;
+  flex-direction: column;
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-tab[data-group="works"][data-tab="skill"].active {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 8rem;
+  min-width: 0;
+  overflow: auto;
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  table-layout: fixed;
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-table thead th {
+  padding: 4px 6px;
+  text-align: center;
+  background: #000;
+  color: #fff;
+  font-weight: bold;
+  font-size: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-table th,
+form.dx3rd-fvtt .works-sheet .works-skill-table td {
+  width: calc(100% / 3);
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-table tbody td {
+  padding: 3px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  vertical-align: middle;
+  text-align: center;
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-key-select,
+form.dx3rd-fvtt .works-sheet .works-skill-value {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0px;
+  padding: 0px;
+  font-size: 0.9rem;
+  background: #404040;
+  color: #f5f5f5;
+  border: none;
+  text-align: center;
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-key-display {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-controls {
+  margin-top: 6px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+form.dx3rd-fvtt .works-sheet .works-skill-controls .works-skill-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 0.85rem;
+}
+
+/* ----- 이펙트(power)·사이오닉(psionic): 아이콘 + 이름·레벨 열 · 빈 탭 패널 ----- */
+.application.dx3rd-fvtt.sheet.item.power,
+.application.dx3rd-fvtt.sheet.item.psionic {
+  min-width: 600px;
+}
+
+/** 한 줄: [아이콘 66px] [이름 flex] [레벨 66px] — 이름 열은 이펙트만 min-height 없음 */
+form.dx3rd-fvtt .power-sheet .dx3rd-sheet-top__name-block {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-level-block {
+  flex: 0 0 66px;
+  width: 66px;
+  max-width: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-label,
+form.dx3rd-fvtt .dx3rd-item-sheet .item-level-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  font-size: inherit;
+  background: #000;
+  color: #fff;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-field,
+form.dx3rd-fvtt .dx3rd-item-sheet .item-level-field {
+  flex: 0 0 32px;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  line-height: 32px;
+  text-align: center;
+  color: #f5f5f5 !important;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-field:focus,
+form.dx3rd-fvtt .dx3rd-item-sheet .item-level-field:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-readonly,
+form.dx3rd-fvtt .dx3rd-item-sheet .item-level-readonly {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  line-height: 1.2;
+  text-align: center;
+  color: #f5f5f5;
+  background: #404040;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-readonly:has(ruby.dx3rd-item-name-ruby) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  align-self: stretch;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  padding: 0 8px;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+  line-height: 1.15;
+  text-align: center;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel {
+  display: none;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel.active {
+  padding-top: 4px;
+  display: block;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--option.active {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--target-applied.active {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-rows {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 6px;
+  gap: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 효과 탭: 한 줄에 [라벨][컨트롤] 가로 배치, 행마다 줄무늬 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.25rem;
+  row-gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  box-sizing: border-box;
+}
+
+/* 1–3행: 16열 — 1행 6+10(≈2+4 vs 2+6), 2·3행 6+2+8로 세로 띠 정렬 */
+/* 라벨 열은 좁게(값 칸 확보). 공백에서 줄바꿈 — 필요 시 이 변수만 조정 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row.item-option-row--grid16 {
+  /* 공용 옵션 그리드 라벨 열 최대 폭 (신규: item-*, 기존 power-* 변수명 하위호환 유지) */
+  --item-opt-label-col: 60px;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  flex-wrap: unset;
+}
+
+/* 확장 탭: 전투 제한(장갑 무시/가드 불가/경감 불가) 3열 고정 — 라벨 길이로 겹치지 않게 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row.item-option-row--restriction3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 1.25rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+
+/* 확장 탭: 전투 제한 카드(이미지 1 스타일: 3그리드 + 헤더 + 체크) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: stretch;
+  width: 100%;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-card .dx3rd-section-header {
+  height: 34px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-card .dx3rd-section-header input[type="checkbox"] {
+  flex: 0 0 auto;
+  transform: translateY(-0.06em);
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row.item-option-row--restriction3 .item-restriction-field {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row.item-option-row--restriction3 .item-restriction-field > .item-option-label {
+  margin: 0;
+  padding: 0;
+  line-height: 1.15;
+}
+
+/* 확장 탭: 전투 제한(장갑 무시/가드 불가/경감 불가) — 상태 탭 체크박스(상태이상)처럼 세로 스택 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-stack {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-toggle {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 4px;
+  box-sizing: border-box;
+  min-height: 34px;
+  background: #404040;
+  cursor: pointer;
+  user-select: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-toggle .dx3rd-restriction-label {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-toggle input[type="checkbox"] {
+  flex: 0 0 auto;
+  transform: translateY(-0.06em);
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-toggle:has(input[type="checkbox"][disabled]) {
+  cursor: default;
+  opacity: 0.85;
+}
+
+/* 확장 탭 — 추가 비용(무기·비클: 초기화 아래 제한 위 / 방어구·기타·일회용: 해당 탭 본문) */
+form.dx3rd-fvtt
+  .application.sheet.item:is(.weapon, .vehicle, .protect, .etc, .expendable)
+  .item-extension-additional-costs {
+  margin-top: 0;
+  width: 100%;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row.item-option-row--restriction3 .item-restriction-field input[type="checkbox"] {
+  flex-shrink: 0;
+  transform: translateY(-0.06em);
+}
+
+/* 확장 탭: 초기화 데이터 헤더(액터 시트 items-list 헤더와 유사) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-reset-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  font-weight: bold;
+  background: black;
+  height: 34px;
+  box-sizing: border-box;
+}
+
+/* 공용 섹션 헤더(초기화/제한 카드 등 공통) — `dx3rd-ext-reset-header`와 동일 룩 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-section-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  font-weight: bold;
+  background: black;
+  height: 34px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-reset-header .dx3rd-ext-reset-header__left,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-reset-header .dx3rd-ext-reset-header__right {
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-section-header .dx3rd-section-header__left,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-section-header .dx3rd-section-header__right {
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-reset-header .dx3rd-ext-reset-header__right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-section-header .dx3rd-section-header__right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-reset-header .dx3rd-ext-reset-header__title {
+  text-align: center;
+  line-height: 1.15;
+  word-break: keep-all;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-section-header .dx3rd-section-header__title {
+  text-align: center;
+  line-height: 1.15;
+  word-break: keep-all;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-reset {
+  margin-bottom: 6px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-reset-grid {
+  margin-top: 6px;
+  box-sizing: border-box;
+}
+
+/* 확장 탭: 추가 기능 헤더(검은 바 + 우측 셀렉트/+). */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  margin-bottom: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  font-weight: bold;
+  background: black;
+  height: 34px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  min-width: 0;
+  max-width: 150px;
+  width: min(100%, 150px);
+  justify-self: end;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__right > .white-btn {
+  flex-shrink: 0;
+}
+
+/* 확장 탭: 추가 기능 + 버튼 hover — 강조색(ffbb00) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__right > .white-btn:hover {
+  color: #ffbb00;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__right--hidden {
+  display: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__title {
+  text-align: center;
+  line-height: 1.15;
+  word-break: keep-all;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+/* 확장 탭: 기능 카드(HP 데미지/회복/상태이상) — 헤더+본문을 한 카드로 묶어 보더/라운드 적용 */
+form.dx3rd-fvtt .dx3rd-item-sheet :is(
+    .dx3rd-ext-hp-damage-card,
+    .dx3rd-ext-hp-heal-card,
+    .dx3rd-ext-condition-card,
+    .dx3rd-ext-create-weapon-card,
+    .dx3rd-ext-create-protect-card,
+    .dx3rd-ext-create-vehicle-card,
+    .dx3rd-ext-update-weapon-card,
+    .dx3rd-ext-update-protect-card,
+    .dx3rd-ext-update-vehicle-card
+  ) {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.18);
+  margin-bottom: 6px;
+}
+
+/* 카드 헤더 — "추가 기능" 헤더(순검정)와 톤 분리, 카드 경계선은 카드 자체가 담당 */
+form.dx3rd-fvtt .dx3rd-item-sheet :is(
+    .dx3rd-ext-hp-damage-card,
+    .dx3rd-ext-hp-heal-card,
+    .dx3rd-ext-condition-card,
+    .dx3rd-ext-create-weapon-card,
+    .dx3rd-ext-create-protect-card,
+    .dx3rd-ext-create-vehicle-card,
+    .dx3rd-ext-update-weapon-card,
+    .dx3rd-ext-update-protect-card,
+    .dx3rd-ext-update-vehicle-card
+  )
+  .dx3rd-ext-reset-header {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-header .dx3rd-ext-hp-damage-header__delete {
+  padding: 0 4px;
+  min-width: 28px;
+}
+
+/* 확장 탭: 기능 카드 삭제(휴지통) 버튼 hover — 경고색(dc3545) */
+form.dx3rd-fvtt .dx3rd-item-sheet :is(
+    .dx3rd-ext-hp-damage-header__delete,
+    .dx3rd-ext-hp-heal-header__delete,
+    .dx3rd-ext-condition-header__delete,
+    .dx3rd-ext-create-weapon-header__delete,
+    .dx3rd-ext-create-protect-header__delete,
+    .dx3rd-ext-create-vehicle-header__delete,
+    .dx3rd-ext-update-weapon-header__delete,
+    .dx3rd-ext-update-protect-header__delete,
+    .dx3rd-ext-update-vehicle-header__delete
+  ):hover {
+  color: #dc3545;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-body {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 무기 작성(확장) 2행: 종별/기능/개수 입력 폭 동일(3등분) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-weapon-row2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-weapon-row2 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 무기 작성(확장) 1행: 이름/종별 2등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-weapon-row1 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-weapon-row1 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 무기 작성(확장) 3행: 가드/사정거리/개수 3등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-weapon-row3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-weapon-row3 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 방어구 작성(확장) 1행: 이름 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-protect-row1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-protect-row1 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 방어구 작성(확장) 2행: 닷지·행동치·장갑 3등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-protect-row2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-protect-row2 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 비클 작성(확장) 1행: 이름·기능·공격력 3등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-vehicle-row1 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-vehicle-row1 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 비클 작성(확장) 2행: 행동치·장갑·이동 3등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-vehicle-row2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-create-vehicle-row2 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 무기 수정(확장) 1행: 수정치·공격력 2등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-weapon-row1 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-weapon-row1 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 무기 수정(확장) 2행: 가드·사정거리 2등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-weapon-row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-weapon-row2 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 방어구 수정(확장) 1행: 닷지·행동치·장갑 3등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-protect-row1 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-protect-row1 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 비클 수정(확장) 1행: 공격력·행동치 2등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-vehicle-row1 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-vehicle-row1 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 비클 수정(확장) 2행: 장갑·이동 2등분 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-vehicle-row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+}
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .dx3rd-ext-update-vehicle-row2 > .item-option-field {
+  grid-column: auto !important;
+}
+
+/* 2행: 장갑 무시 · 가드 불가 · 경감 불가 · 실행 타이밍 — 한 줄, 비율 약 2:2:2:4 (item-option-row--grid16 자식이면 1/16칸만 쓰여 세로로 깨짐) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2-outer {
+  width: 100%;
+  margin-top: 2px;
+  padding: 0.45rem 0.65rem;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2 {
+  display: grid;
+  grid-template-columns: 2fr 2fr 2fr 4fr;
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2__group {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+/* 실행 타이밍 — 옵션 탭과 동일: 좁은 라벨 열 + 공백 기준 줄바꿈(keep-all) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2__group--timing {
+  display: grid;
+  grid-template-columns: var(--item-opt-label-col, 60px) minmax(0, 1fr);
+  column-gap: 0.35rem;
+  align-items: center;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2__group--timing .dx3rd-ext-hp-damage-row2__text-label {
+  align-self: center;
+  line-height: 1.25;
+  width: 100%;
+  max-width: var(--item-opt-label-col, 60px);
+  min-width: 0;
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2__text-label {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2__timing-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2__timing-readonly {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1.5em;
+  line-height: 1.35;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-row2__group input[type="checkbox"] {
+  transform: translateY(-0.06em);
+  flex-shrink: 0;
+}
+
+/* HP 회복 확장 2행: 리저렉트 · 전투불능 회복 · 대상 · 실행 타이밍 — 한 줄, 비율 2:2:3:3 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2-outer {
+  width: 100%;
+  margin-top: 2px;
+  padding: 0.45rem 0.65rem;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2 {
+  display: grid;
+  grid-template-columns: 2fr 2fr 3fr 3fr;
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__group {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+/* 대상 · 실행 타이밍: 동일 그리드(라벨 열 + 입력) → 3fr·3fr 열 안에서 셀렉트 폭 일치 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__group--target,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__group--timing {
+  display: grid;
+  grid-template-columns: var(--item-opt-label-col, 60px) minmax(0, 1fr);
+  column-gap: 0.35rem;
+  align-items: center;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__group--target .dx3rd-ext-hp-heal-row2__text-label {
+  align-self: center;
+  line-height: 1.25;
+  width: 100%;
+  max-width: var(--item-opt-label-col, 60px);
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__group--timing .dx3rd-ext-hp-heal-row2__text-label {
+  align-self: center;
+  line-height: 1.25;
+  width: 100%;
+  max-width: var(--item-opt-label-col, 60px);
+  min-width: 0;
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__text-label {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__timing-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__timing-readonly {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1.5em;
+  line-height: 1.35;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__target-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__target-readonly {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1.5em;
+  line-height: 1.35;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__group input[type="checkbox"] {
+  transform: translateY(-0.06em);
+  flex-shrink: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-heal-row2__empty {
+  display: block;
+  width: 1px;
+  height: 1px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 > .item-option-field {
+  flex: unset;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s4 {
+  grid-column: span 4;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s5 {
+  grid-column: span 5;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s6 {
+  grid-column: span 6;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s10 {
+  grid-column: span 10;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s12 {
+  grid-column: span 12;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s8 {
+  grid-column: span 8;
+}
+
+/* 대상 탭: 실행 타이밍·비활성화 동일 너비(각 7/16) */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s7 {
+  grid-column: span 7;
+}
+
+/* 무기 효과 탭: 실행 타이밍 전폭(16) · 비활성(14) */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s14 {
+  grid-column: span 14;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s16 {
+  grid-column: span 16;
+}
+
+/* `ko.json` 등에서 `\n`으로 두 줄 라벨 — HTML 기본은 줄바꿈 무시하므로 pre-line 필요 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-label.item-option-label--preline {
+  white-space: pre-line;
+}
+
+/* 명중 달성치 칸만 두 줄 라벨·입력 정렬 (고정 명중 열의 preline에는 적용하지 않음 → 세로 가운데 유지) */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--combo-fixed-achievement {
+  min-height: unset;
+  max-height: none;
+  align-items: start;
+  align-self: stretch;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--g16-s2 {
+  grid-column: span 2;
+  justify-self: start;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--g16-s2 > .item-option-label {
+  flex: 0 0 auto;
+}
+
+/* 활성화 / +레벨 등 g16-s2 체크: 그리드 칸 안에서 가로 중앙 · 라벨·체크 세로 광학 정렬 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--g16-s2.item-option-field--checkbox {
+  justify-self: center;
+  align-items: center;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--g16-s2.item-option-field--checkbox > .item-option-label {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.15;
+  margin: 0;
+  padding: 0;
+}
+
+form.dx3rd-fvtt
+  .dx3rd-item-sheet
+  .item-option-row--grid16
+  .item-option-field--g16-s2.item-option-field--checkbox
+  > .item-option-label.item-option-label--preline {
+  display: block;
+  white-space: pre-line;
+  text-align: center;
+  align-self: center;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--g16-s2.item-option-field--checkbox > .item-option-control--checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--g16-s2.item-option-field--checkbox input[type="checkbox"] {
+  flex-shrink: 0;
+  /* 브라우저 기본 체크박스가 시각적으로 약간 아래로 치우침 */
+  transform: translateY(-0.06em);
+}
+
+/* 무기 효과 탭: 공격 횟수 행 — 활성화 열은 의도적 공백(윗줄 활성화 체크 열과 폭만 맞춤) */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--weapon-attack-spacer {
+  align-self: start;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--weapon-attack-spacer .item-option-label--weapon-spacer {
+  visibility: hidden;
+  min-height: 1.15em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--weapon-attack-spacer .item-option-control--weapon-spacer {
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row:nth-child(odd) {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* 확장 탭: 줄무늬(odd/even) 배경 제거 — HP 데미지/회복/상태이상 등 공통 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .item-option-row:nth-child(odd),
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--extension .item-option-row:nth-child(even) {
+  background: transparent;
+}
+
+/* 술식 효과 탭: 마술 공격 OFF 시 피해 행 숨김 → 매크로가 3행으로 보이도록 줄무늬 교정 */
+form.dx3rd-fvtt .spell-sheet .dx3rd-sheet-tab-panel[data-tab="effect"] .spell-effect-dmg-row--hidden {
+  display: none !important;
+}
+
+form.dx3rd-fvtt
+  .spell-sheet
+  .dx3rd-sheet-tab-panel[data-tab="effect"]
+  .spell-effect-dmg-row--hidden
+  + .spell-effect-macro-row.item-option-row {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* 술식 효과 탭: 마술 공격/장갑/경감 체크 3등분(해제 타이밍 열은 실행 타이밍과 동일 폭 유지) */
+form.dx3rd-fvtt .spell-sheet .dx3rd-sheet-tab-panel[data-tab="effect"] .spell-effect-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-sheet-tab-panel[data-tab="effect"] .spell-effect-checks .spell-effect-check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-sheet-tab-panel[data-tab="effect"] .spell-effect-checks .spell-effect-check > .item-option-label {
+  white-space: nowrap;
+  line-height: 1.15;
+  padding: 0;
+  margin: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-control--spell-dmg-inline .spell-damage-formula-inline {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  width: 100%;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-control--spell-dmg-inline
+  .spell-damage-formula-inline--readonly
+  .dx3rd-detail-readonly.item-option-readonly.spell-damage-formula-readonly--box {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .spell-damage-formula-inline .spell-damage-formula-dice,
+form.dx3rd-fvtt .dx3rd-item-sheet .spell-damage-formula-inline .spell-damage-formula-modify {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  box-sizing: border-box;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 술식: 소환 탭 */
+/* -------------------------------------------------------------------------- */
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-searchbar {
+  margin: 0 0 6px;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-results {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 4px 0;
+  max-height: 200px;
+  overflow: auto;
+  border: 1px solid #404040;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-results[hidden] {
+  display: none !important;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-empty {
+  padding: 8px 10px;
+  margin: 0;
+  font-size: 0.9em;
+  color: #888;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-row {
+  display: grid;
+  grid-template-columns: 33px 1fr;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #333;
+  cursor: pointer;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-row:last-child {
+  border-bottom: none;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-icon {
+  width: 33px;
+  height: 33px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  align-self: center;
+  border: 1px solid #404040;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-name {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-meta {
+  color: gray;
+  font-size: 0.82em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* 소환 탭: '소환' 라벨은 가로 중앙, 신속 체크는 우측(라벨이 밀리지 않음) */
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 1.5rem;
+  width: 100%;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-head__title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+  max-width: 70%;
+  text-align: center;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-head__haste {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-left: auto;
+  gap: 0.25em;
+  pointer-events: auto;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-head__haste-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-head__haste-text {
+  user-select: none;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__img {
+  width: 42px;
+  height: 42px;
+  border-radius: 3px;
+  border: 1px solid #404040;
+  object-fit: cover;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 1.1em;
+  line-height: 1.15;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__meta-line {
+  color: gray;
+  font-size: 0.86em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* 액터 시트의 item-description 톤과 정렬. (항상 펼침) */
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-item-description.item-description {
+  display: block;
+  padding: 0 8px;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__empty {
+  display: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .spell-damage-formula-sep {
+  flex: 0 0 auto;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--macro {
+  flex-wrap: unset;
+}
+
+/* 매크로: 라벨 열·라벨–입력 간격(0.45rem)은 g16-s* 필드와 동일 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--macro-full {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--item-opt-label-col) minmax(0, 1fr);
+  column-gap: 0.45rem;
+  align-items: center;
+  min-width: 0;
+  flex: unset;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--macro-full > .item-option-label {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  word-break: normal;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--macro-full > .item-option-control--macro,
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16 .item-option-field--macro-full > .item-option-control--spell-dmg-inline {
+  grid-column: 2;
+  min-width: 0;
+}
+
+/* 효과 탭 — 속성 보정(복수 행) */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  flex: 0 0 auto;
+}
+
+/* 헤더 행 맨 오른쪽 + — 열 폭은 그리드 5열째와 삭제 열 동일(32px) */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects-plus-addon {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects-plus-addon button {
+  background: none;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects-plus-addon button:hover:not(:disabled) i {
+  color: #ffbb00;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects-plus-addon button:disabled {
+  opacity: 0.45;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-grid {
+  display: grid;
+  /* 속성 · 타이밍 · 조건부 · 계산식 1:1:1:1, 액션 열 고정 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 32px;
+  /* 열 사이 간격만 (행 간격은 유지 0) — 스케일 gap-2 ≈ 8px */
+  gap: 0 0.5rem;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-grid--head {
+  padding: 0;
+  margin: 0;
+  min-height: 32px;
+  height: 32px;
+  font-weight: bold;
+  font-size: 0.88em;
+  color: #d0d0d0;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-h {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  min-height: 32px;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-h--action {
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-grid--row {
+  padding: 0;
+  margin: 0;
+  min-height: 32px;
+  height: 32px;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-grid--row .item-attr-effect-cell {
+  min-width: 0;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  box-sizing: border-box;
+  line-height: 1.1;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-placeholder {
+  color: #888;
+  font-size: 0.95em;
+  user-select: none;
+  text-align: center;
+  width: 100%;
+}
+
+/* 플레이 모드: 입력 칸 대신 텍스트/— (테두리·배경 없음); 색은 입력·dx3rd-detail-readonly 와 동일 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0 6px;
+  text-align: center;
+  color: #f5f5f5;
+  font-size: inherit;
+  font-weight: normal;
+  background: #404040;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 플레이 모드: 어트리뷰트(첫 열) 값이 비어있으면 "-" 표시 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-grid--row .item-attr-effect-cell:first-child .item-attr-effect-play:empty::before {
+  content: "-";
+  color: #888;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-cell--action {
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  flex: 0 0 32px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-remove {
+  background: none;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  padding: 0;
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  min-height: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: inherit;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-remove:hover:not(:disabled) i {
+  color: #dc3545;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-remove:disabled {
+  opacity: 0.45;
+}
+
+/* `.dx3rd-detail-input` 공통 패딩보다 우선: 속성 보정 행은 padding 없음·32px 고정 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects .dx3rd-detail-input.item-attr-effect-input {
+  padding: 0;
+  min-height: 32px;
+  height: 32px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+/* 16열 s6/s10/s8/…: 블록 내부 [라벨 고정폭 | 컨트롤] — 라벨 폭은 --item-opt-label-col */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16
+  :is(
+    .item-option-field--g16-s4,
+    .item-option-field--g16-s5,
+    .item-option-field--g16-s6,
+    .item-option-field--g16-s10,
+    .item-option-field--g16-s12,
+    .item-option-field--g16-s8,
+    .item-option-field--g16-s7,
+    .item-option-field--g16-s14,
+    .item-option-field--g16-s16
+  ) {
+  display: grid;
+  align-items: center;
+  column-gap: 0.45rem;
+  min-height: 32px;
+  max-height: 32px;
+  box-sizing: border-box;
+}
+
+/* 라벨 열 동일 폭(--item-opt-label-col): 비율 분할(s6 1:1 vs s8 2:6)보다 값 칸을 우선 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16
+  :is(
+    .item-option-field--g16-s4,
+    .item-option-field--g16-s5,
+    .item-option-field--g16-s6,
+    .item-option-field--g16-s8,
+    .item-option-field--g16-s10,
+    .item-option-field--g16-s12,
+    .item-option-field--g16-s7,
+    .item-option-field--g16-s14,
+    .item-option-field--g16-s16
+  ) {
+  grid-template-columns: var(--item-opt-label-col) minmax(0, 1fr);
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16
+  :is(
+    .item-option-field--g16-s4 > .item-option-label,
+    .item-option-field--g16-s5 > .item-option-label,
+    .item-option-field--g16-s6 > .item-option-label,
+    .item-option-field--g16-s10 > .item-option-label,
+    .item-option-field--g16-s12 > .item-option-label,
+    .item-option-field--g16-s8 > .item-option-label,
+    .item-option-field--g16-s7 > .item-option-label,
+    .item-option-field--g16-s14 > .item-option-label,
+    .item-option-field--g16-s16 > .item-option-label
+  ) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  white-space: normal;
+  /* 한글: 단어(음절 덩어리) 안에서는 끊지 않음. 공백·구두점에서만 줄바꿈 → "실행 타이밍"이 "실행|타이밍"으로 */
+  word-break: keep-all;
+  overflow-wrap: normal;
+  line-height: 1.25;
+  padding: 0.1rem 0;
+}
+
+/* `\n` 두 줄 라벨 — 위 블록의 white-space: normal 덮어씀 */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16
+  .item-option-field--combo-fixed-achievement > .item-option-label.item-option-label--preline {
+  white-space: pre-line;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row--grid16
+  :is(
+    .item-option-field--g16-s4 > .item-option-control,
+    .item-option-field--g16-s5 > .item-option-control,
+    .item-option-field--g16-s6 > .item-option-control,
+    .item-option-field--g16-s10 > .item-option-control,
+    .item-option-field--g16-s12 > .item-option-control,
+    .item-option-field--g16-s8 > .item-option-control,
+    .item-option-field--g16-s7 > .item-option-control,
+    .item-option-field--g16-s14 > .item-option-control,
+    .item-option-field--g16-s16 > .item-option-control
+  ) {
+  min-width: 0;
+  align-self: center;
+  height: 100%;
+  max-height: 32px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-label {
+  flex: 0 0 auto;
+  font-weight: bold;
+  font-size: inherit;
+  color: #f0f0f0;
+  white-space: nowrap;
+}
+
+/* i18n 문자열 내 \n 줄바꿈 (예: ko "효과\n사용") */
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-label.item-option-label--multiline {
+  white-space: pre-line;
+  text-align: center;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-plus {
+  font-weight: bold;
+  margin-right: 0.15rem;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-control {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-control--checkbox {
+  flex: 0 0 auto;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-control--macro {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-input,
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-control .dx3rd-detail-input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  max-height: 32px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-readonly.dx3rd-detail-readonly {
+  width: 100%;
+  min-width: 0;
+  max-height: 32px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-split.dx3rd-detail-split {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  max-height: 32px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-control--checkbox input[type="checkbox"] {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-macro-input {
+  text-align: left;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .item-option-macro-readonly {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 이펙트 상세 탭: 4×2 공통 데이터 그리드 (`DX3rd.CommonData`) — 탭 패널 규칙은 파일 하단 공통 블록 참고 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 로이스 상세: 한 행 3열 (종류·긍정·부정) */
+form.dx3rd-fvtt .lois-sheet .dx3rd-detail-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 로이스 컬러 규칙: 고정 로이스에 컬러 셀이 추가되면 4열로 확장 */
+form.dx3rd-fvtt .lois-sheet .dx3rd-detail-grid:has(> .dx3rd-detail-cell--lois-color) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* 상세 그리드 modifier: 시트 타입별 덮어쓰기 대신, 그리드 자신이 레이아웃을 선언 */
+/* 한 행 1열(이펙트·콤보 확장 HP 등) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-grid.dx3rd-detail-grid--cols1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 레코드 상세 등: 한 행 2열 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-grid.dx3rd-detail-grid--cols2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-grid.dx3rd-detail-grid--cols3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-grid.dx3rd-detail-grid--cols4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-grid.dx3rd-detail-grid--cols6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-grid.dx3rd-detail-grid--gap6 {
+  gap: 6px;
+}
+
+form.dx3rd-fvtt .expendable-sheet .dx3rd-desc__head--expendable {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* 방어구 상세: 3×2 (1행 종별·닷지·행동치 / 2행 장갑·매입·경험점) */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-grid.dx3rd-detail-grid--protect {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+form.dx3rd-fvtt .protect-sheet .dx3rd-detail-cell__head {
+  padding: 5px 4px;
+  font-size: 0.88em;
+  line-height: 1.2;
+  min-height: 32px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-cell__head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 8px;
+  box-sizing: border-box;
+  font-weight: bold;
+  font-size: inherit;
+  background: #000;
+  color: #fff;
+}
+
+/* 체크 헤더(레벨·로이스 감정·술식 환기 등): 라벨은 헤드 가로·세로 중앙, 체크박스는 오른쪽 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-cell__head--check .dx3rd-detail-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  margin: 0;
+  line-height: 1.15;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-cell__head--check input[type="checkbox"] {
+  position: absolute;
+  right: 6px;
+  margin: 0;
+  width: 1rem;
+  cursor: pointer;
+  z-index: 1;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-label {
+  text-align: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-cell__body {
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 8px;
+  text-align: center;
+  font-size: inherit;
+  color: #f5f5f5;
+  background: #404040;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-readonly {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  text-align: center;
+  color: #f5f5f5;
+  background: #404040;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-split {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-split__input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 4px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: inherit;
+  color: #f5f5f5;
+  background: #404040;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-split__input--text {
+  flex: 1 1 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-split__sep {
+  flex: 0 0 auto;
+  font-weight: bold;
+  color: #ccc;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin: 0 0 6px 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  font-size: inherit;
+  background: #000;
+  color: #fff;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-left {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 50px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .lois-sheet .dx3rd-desc__head-left {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-left .dx3rd-desc-power-type {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-center {
+  justify-self: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-right {
+  justify-self: end;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc-power-type {
+  width: 100%;
+  max-width: 11rem;
+  min-width: 5.5rem;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__label {
+  font-weight: bold;
+  font-size: 0.85em;
+  color: #ccc;
+  white-space: nowrap;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__input {
+  width: 4.5rem;
+  min-width: 3.5rem;
+  flex: 0 0 auto;
+  color: #ccc;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__readonly {
+  color: #f5f5f5;
+  text-align: center;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__readonly--type {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: bold;
+  font-size: 0.85em;
+  color: #ccc;
+  white-space: nowrap;
+  text-align: center;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__readonly--expcost {
+  min-width: 2rem;
+  color: #ccc;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc > prose-mirror.power-description-editor {
+  margin-top: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc .editor {
+  flex: 1 1 auto;
+  min-height: 120px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.power-description-editor.editor.prosemirror {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  gap: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.power-description-editor .editor-container {
+  min-height: 8rem;
+  flex: 1 1 auto;
+  background: #404040 !important;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.power-description-editor .editor-container .editor-content.ProseMirror {
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .power-description-view.editor-content {
+  flex: 1 1 auto;
+  padding: 0 6px;
+  min-height: 80px;
+  overflow: auto;
+  background: #404040 !important;
+}
+
+/* 탭 패널(상세 / 옵션 / 대상 등): 아이템 시트 공통 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel {
+  display: none;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel.active {
+  display: block;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--detail {
+  padding-top: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--detail.active {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--option.active,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--target-applied.active,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--spell.active,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-tab-panel--weapon.active {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  min-height: 0;
+}
+
+/* 마도서 — 술식 탭(월드 술식 검색·목록) */
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 200px;
+  overflow: auto;
+  border: 1px solid #404040;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-results[hidden] {
+  display: none !important;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-empty {
+  padding: 8px 10px;
+  margin: 0;
+  font-size: 0.9em;
+  color: #888;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #333;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-row:last-child {
+  border-bottom: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  align-self: center;
+  border: 1px solid #404040;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.3;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-add-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  padding: 4px 6px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-add-btn:hover i,
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-add-btn:focus-visible i {
+  color: #ffbb00;
+}
+
+/* 포함된 술식 — 상세 그리드와 동일한 검은 헤더 바(`dx3rd-detail-cell__head`) */
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-section-head {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-section-body {
+  margin-top: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-empty {
+  margin: 0;
+  font-size: 0.9em;
+  color: #888;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-list {
+  list-style: decimal;
+  margin: 0;
+  padding: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  border: 1px solid #404040;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-name-row {
+  display: block;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-name {
+  display: inline;
+  text-align: left;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-meta.dx3rd-item-meta {
+  min-height: 20px;
+  font-size: 11px;
+  color: gray;
+  max-width: 100%;
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: flex-start;
+  gap: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-meta .dx3rd-item-meta-label {
+  margin-right: 0.25em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-meta .dx3rd-item-meta-sep {
+  margin-right: 0.35em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-meta .dx3rd-item-meta-dot {
+  display: inline;
+  flex: 0 0 auto;
+  padding: 0 0.4em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-missing {
+  color: #888;
+  font-style: italic;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-remove-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  padding: 4px 6px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-remove-btn:hover,
+form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-remove-btn:focus-visible {
+  color: #dc3545;
+}
+
+/* ============================================================
+   무기 탭(weaponSlot) — combo / power / psionic 공용
+   ============================================================ */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* grimoire 술식 탭(`dx3rd-grimoire-spell-linked`)과 동일: 검색 아래 '포함' 블록 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-section-body {
+  margin-top: 4px;
+}
+
+/* 무기 사용 체크 레이블 — dx3rd-ext-reset-header__right 안에 위치 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-use-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9em;
+  font-weight: normal;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 검색창 영역 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search {
+  margin-top: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 200px;
+  overflow: auto;
+  border: 1px solid #404040;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-results[hidden] {
+  display: none !important;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-empty {
+  padding: 8px 10px;
+  margin: 0;
+  font-size: 0.9em;
+  color: #888;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #333;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-row:last-child {
+  border-bottom: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  align-self: center;
+  border: 1px solid #404040;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.3;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-add-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  padding: 4px 6px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-add-btn:hover i,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-add-btn:focus-visible i {
+  color: #ffbb00;
+}
+
+/* 연결된 무기/비클 목록 */
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  border: 1px solid #404040;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-name-row {
+  display: block;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-name {
+  display: inline;
+  text-align: left;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-missing {
+  color: #888;
+  font-style: italic;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-meta.dx3rd-item-meta {
+  min-height: 18px;
+  font-size: 11px;
+  color: gray;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-meta .dx3rd-item-meta-label {
+  margin-right: 0.25em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-meta .dx3rd-item-meta-sep {
+  margin-right: 0.35em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-meta .dx3rd-item-meta-dot {
+  padding: 0 0.4em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-remove-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  padding: 4px 6px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-remove-btn:hover,
+form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-remove-btn:focus-visible {
+  color: #dc3545;
+}
+
+/* ============================================================
+   콤보 파워 탭 — 콤보 시트 전용(무기 슬롯/마도서와 별도 셀렉터)
+   ============================================================ */
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search {
+  margin-top: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 200px;
+  overflow: auto;
+  border: 1px solid #404040;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-results[hidden] {
+  display: none !important;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-empty {
+  padding: 8px 10px;
+  margin: 0;
+  font-size: 0.9em;
+  color: #888;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #333;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-row:last-child {
+  border-bottom: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  align-self: center;
+  border: 1px solid #404040;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.3;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-add-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  padding: 4px 6px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-add-btn:hover i,
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-add-btn:focus-visible i {
+  color: #ffbb00;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-linked {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-section-head {
+  margin-top: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-section-body {
+  margin-top: 4px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  border: 1px solid #404040;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-name {
+  text-align: left;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-missing {
+  color: #888;
+  font-style: italic;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-meta.dx3rd-item-meta {
+  min-height: 18px;
+  font-size: 11px;
+  color: gray;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-meta .dx3rd-item-meta-label {
+  margin-right: 0.25em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-meta .dx3rd-item-meta-sep {
+  margin-right: 0.35em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-meta .dx3rd-item-meta-dot {
+  padding: 0 0.4em;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-remove-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  padding: 4px 6px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-remove-btn:hover,
+form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-remove-btn:focus-visible {
+  color: #dc3545;
+}
+

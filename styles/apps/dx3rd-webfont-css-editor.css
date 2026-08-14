@@ -1,0 +1,138 @@
+/* DX3rd webfont CSS editors */
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .window-content {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .dx3rd-webfont-css-editor__form {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  box-sizing: border-box;
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .dx3rd-webfont-css-editor__main {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .dx3rd-webfont-css-editor__main > label {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) textarea[name="css"],
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .CodeMirror {
+  display: block;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 400px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) textarea[name="css"] {
+  resize: none;
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .CodeMirror {
+  height: auto !important;
+  border: 1px solid var(--color-border-light-2);
+  border-radius: 3px;
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .CodeMirror-scroll {
+  min-height: 0;
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .dx3rd-webfont-css-editor__actions {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  gap: 0.6rem !important;
+  margin: 0.6rem 0 0 !important;
+  padding: 0.6rem 0 0 !important;
+  border-top: 1px solid var(--color-border-light-2);
+}
+
+:is(
+  .dx3rd-webfont-css-editor,
+  #dx3rd-action-hud-webfont-css-editor,
+  #dx3rd-action-ui-webfont-css-editor
+) .dx3rd-webfont-css-editor__actions button {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}

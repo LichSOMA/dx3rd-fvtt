@@ -1,0 +1,58 @@
+/* 로이스 승화 S3 — 이펙트 1개 선택 */
+
+.application.dx3rd-fvtt.lois-sublimation-s3-power-dialog .window-content.standard-form {
+  padding: 10px 12px;
+}
+
+.dx3rd-lois-s3-power-dialog__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dx3rd-lois-s3-power-dialog__row {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.12);
+  padding: 6px 8px;
+}
+
+.dx3rd-lois-s3-power-dialog__pick {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.dx3rd-lois-s3-power-dialog__img {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.dx3rd-lois-s3-power-dialog__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dx3rd-lois-s3-power-dialog__check {
+  justify-self: end;
+}
+
+.dx3rd-lois-s3-power-dialog__footer {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.dx3rd-lois-s3-power-dialog__confirm {
+  flex: 1;
+  padding: 8px 10px;
+}
+
+.dx3rd-lois-s3-power-dialog__empty {
+  margin: 0;
+  color: var(--color-text-light-6, #aaa);
+}

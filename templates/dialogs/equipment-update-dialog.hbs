@@ -1,0 +1,99 @@
+<section class="dx3rd-equipment-update__body">
+  {{#unless actor}}
+    <div class="dx3rd-equipment-update__empty">{{localize "Dialogs.EquipmentChange.NoActor"}}</div>
+  {{else}}
+    <ol class="dx3rd-equipment-update__list">
+      {{#each items as |item id|}}
+        <li
+          class="dx3rd-equipment-update__row {{#if item.system.equipment}}dx3rd-equipment-update__row--equipped{{/if}} {{#if (isItemExhausted item ../actor)}}dx3rd-equipment-update__row--exhausted{{/if}}"
+          data-item-id="{{item.id}}"
+        >
+          <div class="dx3rd-equipment-update__left">
+            <div class="dx3rd-equipment-update__icon">
+              <img src="{{item.img}}" alt="" />
+            </div>
+            <div class="dx3rd-equipment-update__text">
+              <div class="dx3rd-equipment-update__name">{{dx3rdItemNameSheet item.name}}</div>
+
+              {{#if (eq ../mode "weapon")}}
+              <div class="dx3rd-equipment-update__meta">
+                <span class="dx3rd-equipment-update__meta-item">{{localize "Basic.Type"}}: {{#if (eq item.system.weaponType "closed")}}{{localize "DX3rd.Items.ClosedWeapon"}}{{else}}{{localize "DX3rd.Items.RangedWeapon"}}{{/if}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.CommonData.Skill"}}: {{skillByKey ../actor item.system.skill}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Modify"}}: {{evalFormula item.system.modify item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Attack"}}: {{evalFormula item.system.attack item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Guard"}}: {{evalFormula item.system.guard item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.CommonData.Range"}}: {{evalFormula item.system.range item ../actor}}</span>
+              </div>
+              {{/if}}
+
+              {{#if (eq ../mode "protect")}}
+              <div class="dx3rd-equipment-update__meta">
+                <span class="dx3rd-equipment-update__meta-item">{{localize "Basic.Type"}}: {{#if (eq item.system.protectType "aid")}}{{localize "DX3rd.Items.AidProtect"}}{{else}}{{localize "DX3rd.Items.NormalProtect"}}{{/if}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Dodge"}}: {{evalFormula item.system.dodge item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Initiative"}}: {{evalFormula item.system.init item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Armor"}}: {{evalFormula item.system.armor item ../actor}}</span>
+              </div>
+              {{/if}}
+
+              {{#if (eq ../mode "vehicle")}}
+              <div class="dx3rd-equipment-update__meta">
+                <span class="dx3rd-equipment-update__meta-item">{{localize "Basic.Type"}}: {{localize "DX3rd.Items.Vehicle"}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.CommonData.Skill"}}: {{skillByKey ../actor item.system.skill}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Attack"}}: {{evalFormula item.system.attack item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Initiative"}}: {{evalFormula item.system.initiative item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Armor"}}: {{evalFormula item.system.armor item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Move"}}: {{evalFormula item.system.move item ../actor}}</span>
+              </div>
+              {{/if}}
+
+              {{#if (eq ../mode "weaponAndVehicle")}}
+              <div class="dx3rd-equipment-update__meta">
+                {{#if (eq item.type "weapon")}}
+                  <span class="dx3rd-equipment-update__meta-item">{{localize "Basic.Type"}}: {{#if (eq item.system.weaponType "closed")}}{{localize "DX3rd.Items.ClosedWeapon"}}{{else}}{{localize "DX3rd.Items.RangedWeapon"}}{{/if}}</span>
+                {{else}}
+                  <span class="dx3rd-equipment-update__meta-item">{{localize "Basic.Type"}}: {{localize "DX3rd.Items.Vehicle"}}</span>
+                {{/if}}
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Modify"}}: {{evalFormula item.system.modify item ../actor}}</span>
+                <span class="dx3rd-equipment-update__meta-sep">|</span>
+                <span class="dx3rd-equipment-update__meta-item">{{localize "DX3rd.Attributes.Attack"}}: {{evalFormula item.system.attack item ../actor}}</span>
+              </div>
+              {{/if}}
+            </div>
+          </div>
+
+          <div class="dx3rd-equipment-update__right">
+            <label class="dx3rd-equipment-update__toggle">
+              <span class="dx3rd-equipment-update__toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+              {{!-- weaponAndVehicle 모드: 다중 선택(초기 미체크) / 그 외: 단일 선택 --}}
+              {{#if (eq ../mode "weaponAndVehicle")}}
+                <input type="checkbox" class="dx3rd-equip-update__checkbox" data-item-id="{{item.id}}" />
+              {{else}}
+                <input type="checkbox" class="dx3rd-equip-update__checkbox" data-item-id="{{item.id}}" {{#if (eq item.id ../selectedItemId)}}checked{{/if}} {{#if item.system.broken}}disabled{{/if}} />
+              {{/if}}
+            </label>
+          </div>
+        </li>
+      {{/each}}
+    </ol>
+
+    <div class="dx3rd-equipment-update__footer">
+      <button type="button" class="dx3rd-equipment-update__btn" data-action="cancel">{{localize "Basic.Cancel"}}</button>
+      <button type="button" class="dx3rd-equipment-update__btn dx3rd-equipment-update__btn--primary" data-action="confirm">{{localize "Basic.Confirm"}}</button>
+    </div>
+  {{/unless}}
+</section>
+

@@ -1,0 +1,2038 @@
+{{!-- 루트는 DocumentSheetV2가 이미 <form>이므로 여기서 또 <form>을 쓰면 중첩/파싱 오류로 필드가 폼 밖으로 빠질 수 있음 --}}
+<div class="dx3rd-fvtt {{cssClass}}">
+
+  <div class="sheet-wrapper">
+    <button type="button" style="display: none;">Input Button Click bypass</button>
+    {{!-- Sheet Header --}}
+    <header class="sheet-header">
+      {{#if canEdit}}
+      <select class="grid-3 select-box" name="system.attributes.encroachment.type">
+        {{selectOptions encroachmentTypeOptions selected=system.attributes.encroachment.type localize=true}}
+      </select>
+      {{else}}
+      <div class="grid-3 select-box encroachment-type-readonly" aria-readonly="true">{{encroachmentTypeDisplay}}</div>
+      {{/if}}
+
+      <div class="progress-bar grid-10 encroachment-bar">
+        <div class="enc-bar-layer enc-bar-blue" style="width: {{min system.attributes.encroachment.value 100}}%"></div>
+        <div class="enc-bar-layer enc-bar-red" style="width: {{min (max (subtract system.attributes.encroachment.value 100) 0) 100}}%"></div>
+        <div class="enc-bar-layer enc-bar-darkred" style="width: {{min (max (subtract system.attributes.encroachment.value 200) 0) 100}}%"></div>
+        <div class="encroachment-value-text">
+          <input type="number"
+                 class="encroachment-value-input"
+                 name="system.attributes.encroachment.value"
+                 value="{{system.attributes.encroachment.value}}"
+                 data-dtype="Number"
+          />
+        </div>
+        <div class="dice-addon">
+          <label><i class="fas fa-dice"></i> </label>
+          <input type="text" name="system.attributes.encroachment.dice" value="{{system.attributes.encroachment.dice}}" disabled>
+          <span class="slash"> | </span>
+          <label><i class="fa-solid fa-angles-up"></i> </label>
+          <input type="text" name="system.attributes.encroachment.level" value="{{system.attributes.encroachment.level}}" disabled>
+        </div>
+      </div>
+      <div class="grid-3 backtrack-btn">
+        <button type="button" class="backtrack-roll">{{localize "DX3rd.BackTrackBtn"}}</button>
+      </div>
+    </header>
+
+    <section class="sheet-stat">
+      <div class="grid-4">
+        <div class="stat-box">
+          <label class="title">{{localize "DX3rd.Name"}}</label>
+          <div class="name-wrapper">
+            <input class="name" type="text" name="name" value="{{actor.name}}" placeholder="{{localize "DX3rd.Name"}}" {{#unless canEdit}}readonly tabindex="-1"{{/unless}}>
+          </div>
+        </div>
+        <div class="stat-box">
+          <label class="title">{{localize "DX3rd.CodeName"}}</label>
+          <div class="name-wrapper">
+            <input class="name" type="text" name="system.codeName" value="{{system.codeName}}" placeholder="{{localize "DX3rd.CodeName"}}" {{#unless canEdit}}readonly tabindex="-1"{{/unless}}>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="grid-4 dice-info">
+        <label class="title">
+          {{localize "DX3rd.Dice"}}
+          <input type="text" class="addon-critical-min" value="{{system.attributes.critical.min}}" disabled>
+        </label>
+        <div class="flex">
+          <select name="system.attributes.dice.view">
+            {{selectOptions diceViewOptions selected=system.attributes.dice.view localize=true}}
+          </select>
+          <input type="text" id="dice" value="{{dice}}" disabled>
+          <span class="slash"> DX </span>
+          <input type="text" id="critical" value="{{critical}}" disabled>
+          <span class="slash"> + </span>
+          <input type="text" id="add" value="{{add}}" disabled>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="stat-box">
+          <label class="title">{{localize "DX3rd.CommonData.ExpCost"}}</label>
+          <div class="stat-list flexrow">
+            <input class="stat" type="text" name="system.attributes.exp.total" value="{{system.attributes.exp.total}}" data-dtype="Number" disabled/>
+            <span class="divider"><i class="fas fa-arrow-right"></i></span>
+            <input class="stat{{#if (lt system.attributes.exp.now 0)}} dx3rd-exp-now-over{{/if}}" type="text" name="system.attributes.exp.now" value="{{system.attributes.exp.now}}" data-dtype="Number" disabled/>
+          </div>
+        </div>
+        <div class="stat-box">
+          <label class="title">{{localize "DX3rd.Stock"}}</label>
+          <div class="stat-list flexrow">
+            <input class="stat" type="text" name="system.attributes.stock.max" value="{{system.attributes.stock.max}}" data-dtype="Number" disabled/>
+            <span class="divider"><i class="fas fa-arrow-right"></i></span>
+            <input class="stat{{#if (lt system.attributes.stock.remain 0)}} dx3rd-stock-remain-negative{{/if}}" type="text" name="system.attributes.stock.remain" value="{{system.attributes.stock.remain}}" data-dtype="Number" disabled/>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-img margin-top-10">
+        <img class="profile-img" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" width="150" style="max-height: 200px;"/>
+      </div>
+
+      <div class="grid-8 stat-grid margin-top-10">
+        <div class="stat-box">
+          <label class="title">{{localize "DX3rd.HP"}}</label>
+          <div class="stat-list flexrow">
+            <input class="stat highlight" type="text" name="system.attributes.hp.value" value="{{system.attributes.hp.value}}" data-dtype="Number"/>
+            <span class="divider">/</span>
+            <input class="stat" type="text" value="{{system.attributes.hp.max}}" data-dtype="Number" disabled/>
+          </div>
+        </div>
+
+        <div class="stat-box no-flex">
+          <label class="title">{{localize "DX3rd.Attributes.Initiative"}}</label>
+          <div class="stat-list flexrow">
+            <input class="stat" type="text" name="system.attributes.init.value" value="{{system.attributes.init.value}}" disabled>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <label class="title">{{localize "DX3rd.Move"}}</label>
+          <div class="stat-list flexrow">
+            <input class="stat" type="text" name="system.attributes.move.battle" value="{{system.attributes.move.battle}}" disabled>
+            <span class="divider">/</span>
+            <input class="stat" type="text" name="system.attributes.move.full" value="{{system.attributes.move.full}}" disabled>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <label class="title saving-title" style="cursor: pointer;">{{localize "DX3rd.Attributes.Saving"}}</label>
+          <div class="stat-list flexrow">
+            <input class="stat" type="text" name="system.attributes.saving.value" value="{{system.attributes.saving.value}}" data-dtype="Number"/>
+            <span class="divider">/</span>
+            <input class="stat" type="text" value="{{system.attributes.saving.max}}" data-dtype="Number" disabled/>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="grid-8 main-grid margin-top-10 dx3rd-dice-info-hover-scope">
+        <div class="stat-box ability" data-ability-id="body" data-dx3rd-roll-kind="ability" data-dx3rd-roll-id="body">
+          <div class="stat-header">
+            <label class="title ability-col-title ability-roll">{{localize "DX3rd.Body"}}</label>
+            <div class="stat-value-wrap">
+              <div class="value-diamond-wrap">
+                <div class="value">
+                  <input class="stat" type="text" name="system.attributes.body.dice" value="{{system.attributes.body.dice}}" disabled>
+                </div>
+                <div class="diamond{{#unless canEdit}} diamond--readonly{{/unless}}" data-ability="body">
+                  <input class="total" type="text" value="{{system.attributes.body.value}}" disabled>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="skill-box">
+            {{#each (sortSkills system.attributes.skills "body") as |entry|}}
+              <label class="skill" data-skill-id="{{entry.[0]}}" data-dx3rd-roll-kind="skill" data-dx3rd-roll-id="{{entry.[0]}}">
+                <span class="title skill-roll" style="font-size: 0.9em;">{{skill entry.[1].name entry.[0]}} Lv.{{entry.[1].value}}</span>
+              </label>
+            {{/each}}
+          </div>
+        </div>
+
+        <div class="stat-box no-flex ability" data-ability-id="sense" data-dx3rd-roll-kind="ability" data-dx3rd-roll-id="sense">
+          <div class="stat-header">
+            <label class="title ability-col-title ability-roll">{{localize "DX3rd.Sense"}}</label>
+            <div class="stat-value-wrap">
+              <div class="value-diamond-wrap">
+                <div class="value">
+                  <input class="stat" type="text" name="system.attributes.sense.dice" value="{{system.attributes.sense.dice}}" disabled>
+                </div>
+                <div class="diamond{{#unless canEdit}} diamond--readonly{{/unless}}" data-ability="sense">
+                  <input class="total" type="text" value="{{system.attributes.sense.value}}" disabled>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="skill-box">
+            {{#each (sortSkills system.attributes.skills "sense") as |entry|}}
+              <label class="skill" data-skill-id="{{entry.[0]}}" data-dx3rd-roll-kind="skill" data-dx3rd-roll-id="{{entry.[0]}}">
+                <span class="title skill-roll" style="font-size: 0.9em;">{{skill entry.[1].name entry.[0]}} Lv.{{entry.[1].value}}</span>
+              </label>
+            {{/each}}
+          </div>
+        </div>
+
+        <div class="stat-box no-flex ability" data-ability-id="mind" data-dx3rd-roll-kind="ability" data-dx3rd-roll-id="mind">
+          <div class="stat-header">
+            <label class="title ability-col-title ability-roll">{{localize "DX3rd.Mind"}}</label>
+            <div class="stat-value-wrap">
+              <div class="value-diamond-wrap">
+                <div class="value">
+                  <input class="stat" type="text" name="system.attributes.mind.dice" value="{{system.attributes.mind.dice}}" disabled>
+                </div>
+                <div class="diamond{{#unless canEdit}} diamond--readonly{{/unless}}" data-ability="mind">
+                  <input class="total" type="text" value="{{system.attributes.mind.value}}" disabled>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="skill-box">
+            {{#each (sortSkills system.attributes.skills "mind") as |entry|}}
+              <label class="skill" data-skill-id="{{entry.[0]}}" data-dx3rd-roll-kind="skill" data-dx3rd-roll-id="{{entry.[0]}}">
+                <span class="title skill-roll" style="font-size: 0.9em;">{{skill entry.[1].name entry.[0]}} Lv.{{entry.[1].value}}</span>
+              </label>
+            {{/each}}
+          </div>
+        </div>
+
+        <div class="stat-box ability" data-ability-id="social" data-dx3rd-roll-kind="ability" data-dx3rd-roll-id="social">
+          <div class="stat-header">
+            <label class="title ability-col-title ability-roll">{{localize "DX3rd.Social"}}</label>
+            <div class="stat-value-wrap">
+              <div class="value-diamond-wrap">
+                <div class="value">
+                  <input class="stat" type="text" name="system.attributes.social.dice" value="{{system.attributes.social.dice}}" disabled>
+                </div>
+                <div class="diamond{{#unless canEdit}} diamond--readonly{{/unless}}" data-ability="social">
+                  <input class="total" type="text" value="{{system.attributes.social.value}}" disabled>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="skill-box">
+            {{#each (sortSkills system.attributes.skills "social") as |entry|}}
+              <label class="skill" data-skill-id="{{entry.[0]}}" data-dx3rd-roll-kind="skill" data-dx3rd-roll-id="{{entry.[0]}}">
+                <span class="title skill-roll" style="font-size: 0.9em;">{{skill entry.[1].name entry.[0]}} Lv.{{entry.[1].value}}</span>
+              </label>
+            {{/each}}
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="sheet-main">
+
+      {{!-- Sheet Tab Navigation --}}
+      <nav class="sheet-tabs tabs" data-group="primary">
+          <a class="item active" data-tab="description">{{localize "Basic.Detail"}}</a>
+          <a class="item" data-tab="combo">{{localize "DX3rd.Items.Combo"}}</a>
+          <a class="item" data-tab="power">{{localize "DX3rd.Items.Power"}}</a>
+          {{#unless stageCRCDisabled}}
+          <a class="item" data-tab="special">{{localize "DX3rd.Specials.Special"}}</a>
+          {{/unless}}
+          <a class="item" data-tab="equipment">{{localize "DX3rd.Items.Item"}}</a>
+          <a class="item" data-tab="lois">{{localize "DX3rd.Items.Lois"}}</a>
+          <a class="item" data-tab="record">{{localize "DX3rd.Items.Record"}}</a>
+          <a class="item" data-tab="applied">{{localize "DX3rd.Applied.Applied"}}</a>
+      </nav>
+
+      {{!-- Sheet Body --}}
+      <section class="sheet-body">
+
+        {{!-- Description Tab --}}
+        <div class="tab active" data-group="primary" data-tab="description">
+
+          <section class="sheet-attributes sheet-details-tab">
+            <div class="cell grid-4">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Works"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}{{#if worksCanAdd}}<button type="button" class="item-control item-create white-btn" data-type="works">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-drop-works" data-drop-type="works">
+              {{#each actor.workList as |item id|}}
+                <li class="item flexrow description-item draggable" data-item-id="{{item.id}}" draggable="true">
+                  <div class="item-name">
+                    <span class="item-label" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}">{{dx3rdItemNameSheet item.name}}</span>
+                  </div>
+                  {{#if ../canEdit}}
+                  <div class="item-controls">
+                    <a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>
+                  </div>
+                  {{/if}}
+                </li>
+              {{/each}}
+              </ol>
+            </div>
+
+            <div class="cell grid-12">
+              <div class="cell--title">
+                <div class="syndrome-type">
+                  <label>[{{actor.breed}}]</label>
+                </div>
+
+                <label>{{localize "DX3rd.Items.Syndrome"}}</label>
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}{{#if syndromeCanAdd}}<button type="button" class="item-control item-create white-btn" data-type="syndrome">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-syndrome-slots dx3rd-syndrome-slots--{{syndromeSlotLayout}} dx3rd-drop-syndrome" data-drop-type="syndrome">
+              {{#each (syndromeSlots actor.syndromeList) as |item|}}
+                <li class="item description-item dx3rd-syndrome-slot{{#unless item}} dx3rd-syndrome-slot--empty{{/unless}}{{#if item}} draggable{{/if}}" {{#if item}}data-item-id="{{item.id}}" draggable="true"{{/if}}>
+                  {{#if item}}
+                  <div class="item-name">
+                    <span class="item-label" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}">{{dx3rdItemNameSheet item.name}}</span>
+                  </div>
+                  {{#if ../canEdit}}
+                  <div class="item-controls flexrow">
+                    <a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>
+                  </div>
+                  {{/if}}
+                  {{/if}}
+                </li>
+              {{/each}}
+              </ol>
+            </div>
+
+            <div class="cell grid-2">
+              <label class="cell--title">{{localize "DX3rd.Details.Cover"}}</label>
+              <input type="text" name="system.details.cover" value="{{system.details.cover}}">
+            </div>
+
+            <div class="cell grid-2">
+              <label class="cell--title">{{localize "DX3rd.Details.Origin"}}</label>
+              <input type="text" name="system.details.ancestry" value="{{system.details.ancestry}}">
+            </div>
+
+            <div class="cell grid-2">
+              <label class="cell--title">{{localize "DX3rd.Details.Experience"}}</label>
+              <input type="text" name="system.details.experience" value="{{system.details.experience}}">
+            </div>
+
+            <div class="cell grid-2">
+              <label class="cell--title">{{localize "DX3rd.Details.Encounter"}}</label>
+              <input type="text" name="system.details.meet" value="{{system.details.meet}}">
+            </div>
+
+            <div class="cell grid-2">
+              <label class="cell--title">{{localize "DX3rd.Details.Awakening"}}</label>
+              <input type="text" name="system.details.awaken" value="{{system.details.awaken}}">
+            </div>
+
+            <div class="cell grid-2">
+              <label class="cell--title">{{localize "DX3rd.Details.Impulse"}}</label>
+              {{#if urgeEnabled}}
+                {{#if canEdit}}
+                <select class="dx3rd-details-impulse-select" name="system.details.impulse" data-dtype="String">
+                  {{selectOptions berserkTypeOptions selected=system.details.impulse localize=true}}
+                </select>
+                {{else}}
+                <div class="dx3rd-details-impulse-view">{{detailsImpulseDisplay}}</div>
+                {{/if}}
+              {{else}}
+              <input type="text" name="system.details.impulse" value="{{system.details.impulse}}" {{#unless canEdit}}readonly tabindex="-1"{{/unless}}>
+              {{/if}}
+            </div>
+
+            <div class="cell grid-2">
+              <label class="cell--title">{{#if stageCRCDisabled}}{{localize "DX3rd.Details.Desire"}}{{else}}{{localize "DX3rd.Details.Root"}}{{/if}}</label>
+              <input type="text" name="system.details.desire" value="{{system.details.desire}}">
+            </div>
+
+            <div class="cell grid-2">
+              <label class="cell--title">{{localize "DX3rd.EncroachmentInit"}}</label>
+              <div class="flex">
+                <input type="text" name="system.attributes.encroachment.init.input" value="{{system.attributes.encroachment.init.input}}" {{#unless canEdit}}readonly tabindex="-1"{{/unless}}>
+                <span class="slash"><i class="fas fa-arrow-right"></i></span>
+                <input type="text" name="system.attributes.encroachment.init.value" value="{{system.attributes.encroachment.init.value}}" disabled>
+              </div>
+            </div>
+
+            <div class="cell cell--bio grid-full character-description-cell">
+              <label class="cell--title">
+                {{localize "DX3rd.Description"}}
+              </label>
+              {{#if canEdit}}
+                {{#if descriptionBiographyField}}
+                  {{{descriptionBiographyField}}}
+                {{else}}
+                  <p class="notification error">{{localize "DX3rd.Error.EditorUnavailable"}}</p>
+                {{/if}}
+              {{else}}
+                <div class="character-description-view editor-content">{{{enrichedBiographyView}}}</div>
+              {{/if}}
+            </div>
+
+          </section>
+        </div>
+
+        {{!-- Combo Tab --}}
+        <div class="tab" data-group="primary" data-tab="combo">
+          <section class="sheet-attributes">
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Combo"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="combo" data-img="explosion">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.comboList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#usedFullForCombo ../actor item}} dx3rd-item-row--used-full {{/usedFullForCombo}} {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title"><span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span></div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timing item.system.timing}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillByKey ../actor item.system.skill}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Ability"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{#if (eq item.system.ability "body")}}{{localize "DX3rd.Body"}}{{else if (eq item.system.ability "sense")}}{{localize "DX3rd.Sense"}}{{else if (eq item.system.ability "mind")}}{{localize "DX3rd.Mind"}}{{else if (eq item.system.ability "social")}}{{localize "DX3rd.Social"}}{{else if (eq item.system.ability "refer")}}{{localize "DX3rd.CommonData.Refer"}}{{else}}{{item.system.ability}}{{/if}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Target"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.target}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Range"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.range}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Encroach"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.encroach.cost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Limit"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.limit}}</span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon">
+                      <input type="checkbox" class="active-check" {{#if item.system.active.state}} checked {{/if}}>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+          </section>
+        </div>
+
+        {{!-- Power Tab --}}
+        <div class="tab" data-group="primary" data-tab="power">
+          <section class="sheet-attributes">
+
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Power"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="power" data-power-type="normal" data-img="explosion">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.powerList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#usedFull item.system.used item.system.level.value}} dx3rd-item-row--used-full {{/usedFull}} {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title"><span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span></div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Level"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.level.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timing item.system.timing}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillByKey ../actor item.system.skill}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Target"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.target}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Range"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.range}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Encroach"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.encroach.cost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Limit"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.limit}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}dx3rd-item-power-addon--with-used{{/unless}}{{#unless (dx3rdItemActorApplyColumnVisible item)}} dx3rd-item-power-addon--apply-off{{/unless}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}} checked {{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}">
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Powers.Easy"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="power" data-power-type="easy" data-img="ice-aura">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.easyPowerList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#usedFull item.system.used item.system.level.value}} dx3rd-item-row--used-full {{/usedFull}} {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title"><span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span></div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Level"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.level.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timing item.system.timing}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillByKey ../actor item.system.skill}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Target"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.target}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Range"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.range}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Encroach"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.encroach.cost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Limit"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.limit}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}dx3rd-item-power-addon--with-used{{/unless}}{{#unless (dx3rdItemActorApplyColumnVisible item)}} dx3rd-item-power-addon--apply-off{{/unless}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}} checked {{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}">
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "Basic.Etc"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="power" data-power-type="extra" data-img="card-hand">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.extraPowerList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#usedFull item.system.used item.system.level.value}} dx3rd-item-row--used-full {{/usedFull}} {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title"><span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span></div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Level"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.level.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timing item.system.timing}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillByKey ../actor item.system.skill}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Target"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.target}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Range"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.range}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Encroach"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.encroach.cost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Limit"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.limit}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}dx3rd-item-power-addon--with-used{{/unless}}{{#unless (dx3rdItemActorApplyColumnVisible item)}} dx3rd-item-power-addon--apply-off{{/unless}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}} checked {{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}">
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+          </section>
+        </div>
+
+        {{!-- special Tab --}}
+        {{#unless stageCRCDisabled}}
+        <div class="tab" data-group="primary" data-tab="special">
+          <section class="sheet-attributes">
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Spell"}}</label>
+
+                {{#unless stageCRCDisabled}}
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="spell" data-img="explosion">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+                {{/unless}}
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.spellList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title"><span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span></div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{spelltype item.system.spelltype}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timing item.system.timing}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Spells.InvokeValue"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.invoke.value}}{{#ifNotEquals item.system.evocation.value "-"}}/{{item.system.evocation.value}}{{/ifNotEquals}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Encroach"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.encroach.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {{#if (dx3rdActorPowerAddonVisible item)}}
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}dx3rd-item-power-addon--with-used{{/unless}}{{#unless (dx3rdItemActorApplyColumnVisible item)}} dx3rd-item-power-addon--apply-off{{/unless}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}} checked {{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}">
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                    </div>
+                    {{/if}}
+
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Psionic"}}</label>
+
+                {{#unless stageCRCDisabled}}
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="psionic" data-img="explosion">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+                {{/unless}}
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.psionicsList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#usedFull item.system.used item.system.level.value}} dx3rd-item-row--used-full {{/usedFull}} {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title"><span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span></div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Level"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.level.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timing item.system.timing}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillByKey ../actor item.system.skill}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Target"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.target}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Range"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.range}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.HpCost"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.hp.cost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Limit"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.limit}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {{#if (dx3rdActorPowerAddonVisible item)}}
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}dx3rd-item-power-addon--with-used{{/unless}}{{#unless (dx3rdItemActorApplyColumnVisible item)}} dx3rd-item-power-addon--apply-off{{/unless}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}} checked {{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}">
+                        </div>
+                        {{/if}}
+                        {{#unless (dx3rdPowerHideUsedCount item.type item.system.used.reset)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                          <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/unless}}
+                      </div>
+                    </div>
+                    {{/if}}
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+          </section>
+        </div>
+        {{/unless}}
+
+        {{!-- Item Tab --}}
+        <div class="tab" data-group="primary" data-tab="equipment">
+          <section class="sheet-attributes">
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Weapon"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="weapon" data-img="sword">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.weaponList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{dx3rdWeaponTypeLabel item.system.weaponType}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillByKey ../actor item.system.skill}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Modify"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.modify item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Attack"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.attack item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Guard"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.guard item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Range"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.range item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-weapon-addon dx3rd-item-weapon-addon--base-{{dx3rdWeaponActorBaseCols item}} dx3rd-item-weapon-addon--extra-{{dx3rdWeaponActorExtrasCount item}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Items.Equip"}}</span>
+                        </div>
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Items.Broken"}}</span>
+                        </div>
+                        {{#if item.system.used.attackReset}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.AttackCount"}}</span>
+                        </div>
+                        {{/if}}
+                        {{#if item.system.used.reset}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/if}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-equipment" {{#if item.system.equipment}}checked{{/if}} {{#if item.system.broken}}disabled{{/if}} aria-label="{{localize 'DX3rd.Items.Equip'}}" />
+                        </div>
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}}checked{{/if}} {{#if item.system.broken}}disabled{{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}" />
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="weapon-broken-check" {{#if item.system.broken}}checked{{/if}} aria-label="{{localize 'DX3rd.Items.Broken'}}" />
+                        </div>
+                        {{#if item.system.used.attackReset}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                            <input type="number" class="checkbox-input weapon-attack-state-input" value="{{item.system.used.attackState}}" {{#if (dx3rdActorSheetWeaponAttackCountLocked item)}} disabled {{/if}} aria-label="{{localize 'DX3rd.CommonData.AttackCount'}}" /> /
+                            <input type="number" class="checkbox-input weapon-attack-max-input" value="{{item.system.used.attackDisplayMax}}" disabled aria-hidden="true" />
+                          </span>
+                        </div>
+                        {{/if}}
+                        {{#if item.system.used.reset}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/if}}
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Protect"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="protect" data-img="shield">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.protectList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{#if (eq item.system.protectType "aid")}}{{localize "DX3rd.Items.AidProtect"}}{{else}}{{localize "DX3rd.Items.NormalProtect"}}{{/if}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Dodge"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.dodge item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Initiative"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.init item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Armor"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.armor item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Items.SellStock"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.sell.value}} / {{item.system.stock.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.ExpCost"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.expCost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-weapon-addon dx3rd-item-weapon-addon--base-{{dx3rdWeaponActorBaseCols item}} dx3rd-item-weapon-addon--extra-{{dx3rdWeaponActorExtrasCount item}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Items.Equip"}}</span>
+                        </div>
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Items.Broken"}}</span>
+                        </div>
+                        {{#if item.system.used.reset}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/if}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-equipment" {{#if item.system.equipment}}checked{{/if}} {{#if item.system.broken}}disabled{{/if}} aria-label="{{localize 'DX3rd.Items.Equip'}}" />
+                        </div>
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}}checked{{/if}} {{#if item.system.broken}}disabled{{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}" />
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="weapon-broken-check" {{#if item.system.broken}}checked{{/if}} aria-label="{{localize 'DX3rd.Items.Broken'}}" />
+                        </div>
+                        {{#if item.system.used.reset}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/if}}
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Vehicle"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="vehicle" data-img="wing">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.vehicleList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{localize "DX3rd.Items.Vehicle"}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillByKey ../actor item.system.skill}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Attack"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.attack item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Initiative"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.initiative item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Armor"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.armor item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Move"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{evalFormula item.system.move item ../actor}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-weapon-addon dx3rd-item-weapon-addon--base-{{dx3rdWeaponActorBaseCols item}} dx3rd-item-weapon-addon--extra-{{dx3rdWeaponActorExtrasCount item}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Items.Ride"}}</span>
+                        </div>
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Items.Broken"}}</span>
+                        </div>
+                        {{#if item.system.used.reset}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/if}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-equipment" {{#if item.system.equipment}}checked{{/if}} {{#if item.system.broken}}disabled{{/if}} aria-label="{{localize 'DX3rd.Items.Ride'}}" />
+                        </div>
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}}checked{{/if}} {{#if item.system.broken}}disabled{{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}" />
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="weapon-broken-check" {{#if item.system.broken}}checked{{/if}} aria-label="{{localize 'DX3rd.Items.Broken'}}" />
+                        </div>
+                        {{#if item.system.used.reset}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/if}}
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            {{#unless stageCRCDisabled}}
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Grimoire"}}</label>
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="grimoire" data-img="item-bag">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.grimoireList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{localize "DX3rd.Items.Grimoire"}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Items.GrimoireDifficulty"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{#if item.system.grimoireDifficulty}}{{item.system.grimoireDifficulty}}{{else}}-{{/if}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">
+                      {{#if (dx3rdGrimoireActorSpellNamesPreview item)}}
+                        <div class="dx3rd-item-meta dx3rd-grimoire-actor-spell-preview">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Items.Spell"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{dx3rdGrimoireActorSpellNamesPreview item}}</span>
+                        </div>
+                      {{/if}}
+                      {{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+              </ol>
+            </div>
+            {{/unless}}
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Connection"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="connection" data-img="cowled">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.connectionList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{localize "DX3rd.Items.Connection"}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{skillByKey ../actor item.system.skill}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Items.SellStock"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.sell.value}} / {{item.system.stock.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.ExpCost"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.expCost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon {{#if item.system.used.reset}}{{#unless (dx3rdUsedDisableNoTrack item.system.disable)}}dx3rd-item-power-addon--with-used{{/unless}}{{/if}}{{#unless (dx3rdItemActorApplyColumnVisible item)}} dx3rd-item-power-addon--apply-off{{/unless}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        {{#if item.system.used.reset}}
+                        {{#unless (dx3rdUsedDisableNoTrack item.system.disable)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/unless}}
+                        {{/if}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}}checked{{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}" />
+                        </div>
+                        {{/if}}
+                        {{#if item.system.used.reset}}
+                        {{#unless (dx3rdUsedDisableNoTrack item.system.disable)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/unless}}
+                        {{/if}}
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Etc"}}</label>
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="etc" data-img="item-bag">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.etcList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{localize "DX3rd.Items.Etc"}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Items.SellStock"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.sell.value}} / {{item.system.stock.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.ExpCost"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.expCost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon dx3rd-item-etc-addon dx3rd-item-etc-cols--{{dx3rdEtcActorToggleLayout item}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Items.Broken"}}</span>
+                        </div>
+                        {{#if item.system.used.reset}}
+                        {{#unless (dx3rdUsedDisableNoTrack item.system.disable)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.UseCount"}}</span>
+                        </div>
+                        {{/unless}}
+                        {{/if}}
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}}checked{{/if}} {{#if item.system.broken}}disabled{{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}" />
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="weapon-broken-check" {{#if item.system.broken}}checked{{/if}} aria-label="{{localize 'DX3rd.Items.Broken'}}" />
+                        </div>
+                        {{#if item.system.used.reset}}
+                        {{#unless (dx3rdUsedDisableNoTrack item.system.disable)}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.displayMax}}" disabled>
+                          </span>
+                        </div>
+                        {{/unless}}
+                        {{/if}}
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Expendable"}}</label>
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="expendable" data-img="item-bag">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.expendableList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if (isItemExhausted item ../actor)}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{localize "DX3rd.Items.Expendable"}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Items.ExpendableAmount"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.amount}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Items.SellStock"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.sell.value}} / {{item.system.stock.value}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.ExpCost"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.expCost}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon dx3rd-item-expendable-addon dx3rd-item-expendable-cols--{{dx3rdExpendableActorToggleLayout item}}" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Items.ExpendableUsed"}}</span>
+                        </div>
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        {{#if (dx3rdItemActorApplyColumnVisible item)}}
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}}checked{{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}" />
+                        </div>
+                        {{/if}}
+                        <div class="dx3rd-item-toggle-cell dx3rd-item-toggle-cell--used">
+                          <span class="dx3rd-item-addon-used">
+                            <input type="number" class="checkbox-input used-input" value="{{item.system.used.state}}" {{#if (dx3rdActorSheetUsedCountLocked item)}} disabled {{/if}}> /
+                            <input type="number" class="checkbox-input used-input used-max-input" value="{{item.system.used.displayMax}}">
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+              </ol>
+            </div>
+
+          </section>
+        </div>
+
+        {{!-- Lois Tab --}}
+        <div class="tab" data-group="primary" data-tab="lois">
+          <section class="sheet-attributes">
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Lois.Fixed"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="lois" data-lois-type="-" data-lois-fixed="true" data-img="mystery-man">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.fixedLoisList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if item.system.titus}} dx3rd-item-row--lois-titus {{/if}} {{#if item.system.sublimation}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true" aria-expanded="false">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Lois.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">
+                            {{#ifEquals item.system.type "D"}}{{localize "DX3rd.Lois.TypeD"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "S"}}{{localize "DX3rd.Lois.TypeS"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "M"}}{{localize "DX3rd.Lois.Memory"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "E"}}{{localize "DX3rd.Lois.TypeE"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "-"}}-{{/ifEquals}}
+                          </span>
+                          {{#if (dx3rdLoisShowColorMeta item)}}
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Lois.Color"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{dx3rdLoisColorLabel item}}</span>
+                          {{/if}}
+                          {{#if (or (eq item.system.type "D") (eq item.system.type "E"))}}
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="item-details-toggle" aria-label="{{localize 'DX3rd.Description'}}"><i class="fas fa-chevron-down"></i></span>
+                          {{else}}
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="dx3rd-item-meta-emotion dx3rd-item-meta-emotion--positive{{#if item.system.positive.state}} dx3rd-item-meta-emotion--active{{/if}}">
+                              {{localize "DX3rd.Lois.Positive"}} : {{item.system.positive.feeling}}{{#unless item.system.positive.feeling}}-{{/unless}}
+                            </span>
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="dx3rd-item-meta-emotion dx3rd-item-meta-emotion--negative{{#if item.system.negative.state}} dx3rd-item-meta-emotion--active{{/if}}">
+                              {{localize "DX3rd.Lois.Negative"}} : {{item.system.negative.feeling}}{{#unless item.system.negative.feeling}}-{{/unless}}
+                            </span>
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="item-details-toggle" aria-label="{{localize 'DX3rd.Description'}}"><i class="fas fa-chevron-down"></i></span>
+                          {{/if}}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-lois-addon" role="group">
+                      {{#unless (or (eq item.system.type "D") (eq item.system.type "M") (eq item.system.type "E"))}}
+                        <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                          <div class="dx3rd-item-toggle-cell">
+                            <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Lois.Titus"}}</span>
+                          </div>
+                          <div class="dx3rd-item-toggle-cell">
+                            <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Lois.Sublimation"}}</span>
+                          </div>
+                        </div>
+                        <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                          <div class="dx3rd-item-toggle-cell">
+                            <input type="checkbox" class="dx3rd-lois-titus-check" {{#if item.system.sublimation}}disabled{{/if}} {{#if item.system.titus}}checked{{/if}} aria-label="{{localize 'DX3rd.Lois.Titus'}}">
+                          </div>
+                          <div class="dx3rd-item-toggle-cell">
+                            <input type="checkbox" class="dx3rd-lois-sublimation-check" {{#unless item.system.titus}}disabled{{/unless}} {{#if item.system.sublimation}}checked{{/if}} aria-label="{{localize 'DX3rd.Lois.Sublimation'}}">
+                          </div>
+                        </div>
+                      {{/unless}}
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Lois"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="lois" data-lois-type="-" data-img="mystery-man">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.loisList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row {{#if item.system.titus}} dx3rd-item-row--lois-titus {{/if}} {{#if item.system.sublimation}}item-exhausted{{/if}}" data-item-id="{{item.id}}" draggable="true" aria-expanded="false">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Lois.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">
+                            {{#ifEquals item.system.type "D"}}{{localize "DX3rd.Lois.TypeD"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "S"}}{{localize "DX3rd.Lois.TypeS"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "M"}}{{localize "DX3rd.Lois.Memory"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "E"}}{{localize "DX3rd.Lois.TypeE"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "-"}}-{{/ifEquals}}
+                          </span>
+                          {{#if (dx3rdLoisShowColorMeta item)}}
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Lois.Color"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{dx3rdLoisColorLabel item}}</span>
+                          {{/if}}
+                          {{#if (or (eq item.system.type "D") (eq item.system.type "E"))}}
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="item-details-toggle" aria-label="{{localize 'DX3rd.Description'}}"><i class="fas fa-chevron-down"></i></span>
+                          {{else}}
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="dx3rd-item-meta-emotion dx3rd-item-meta-emotion--positive{{#if item.system.positive.state}} dx3rd-item-meta-emotion--active{{/if}}">
+                              {{localize "DX3rd.Lois.Positive"}} : {{item.system.positive.feeling}}{{#unless item.system.positive.feeling}}-{{/unless}}
+                            </span>
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="dx3rd-item-meta-emotion dx3rd-item-meta-emotion--negative{{#if item.system.negative.state}} dx3rd-item-meta-emotion--active{{/if}}">
+                              {{localize "DX3rd.Lois.Negative"}} : {{item.system.negative.feeling}}{{#unless item.system.negative.feeling}}-{{/unless}}
+                            </span>
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="item-details-toggle" aria-label="{{localize 'DX3rd.Description'}}"><i class="fas fa-chevron-down"></i></span>
+                          {{/if}}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-lois-addon" role="group">
+                      {{#unless (or (eq item.system.type "D") (eq item.system.type "M") (eq item.system.type "E"))}}
+                        <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                          <div class="dx3rd-item-toggle-cell">
+                            <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Lois.Titus"}}</span>
+                          </div>
+                          <div class="dx3rd-item-toggle-cell">
+                            <span class="dx3rd-item-toggle-label">{{localize "DX3rd.Lois.Sublimation"}}</span>
+                          </div>
+                        </div>
+                        <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                          <div class="dx3rd-item-toggle-cell">
+                            <input type="checkbox" class="dx3rd-lois-titus-check" {{#if item.system.sublimation}}disabled{{/if}} {{#if item.system.titus}}checked{{/if}} aria-label="{{localize 'DX3rd.Lois.Titus'}}">
+                          </div>
+                          <div class="dx3rd-item-toggle-cell">
+                            <input type="checkbox" class="dx3rd-lois-sublimation-check" {{#unless item.system.titus}}disabled{{/unless}} {{#if item.system.sublimation}}checked{{/if}} aria-label="{{localize 'DX3rd.Lois.Sublimation'}}">
+                          </div>
+                        </div>
+                      {{/unless}}
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Lois.Memory"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="lois" data-lois-type="M" data-img="mystery-man">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.memoryLoisList as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row" data-item-id="{{item.id}}" draggable="true" aria-expanded="false">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                          <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title">
+                          <span class="dx3rd-item-title-text">{{dx3rdItemNameSheet item.name}}</span>
+                        </div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Lois.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">
+                            {{#ifEquals item.system.type "D"}}{{localize "DX3rd.Lois.TypeD"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "S"}}{{localize "DX3rd.Lois.TypeS"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "M"}}{{localize "DX3rd.Lois.Memory"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "E"}}{{localize "DX3rd.Lois.TypeE"}}{{/ifEquals}}
+                            {{#ifEquals item.system.type "-"}}-{{/ifEquals}}
+                          </span>
+                          {{#if (dx3rdLoisShowColorMeta item)}}
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Lois.Color"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{dx3rdLoisColorLabel item}}</span>
+                          {{/if}}
+                          {{#if item.system.positive.state}}
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="dx3rd-item-meta-emotion dx3rd-item-meta-emotion--positive dx3rd-item-meta-emotion--active">
+                              {{localize "DX3rd.Lois.Positive"}} : {{item.system.positive.feeling}}{{#unless item.system.positive.feeling}}-{{/unless}}
+                            </span>
+                          {{/if}}
+                          {{#if item.system.negative.state}}
+                            <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                            <span class="dx3rd-item-meta-emotion dx3rd-item-meta-emotion--negative dx3rd-item-meta-emotion--active">
+                              {{localize "DX3rd.Lois.Negative"}} : {{item.system.negative.feeling}}{{#unless item.system.negative.feeling}}-{{/unless}}
+                            </span>
+                          {{/if}}
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle" aria-label="{{localize 'DX3rd.Description'}}"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+          </section>
+        </div>
+
+        {{!-- Record Tab --}}
+        <div class="tab" data-group="primary" data-tab="record">
+          <section class="sheet-attributes">
+
+            <div class="cell grid-full record-exp-row">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Record.ExpInit"}}</label>
+              </div>
+              <div class="record-exp-input">
+                <input type="text" class="horizon-input" name="system.attributes.exp.init" value="{{system.attributes.exp.init}}">
+              </div>
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Record.ExpAppend"}}</label>
+              </div>
+              <div class="record-exp-input">
+                <input type="text" class="horizon-input" value="{{system.attributes.exp.append}}" readonly tabindex="-1" aria-readonly="true">
+              </div>
+            </div>
+            
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Items.Record"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="record">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.recordList as |item id|}}
+                  <li class="item flexrow dx3rd-item-row draggable" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title"><span class="dx3rd-item-title-text{{#if (dx3rdItemUseExhausted item)}} dx3rd-item-use-exhausted{{/if}}">{{dx3rdItemNameSheet item.name}}</span></div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Record.ExpAppend"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.exp}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.Record.EcroachmentIncrease"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{item.system.encroach.init}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}
+                    </div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+          </section>
+        </div>
+
+        {{!-- Applied Tab --}}
+        <div class="tab" data-group="primary" data-tab="applied">
+          <section class="sheet-attributes">
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Applied.AppliedList"}}</label>
+
+                <div class="item-controls plus-addon">
+                  {{#if canEdit}}<button type="button" class="item-control item-create white-btn" data-type="applied">
+                    <i class="fas fa-plus"></i>
+                  </button>{{/if}}
+                </div>
+              </div>
+
+              <ol class="items-list dx3rd-embedded-items margin-top-10">
+                {{#each actor.applied as |item id|}}
+                  <li class="item flexrow draggable dx3rd-item-row" data-item-id="{{item.id}}" draggable="true">
+                    <div class="item-name dx3rd-item-name">
+                      <span class="echo-item dx3rd-item-echo">
+                        <img src="{{item.img}}" data-tooltip="{{dx3rdEmbeddedItemTooltipKey ../canEdit}}" aria-label="{{dx3rdEmbeddedItemTooltipLabel ../canEdit}}" alt="" />
+                      </span>
+                      <div class="dx3rd-item-text">
+                        <div class="dx3rd-item-title"><span class="dx3rd-item-title-text">{{dx3rdItemNameSheet item.name}}</span></div>
+                        <div class="dx3rd-item-meta">
+                          <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Disable"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{dx3rdDisableOptionLabel item.system.targetApplied.disable}}</span>
+                          <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                          <span class="item-details-toggle"><i class="fas fa-chevron-down"></i></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="item-addon dx3rd-item-addon-toggles dx3rd-item-power-addon" role="group">
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--labels">
+                        <div class="dx3rd-item-toggle-cell">
+                          <span class="dx3rd-item-toggle-label">{{localize "DX3rd.CommonData.Active"}}</span>
+                        </div>
+                      </div>
+                      <div class="dx3rd-item-toggle-row dx3rd-item-toggle-row--inputs">
+                        <div class="dx3rd-item-toggle-cell">
+                          <input type="checkbox" class="active-check" {{#if item.system.active.state}} checked {{/if}} aria-label="{{localize 'DX3rd.CommonData.Active'}}">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="item-controls">
+                      {{#if ../canEdit}}<a class="item-control item-delete" data-tooltip="DX3rd.Items.Tooltip.DeleteItem" aria-label="{{localize 'DX3rd.Items.Tooltip.DeleteItem'}}"><i class="fas fa-trash"></i></a>{{/if}}
+                    </div>
+                    <div class="item-description">{{{item.system.description}}}</div>
+                  </li>
+                {{/each}}
+
+              </ol>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label class="dx3rd-conditions-header">
+                  <span class="dx3rd-conditions-header-left" aria-hidden="true"></span>
+                  <span class="dx3rd-conditions-header-title">{{localize "DX3rd.Conditions.BadStatus"}}</span>
+                  {{#if urgeEnabled}}
+                  <span class="dx3rd-conditions-header-toggle">
+                    <span>{{localize "DX3rd.Conditions.MutationBerserk"}}</span>
+                    <input
+                      type="checkbox"
+                      class="cell--crit"
+                      name="system.details.mutationBerserkApplyImpulse"
+                      {{#if system.details.mutationBerserkApplyImpulse}}checked{{/if}}
+                      data-dtype="Boolean"
+                      aria-label="{{localize 'DX3rd.Conditions.MutationBerserk'}}"
+                      {{#unless canEdit}}disabled tabindex="-1"{{/unless}}
+                    />
+                  </span>
+                  {{else}}
+                  <span class="dx3rd-conditions-header-right" aria-hidden="true"></span>
+                  {{/if}}
+                </label>
+              </div>
+            </div>
+            
+            <div class="cell grid-4">
+              <div class="dx3rd-condition-stack">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Poisoned"}}</span>
+                <input type="checkbox" class="cell--crit" id="poisoned-checkbox" name="system.conditions.poisoned.active" {{#if system.conditions.poisoned.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+              <input type="text" class="dx3rd-condition-field" name="system.conditions.poisoned.value" value="{{#if system.conditions.poisoned.active}}{{system.conditions.poisoned.value}}{{/if}}"
+              {{#unless system.conditions.poisoned.active}} disabled {{/unless}}>
+              </div>
+            </div>
+            
+            <div class="cell grid-4">
+              <div class="dx3rd-condition-stack">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Hatred"}}</span>
+                <input type="checkbox" class="cell--crit" id="hatred-checkbox" name="system.conditions.hatred.active" {{#if system.conditions.hatred.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+              <input type="text" class="dx3rd-condition-field" name="system.conditions.hatred.target" value="{{#if system.conditions.hatred.active}}{{system.conditions.hatred.target}}{{/if}}"
+              {{#unless system.conditions.hatred.active}} disabled {{/unless}}>
+              </div>
+            </div>
+            
+            <div class="cell grid-4">
+              <div class="dx3rd-condition-stack">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Fear"}}</span>
+                <input type="checkbox" class="cell--crit" id="fear-checkbox" name="system.conditions.fear.active" {{#if system.conditions.fear.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+              <input type="text" class="dx3rd-condition-field" name="system.conditions.fear.target" value="{{#if system.conditions.fear.active}}{{system.conditions.fear.target}}{{/if}}"
+              {{#unless system.conditions.fear.active}} disabled {{/unless}}>
+              </div>
+            </div>
+            
+            <div class="cell grid-4">
+              <div class="dx3rd-condition-stack">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Berserk"}}</span>
+                <input type="checkbox" class="cell--crit" id="berserk-checkbox" name="system.conditions.berserk.active" {{#if system.conditions.berserk.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+              <select class="dx3rd-condition-field" name="system.conditions.berserk.type" data-dtype="String"
+              {{#unless system.conditions.berserk.active}} disabled {{/unless}}>
+                {{selectOptions berserkTypeOptions selected=system.conditions.berserk.type localize=true}}
+              </select>
+              </div>
+            </div>
+
+            <div class="cell grid-4 space-between">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Rigor"}}</span>
+                <input type="checkbox" class="cell--crit" id="rigor-checkbox" name="system.conditions.rigor.active" {{#if system.conditions.rigor.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+            </div>
+
+            <div class="cell grid-4 space-between">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Pressure"}}</span>
+                <input type="checkbox" class="cell--crit" id="pressure-checkbox" name="system.conditions.pressure.active" {{#if system.conditions.pressure.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+            </div>
+
+            <div class="cell grid-4 space-between">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Dazed"}}</span>
+                <input type="checkbox" class="cell--crit" id="dazed-checkbox" name="system.conditions.dazed.active" {{#if system.conditions.dazed.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+            </div>
+
+            <div class="cell grid-4 space-between">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Defeated"}}</span>
+                <input type="checkbox" class="cell--crit" id="defeated-checkbox" name="system.conditions.defeated.active" {{#if system.conditions.defeated.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Conditions.SpecialCondition"}}</label>
+              </div>
+            </div>
+
+            <div class="cell grid-4 space-between">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Ride"}}</span>
+                <input type="checkbox" class="cell--crit" id="boarding-checkbox" name="system.conditions.boarding.active" {{#if system.conditions.boarding.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+            </div>
+
+            <div class="cell grid-4 space-between">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Stealth"}}</span>
+                <input type="checkbox" class="cell--crit" id="stealth-checkbox" name="system.conditions.stealth.active" {{#if system.conditions.stealth.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+            </div>
+
+            <div class="cell grid-4 space-between">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.Fly"}}</span>
+                <input type="checkbox" class="cell--crit" id="fly-checkbox" name="system.conditions.fly.active" {{#if system.conditions.fly.active}} checked {{/if}} data-dtype="Boolean"/>
+              </label>
+            </div>
+
+            <div class="cell grid-full">
+              <div class="cell--title">
+                <label>{{localize "DX3rd.Conditions.CombatStatus"}}</label>
+              </div>
+            </div>
+
+            <div class="cell grid-4">
+              <div class="dx3rd-condition-stack">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.ActionEnd"}}</span>
+                {{#if canEdit}}
+                <input type="checkbox" class="cell--crit" id="action-end-checkbox" name="system.conditions.actionEnd.active" {{#if system.conditions.actionEnd.active}} checked {{/if}} data-dtype="Boolean"/>
+                {{else}}
+                <input type="checkbox" class="cell--crit" id="action-end-checkbox" {{#if system.conditions.actionEnd.active}} checked {{/if}} disabled tabindex="-1"/>
+                {{/if}}
+              </label>
+              {{#unless canEdit}}
+              <input type="hidden" name="system.conditions.actionEnd.active" value="{{system.conditions.actionEnd.active}}" data-dtype="Boolean"/>
+              <input type="hidden" name="system.conditions.actionEnd.value" value="{{system.conditions.actionEnd.value}}" data-dtype="Number"/>
+              {{/unless}}
+              <input type="text" id="action-end-value" class="dx3rd-condition-field" {{#if canEdit}}name="system.conditions.actionEnd.value"{{/if}} value="{{#if system.conditions.actionEnd.active}}{{system.conditions.actionEnd.value}}{{/if}}"
+                  {{#unless system.conditions.actionEnd.active}} disabled {{/unless}} {{#unless canEdit}}readonly{{/unless}} data-dtype="Number">
+              </div>
+            </div>
+            
+            <div class="cell grid-4">
+              <div class="dx3rd-condition-stack">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.ActionDelay"}}</span>
+                {{#if canEdit}}
+                <input type="checkbox" class="cell--crit" id="action-delay-checkbox" name="system.conditions.actionDelay.active" {{#if system.conditions.actionDelay.active}} checked {{/if}} data-dtype="Boolean"/>
+                {{else}}
+                <input type="checkbox" class="cell--crit" id="action-delay-checkbox" {{#if system.conditions.actionDelay.active}} checked {{/if}} disabled tabindex="-1"/>
+                {{/if}}
+              </label>
+              {{#unless canEdit}}
+              <input type="hidden" name="system.conditions.actionDelay.active" value="{{system.conditions.actionDelay.active}}" data-dtype="Boolean"/>
+              <input type="hidden" name="system.conditions.actionDelay.value" value="{{system.conditions.actionDelay.value}}" data-dtype="Number"/>
+              {{/unless}}
+              <input type="text" id="action-delay-value" class="dx3rd-condition-field" {{#if canEdit}}name="system.conditions.actionDelay.value"{{/if}} value="{{#if system.conditions.actionDelay.active}}{{system.conditions.actionDelay.value}}{{/if}}"
+                  {{#unless system.conditions.actionDelay.active}} disabled {{/unless}} {{#unless canEdit}}readonly{{/unless}}>
+              </div>
+            </div>
+
+            <div class="cell grid-4">
+              <div class="dx3rd-condition-stack">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.Conditions.ExtraAction"}}</span>
+                {{#if canEdit}}
+                <input type="checkbox" class="cell--crit" id="extra-action-checkbox" name="system.conditions.extraAction.active" {{#if system.conditions.extraAction.active}} checked {{/if}} data-dtype="Boolean"/>
+                {{else}}
+                <input type="checkbox" class="cell--crit" id="extra-action-checkbox" {{#if system.conditions.extraAction.active}} checked {{/if}} disabled tabindex="-1"/>
+                {{/if}}
+              </label>
+              {{#unless canEdit}}
+              <input type="hidden" name="system.conditions.extraAction.active" value="{{system.conditions.extraAction.active}}" data-dtype="Boolean"/>
+              <input type="hidden" name="system.conditions.extraAction.value" value="{{system.conditions.extraAction.value}}" data-dtype="Number"/>
+              <input type="hidden" name="system.conditions.extraAction.max" value="{{system.conditions.extraAction.max}}" data-dtype="Number"/>
+              {{/unless}}
+              <div class="dx3rd-condition-extra-row">
+                {{#if system.conditions.extraAction.active}}
+                  {{#if canEdit}}
+                  <select id="extra-action-value" class="dx3rd-condition-field" name="system.conditions.extraAction.value" data-dtype="Number">
+                    {{#if (eq system.conditions.extraAction.max 2)}}
+                    <option value="0" {{#if (eq system.conditions.extraAction.value 0)}}selected{{/if}}>{{localize "DX3rd.Conditions.ExtraAction0"}}</option>
+                    <option value="1" {{#if (eq system.conditions.extraAction.value 1)}}selected{{/if}}>{{localize "DX3rd.Conditions.ExtraAction1"}}</option>
+                    <option value="2" {{#if (eq system.conditions.extraAction.value 2)}}selected{{/if}}>{{localize "DX3rd.Conditions.ExtraAction2"}}</option>
+                    {{else}}
+                    <option value="0" {{#if (eq system.conditions.extraAction.value 0)}}selected{{/if}}>{{localize "DX3rd.Conditions.ExtraAction0"}}</option>
+                    <option value="1" {{#if (eq system.conditions.extraAction.value 1)}}selected{{/if}}>{{localize "DX3rd.Conditions.ExtraAction1"}}</option>
+                    {{/if}}
+                  </select>
+                  <span class="dx3rd-condition-extra-sep">/</span>
+                  <select id="extra-action-max" class="dx3rd-condition-field" name="system.conditions.extraAction.max" data-dtype="Number">
+                    <option value="1" {{#if (eq system.conditions.extraAction.max 1)}}selected{{/if}}>{{localize "DX3rd.Conditions.ExtraAction1"}}</option>
+                    <option value="2" {{#if (eq system.conditions.extraAction.max 2)}}selected{{/if}}>{{localize "DX3rd.Conditions.ExtraAction2"}}</option>
+                  </select>
+                  {{else}}
+                  <span class="dx3rd-condition-dash">
+                    {{#if (eq system.conditions.extraAction.value 0)}}{{localize "DX3rd.Conditions.ExtraAction0"}}{{/if}}
+                    {{#if (eq system.conditions.extraAction.value 1)}}{{localize "DX3rd.Conditions.ExtraAction1"}}{{/if}}
+                    {{#if (eq system.conditions.extraAction.value 2)}}{{localize "DX3rd.Conditions.ExtraAction2"}}{{/if}}
+                  </span>
+                  <span class="dx3rd-condition-extra-sep">/</span>
+                  <span class="dx3rd-condition-dash">
+                    {{#if (eq system.conditions.extraAction.max 1)}}{{localize "DX3rd.Conditions.ExtraAction1"}}{{/if}}
+                    {{#if (eq system.conditions.extraAction.max 2)}}{{localize "DX3rd.Conditions.ExtraAction2"}}{{/if}}
+                  </span>
+                  {{/if}}
+                {{else}}
+                  <span class="dx3rd-condition-dash" aria-hidden="true">-</span>
+                  <span class="dx3rd-condition-extra-sep">/</span>
+                  <span class="dx3rd-condition-dash" aria-hidden="true">-</span>
+                {{/if}}
+              </div>
+              </div>
+            </div>
+
+            <div class="cell grid-4">
+              <div class="dx3rd-condition-stack">
+              <label class="cell--title">
+                <span style="flex-grow: 1; text-align: center;">{{localize "DX3rd.CommonData.HpHeal"}}</span>
+                <input type="checkbox" class="cell--crit" id="healing-checkbox" name="system.conditions.healing.active" {{#if system.conditions.healing.active}} checked {{/if}} data-dtype="Boolean"
+                  {{#unless canEdit}}disabled tabindex="-1"{{/unless}} />
+              </label>
+              <input type="text" id="healing-value" class="dx3rd-condition-field" name="system.conditions.healing.value" value="{{#if system.conditions.healing.active}}{{system.conditions.healing.value}}{{/if}}"
+                  {{#unless system.conditions.healing.active}} disabled {{/unless}}
+                  {{#unless canEdit}}disabled tabindex="-1"{{/unless}}>
+              </div>
+            </div>
+
+          </section>
+        </div>
+
+      </section>
+    </section>
+
+  </div>
+</div>

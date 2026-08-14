@@ -1,0 +1,363 @@
+{{!-- 루트는 DocumentSheetV2가 이미 <form>이므로 여기서 또 <form>을 쓰면 중첩/파싱 오류가 날 수 있음 --}}
+<div class="dx3rd-focus-sheet {{#if editable}}dx3rd-focus-sheet--editable{{/if}}">
+  <section class="dx3rd-sheet-top dx3rd-sheet-top--focus" aria-label="{{localize 'TYPES.Actor.focus'}}">
+    <div class="dx3rd-sheet-top__icon">
+      <img class="profile-img" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" alt="" />
+    </div>
+    <div class="dx3rd-sheet-top__name-block">
+      <label class="dx3rd-sheet-top__name-label">{{localize "DX3rd.Name"}}</label>
+      {{#if editable}}
+        <input class="dx3rd-sheet-top__name-field" type="text" name="name" value="{{actor.name}}" />
+      {{else}}
+        <span class="dx3rd-sheet-top__name-readonly">{{actor.name}}</span>
+      {{/if}}
+    </div>
+
+    <div class="dx3rd-focus-sheet__endcond" data-focus-fail-editor>
+      <label class="dx3rd-focus-sheet__endcond-label">{{localize "DX3rd.Focus.EndCondition"}}</label>
+      <button
+        type="button"
+        class="dx3rd-focus-sheet__endcond-summary"
+        data-action="focusToggleFailEditor"
+        {{#unless editable}}disabled{{/unless}}
+      >
+        {{failSummary}}
+      </button>
+
+      {{#if editable}}
+        <div class="dx3rd-focus-sheet__endcond-editor">
+          <div class="dx3rd-focus-sheet__endcond-row">
+            <label class="dx3rd-focus-sheet__mini-field">
+              <span>{{localize "DX3rd.Focus.EndCondition"}}</span>
+              <select name="system.focus.failCondition.kind">
+                <option value="rounds" {{#if (eq focus.failCondition.kind "rounds")}}selected{{/if}}>{{localize "DX3rd.Focus.FailKindRounds"}}</option>
+                <option value="attempts" {{#if (eq focus.failCondition.kind "attempts")}}selected{{/if}}>{{localize "DX3rd.Focus.FailKindAttempts"}}</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="dx3rd-focus-sheet__endcond-row" data-focus-fail-kind="rounds">
+            <label class="dx3rd-focus-sheet__mini-field">
+              <span>{{localize "Basic.Current"}}</span>
+              <input type="number" name="system.focus.failCondition.rounds.value" value="{{focus.failCondition.rounds.value}}" data-dtype="Number" step="1" min="0" />
+            </label>
+            <label class="dx3rd-focus-sheet__mini-field">
+              <span>{{localize "DX3rd.Focus.FailMax"}}</span>
+              <input type="number" name="system.focus.failCondition.rounds.max" value="{{focus.failCondition.rounds.max}}" data-dtype="Number" step="1" min="0" />
+            </label>
+          </div>
+
+          <div class="dx3rd-focus-sheet__endcond-row" data-focus-fail-kind="attempts">
+            <label class="dx3rd-focus-sheet__mini-field">
+              <span>{{localize "Basic.Current"}}</span>
+              <input type="number" name="system.focus.failCondition.attempts.value" value="{{focus.failCondition.attempts.value}}" data-dtype="Number" step="1" min="0" />
+            </label>
+            <label class="dx3rd-focus-sheet__mini-field">
+              <span>{{localize "DX3rd.Focus.FailMax"}}</span>
+              <input type="number" name="system.focus.failCondition.attempts.max" value="{{focus.failCondition.attempts.max}}" data-dtype="Number" step="1" min="0" />
+            </label>
+          </div>
+        </div>
+      {{/if}}
+    </div>
+  </section>
+
+  <div class="dx3rd-focus-sheet__panel dx3rd-focus-sheet__panel--controls">
+    <div class="dx3rd-focus-sheet__check-row">
+      <div class="dx3rd-focus-sheet__input-block">
+        <div class="dx3rd-focus-sheet__input-head">{{localize "DX3rd.Focus.Type"}}</div>
+        <div class="dx3rd-focus-sheet__input-body">
+          <select class="dx3rd-focus-sheet__input" name="system.focus.progress.mode">
+            <option value="single" {{#if (eq focus.progress.mode "single")}}selected{{/if}}>{{localize "Basic.None"}}</option>
+            <option value="duel" {{#if (eq focus.progress.mode "duel")}}selected{{/if}}>{{localize "DX3rd.CommonData.Difficultycompetition"}}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dx3rd-focus-sheet__input-block">
+        <div class="dx3rd-focus-sheet__input-head">{{localize "DX3rd.CommonData.Skill"}}</div>
+        <div class="dx3rd-focus-sheet__input-body">
+          <input class="dx3rd-focus-sheet__input" type="text" name="system.focus.check.skillKey" value="{{focus.check.skillKey}}" />
+        </div>
+      </div>
+
+      <div class="dx3rd-focus-sheet__input-block">
+        <div class="dx3rd-focus-sheet__input-head">{{localize "DX3rd.CommonData.Difficulty"}}</div>
+        <div class="dx3rd-focus-sheet__input-body">
+          <input class="dx3rd-focus-sheet__input" type="text" name="system.focus.check.difficulty" value="{{focus.check.difficulty}}" />
+        </div>
+      </div>
+
+      <div class="dx3rd-focus-sheet__input-block">
+        <div class="dx3rd-focus-sheet__input-head">{{localize "DX3rd.Focus.MaxAttainment"}}</div>
+        <div class="dx3rd-focus-sheet__input-body">
+          <input class="dx3rd-focus-sheet__input" type="number" name="system.focus.check.maxAttainment" value="{{focus.check.maxAttainment}}" data-dtype="Number" step="1" min="0" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dx3rd-focus-sheet__progress">
+    <div class="dx3rd-focus-sheet__section-head dx3rd-focus-sheet__section-head--with-input">
+      <button type="button" class="dx3rd-focus-sheet__section-left-action" data-action="focusResetProgress">
+        {{localize "Basic.Reset"}}
+      </button>
+      <span class="dx3rd-focus-sheet__section-title">{{localize "DX3rd.Focus.Progress"}}</span>
+      <label class="dx3rd-focus-sheet__section-input">
+        <span class="dx3rd-focus-sheet__section-input-label">{{localize "DX3rd.Focus.ProgressMax"}}</span>
+        <input class="dx3rd-focus-sheet__section-input-field" type="number" name="system.focus.progress.max" value="{{focus.progress.max}}" data-dtype="Number" step="1" min="1" max="50" />
+      </label>
+    </div>
+
+    <div class="dx3rd-focus-sheet__progress-grid" role="group" aria-label="{{localize 'DX3rd.Focus.Progress'}}">
+      {{#each progressCells as |cell|}}
+        <div
+          class="dx3rd-focus-sheet__cell
+            {{#if cell.active}}dx3rd-focus-sheet__cell--active{{/if}}
+            {{#if cell.pActive}}dx3rd-focus-sheet__cell--player{{/if}}
+            {{#if cell.eActive}}dx3rd-focus-sheet__cell--enemy{{/if}}
+            {{#if cell.both}}dx3rd-focus-sheet__cell--both{{/if}}
+            {{#unless cell.visible}}dx3rd-focus-sheet__cell--hidden{{/unless}}"
+          data-idx="{{cell.idx}}"
+        >
+          <span class="dx3rd-focus-sheet__cell-num">{{cell.idx}}</span>
+        </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <nav class="sheet-tabs tabs dx3rd-sheet-tabs" data-group="focus">
+    <a class="item active" data-tab="detail">{{localize "DX3rd.Focus.TabDetail"}}</a>
+    <a class="item" data-tab="happening">{{localize "DX3rd.Focus.TabHappening"}}</a>
+    <a class="item" data-tab="event">{{localize "DX3rd.Focus.TabEvent"}}</a>
+  </nav>
+
+  <section class="sheet-body">
+    <div class="tab active" data-group="focus" data-tab="detail">
+      <div class="dx3rd-focus-sheet__panel">
+        <section class="dx3rd-desc dx3rd-desc--focus" aria-label="{{localize 'DX3rd.Description'}}">
+          <div class="dx3rd-desc__head">
+            <div class="dx3rd-desc__head-left"></div>
+            <span class="dx3rd-desc__head-center">{{localize "DX3rd.Description"}}</span>
+            <div class="dx3rd-desc__head-right"></div>
+          </div>
+          <textarea class="dx3rd-desc__textarea" name="system.focus.description" {{#unless editable}}disabled{{/unless}}>{{focus.description}}</textarea>
+        </section>
+      </div>
+    </div>
+
+    <div class="tab" data-group="focus" data-tab="happening">
+      <div class="dx3rd-focus-sheet__panel">
+        <section class="dx3rd-focus-sheet__happening-table" aria-label="{{localize 'DX3rd.Focus.TabHappening'}}">
+          <div class="dx3rd-focus-sheet__happening-table-head">
+            <span class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--range">{{localize "DX3rd.Focus.EventRange"}}</span>
+            <span class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--text">{{localize "Basic.Effect"}}</span>
+            <span class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--timing">{{localize "DX3rd.CommonData.Disable"}}</span>
+            <span class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--apply">{{localize "Basic.Apply"}}</span>
+            {{#if editable}}
+              <span class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--actions">
+                <button
+                  type="button"
+                  class="item-control item-create white-btn dx3rd-focus-sheet__happening-add"
+                  data-action="focusAddHappening"
+                  aria-label="{{localize 'Basic.Add'}}"
+                >
+                  <i class="fas fa-plus" aria-hidden="true"></i>
+                </button>
+              </span>
+            {{/if}}
+          </div>
+
+          <div class="dx3rd-focus-sheet__happening-rows">
+            {{#each happeningEntries as |ev i|}}
+              <div class="dx3rd-focus-sheet__happening-row" data-index="{{i}}">
+                <div class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--range">
+                  <input
+                    class="dx3rd-focus-sheet__happening-range"
+                    type="text"
+                    value="{{ev.min}}~{{ev.max}}"
+                    placeholder="1~5"
+                    {{#unless ../editable}}disabled{{/unless}}
+                    data-focus-happening-field="range"
+                  />
+                </div>
+
+                <div class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--text">
+                  <input
+                    class="dx3rd-focus-sheet__happening-text"
+                    type="text"
+                    value="{{ev.text}}"
+                    placeholder="{{localize 'DX3rd.Focus.EventTextPlaceholder'}}"
+                    {{#unless ../editable}}disabled{{/unless}}
+                    data-focus-happening-field="text"
+                  />
+                </div>
+
+                <div class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--timing">
+                  <select
+                    class="dx3rd-focus-sheet__happening-select"
+                    {{#unless ../editable}}disabled{{/unless}}
+                    data-focus-happening-field="releaseTiming"
+                  >
+                    {{selectOptions ../happeningReleaseTimingOptions selected=ev.releaseTiming localize=true}}
+                  </select>
+                </div>
+
+                <div class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--apply">
+                  <label class="dx3rd-focus-sheet__happening-check">
+                    <input type="checkbox" {{#if ev.applyCheck}}checked{{/if}} data-focus-happening-field="applyCheck" />
+                  </label>
+                </div>
+
+                {{#if ../editable}}
+                  <div class="dx3rd-focus-sheet__happening-col dx3rd-focus-sheet__happening-col--actions">
+                    <button
+                      type="button"
+                      class="item-control item-delete dx3rd-focus-sheet__happening-del"
+                      data-action="focusDeleteHappening"
+                      data-index="{{i}}"
+                      aria-label="{{localize 'Basic.Delete'}}"
+                    >
+                      <i class="fas fa-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                {{/if}}
+              </div>
+            {{/each}}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="tab" data-group="focus" data-tab="event">
+      <div class="dx3rd-focus-sheet__panel">
+        <section class="dx3rd-focus-sheet__event-table" aria-label="{{localize 'DX3rd.Focus.TabEvent'}}">
+          <div class="dx3rd-focus-sheet__event-toolbar">
+            <div class="dx3rd-focus-sheet__event-toolbar-title">{{localize "DX3rd.Focus.TabEvent"}}</div>
+            {{#if editable}}
+              <button
+                type="button"
+                class="item-control item-create white-btn dx3rd-focus-sheet__event-add"
+                data-action="focusAddEvent"
+                aria-label="{{localize 'Basic.Add'}}"
+              >
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
+            {{/if}}
+          </div>
+
+          <div class="dx3rd-focus-sheet__event-rows">
+            {{#each eventEntries as |ev i|}}
+              <div class="dx3rd-focus-sheet__event-row" data-index="{{i}}" data-focus-event-id="{{ev.id}}">
+                <div class="dx3rd-focus-sheet__event-card">
+                  <div class="dx3rd-focus-sheet__event-card-grid">
+                    <div class="dx3rd-focus-sheet__event-row1">
+                      <div class="dx3rd-focus-sheet__input-block dx3rd-focus-sheet__event-block dx3rd-focus-sheet__event-block--at">
+                        <div class="dx3rd-focus-sheet__input-head">{{localize "DX3rd.Focus.Progress"}}</div>
+                        <div class="dx3rd-focus-sheet__input-body">
+                          <input
+                            class="dx3rd-focus-sheet__event-at"
+                            type="number"
+                            value="{{ev.triggerAt}}"
+                            min="0"
+                            step="1"
+                            {{#unless ../editable}}disabled{{/unless}}
+                            data-focus-event-field="triggerAt"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="dx3rd-focus-sheet__input-block dx3rd-focus-sheet__event-block dx3rd-focus-sheet__event-block--effect">
+                        <div class="dx3rd-focus-sheet__input-head dx3rd-focus-sheet__event-effect-head">
+                          <span class="dx3rd-focus-sheet__event-effect-title">{{localize "Basic.Effect"}}</span>
+                          {{#if ../editable}}
+                            <button
+                              type="button"
+                              class="item-control item-delete dx3rd-focus-sheet__event-del"
+                              data-action="focusDeleteEvent"
+                              data-index="{{i}}"
+                              aria-label="{{localize 'Basic.Delete'}}"
+                            >
+                              <i class="fas fa-trash" aria-hidden="true"></i>
+                            </button>
+                          {{/if}}
+                        </div>
+                        <div class="dx3rd-focus-sheet__input-body">
+                          <input
+                            class="dx3rd-focus-sheet__event-text"
+                            type="text"
+                            value="{{ev.text}}"
+                            placeholder="{{localize 'DX3rd.Focus.EventTextPlaceholder'}}"
+                            {{#unless ../editable}}disabled{{/unless}}
+                            data-focus-event-field="text"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="dx3rd-focus-sheet__event-patch-grid">
+                      <div class="dx3rd-focus-sheet__input-block dx3rd-focus-sheet__event-block">
+                        <div class="dx3rd-focus-sheet__input-head">{{localize "DX3rd.Focus.EventPatchSkill"}}</div>
+                        <div class="dx3rd-focus-sheet__input-body">
+                          <input
+                            class="dx3rd-focus-sheet__event-patch"
+                            type="text"
+                            value="{{ev.patch.skillKey}}"
+                            placeholder="-"
+                            {{#unless ../editable}}disabled{{/unless}}
+                            data-focus-event-field="patchSkillKey"
+                          />
+                        </div>
+                      </div>
+                      <div class="dx3rd-focus-sheet__input-block dx3rd-focus-sheet__event-block">
+                        <div class="dx3rd-focus-sheet__input-head">{{localize "DX3rd.Focus.EventPatchDifficulty"}}</div>
+                        <div class="dx3rd-focus-sheet__input-body">
+                          <input
+                            class="dx3rd-focus-sheet__event-patch"
+                            type="text"
+                            value="{{ev.patch.difficulty}}"
+                            placeholder="-"
+                            {{#unless ../editable}}disabled{{/unless}}
+                            data-focus-event-field="patchDifficulty"
+                          />
+                        </div>
+                      </div>
+                      <div class="dx3rd-focus-sheet__input-block dx3rd-focus-sheet__event-block">
+                        <div class="dx3rd-focus-sheet__input-head">{{localize "DX3rd.Focus.EventPatchMaxAttainment"}}</div>
+                        <div class="dx3rd-focus-sheet__input-body">
+                          <input
+                            class="dx3rd-focus-sheet__event-max"
+                            type="text"
+                            value="{{ev.patch.maxAttainment}}"
+                            placeholder="-"
+                            {{#unless ../editable}}disabled{{/unless}}
+                            data-focus-event-field="patchMaxAttainment"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="dx3rd-focus-sheet__input-block dx3rd-focus-sheet__event-block dx3rd-focus-sheet__event-block--macro">
+                      <div class="dx3rd-focus-sheet__input-head">{{localize "Basic.Macro"}}</div>
+                      <div class="dx3rd-focus-sheet__input-body">
+                        <input
+                          class="dx3rd-focus-sheet__event-macro"
+                          type="text"
+                          value="{{ev.macroRef}}"
+                          placeholder="{{localize 'DX3rd.Focus.EventMacroPlaceholder'}}"
+                          {{#unless ../editable}}disabled{{/unless}}
+                          data-focus-event-field="macroRef"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+

@@ -1,0 +1,105 @@
+/* 기능 추가·편집 통합 다이얼로그 */
+
+.application.dx3rd-fvtt.skill-dialog .window-content {
+  padding: 8px;
+}
+
+.application.dx3rd-fvtt.skill-dialog .window-content.standard-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dx3rd-fvtt.skill-dialog .skill-dialog-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 28px;
+}
+
+.dx3rd-fvtt.skill-dialog .skill-delete {
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  cursor: pointer;
+  color: inherit;
+  float: none;
+}
+
+.dx3rd-fvtt.skill-dialog .skill-delete.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table {
+  width: 100%;
+  margin: 0;
+  border: 1px solid #404040;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:first-child {
+  height: 32px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:first-child td {
+  width: 12.5%;
+  padding: 2px 2px;
+}
+
+/* NPC: 워크스·성장 열 없음 — 6열 */
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table--npc tr:first-child td {
+  width: 16.66%;
+}
+
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:first-child td:not(:last-child) {
+  border-right: 2px solid #fff;
+}
+
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:nth-child(2) {
+  text-align: center;
+}
+
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:nth-child(2) td {
+    padding: 2px 2px;
+}
+
+.dx3rd-fvtt.skill-dialog .dialog-buttons {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.dx3rd-fvtt.skill-dialog .dialog-buttons .dialog-button[data-button="create"],
+.dx3rd-fvtt.skill-dialog .dialog-buttons .dialog-button[data-button="save"] {
+  margin-right: 10px;
+}
+
+.dx3rd-fvtt.skill-dialog #skill-name-select,
+.dx3rd-fvtt.skill-dialog .skill-base-select {
+  width: 100%;
+  max-width: 99%;
+  box-sizing: border-box;
+}
+
+.application.dx3rd-fvtt.skill-dialog .skill-input-box,
+.dx3rd-fvtt.skill-dialog .skill-input-box {
+  background: var(--input-background-color);
+  border: 1px solid var(--input-border-color);
+  border-radius: 4px;
+  box-shadow: var(--input-box-shadow);
+  outline: 1px solid transparent;
+}
+
+/* 기본(능력치)·이름·키 열 — 셀렉트·텍스트 입력 가운데 정렬 */
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:nth-child(2) td:nth-child(-n + 3) select,
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:nth-child(2) td:nth-child(-n + 3) input:not([type="number"]) {
+  text-align: center;
+  text-align-last: center;
+}
+
+.dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table input[type="number"] {
+  text-align: center;
+}

@@ -1,0 +1,190 @@
+<div class="dx3rd-fvtt {{cssClass}} dx3rd-item-sheet lois-sheet">
+  <div class="dx3rd-sheet-wrapper">
+    <button type="button" style="display: none;">Input Button Click bypass</button>
+
+    <section class="dx3rd-sheet-top" aria-label="{{localize sheetTopAriaKey}}">
+      <div class="dx3rd-sheet-top__icon">
+        <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{dx3rdItemNameSheet item.name}}" alt="" />
+      </div>
+      <div class="dx3rd-sheet-top__name-block">
+        <label class="dx3rd-sheet-top__name-label">{{localize "DX3rd.Name"}}</label>
+        {{#if editable}}
+          <input class="dx3rd-sheet-top__name-field" type="text" name="name" value="{{item.name}}" />
+        {{else}}
+          <span class="dx3rd-sheet-top__name-readonly">{{{dx3rdItemNameRubyHtml item.name}}}</span>
+        {{/if}}
+      </div>
+    </section>
+
+    <section class="dx3rd-sheet-tab-panel dx3rd-sheet-tab-panel--detail active" aria-label="{{localize 'Basic.Detail'}}">
+      <div class="dx3rd-detail-grid" role="group" aria-label="{{localize 'Basic.Detail'}}">
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Lois.Type"}}</span>
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <select class="dx3rd-detail-input" name="system.type" data-dtype="String" aria-label="{{localize 'DX3rd.Lois.Type'}}">
+                {{selectOptions loisTypeSelectOptions selected=system.type localize=false}}
+              </select>
+            {{else}}
+              <span class="dx3rd-detail-readonly">
+                {{#ifEquals system.type "D"}}{{localize "DX3rd.Lois.TypeD"}}{{/ifEquals}}
+                {{#ifEquals system.type "S"}}{{localize "DX3rd.Lois.TypeS"}}{{/ifEquals}}
+                {{#ifEquals system.type "M"}}{{localize "DX3rd.Lois.Memory"}}{{/ifEquals}}
+                {{#ifEquals system.type "E"}}{{localize "DX3rd.Lois.TypeE"}}{{/ifEquals}}
+                {{#ifEquals system.type "-"}}-{{/ifEquals}}
+              </span>
+            {{/if}}
+          </div>
+        </div>
+
+        {{#if colorLoisOption}}
+          {{#if system.fixedCheck}}
+            {{#unless (or loisIsMemoryType (eq system.type "D") (eq system.type "E"))}}
+              <div class="dx3rd-detail-cell dx3rd-detail-cell--lois-color">
+                <div class="dx3rd-detail-cell__head">
+                  <span class="dx3rd-detail-label">{{localize "DX3rd.Lois.Color"}}</span>
+                </div>
+                <div class="dx3rd-detail-cell__body">
+                  {{#if editable}}
+                    <select class="dx3rd-detail-input" name="system.color" data-dtype="String" aria-label="{{localize 'DX3rd.Lois.Color'}}">
+                      {{selectOptions loisColorSelectOptions selected=system.color localize=false}}
+                    </select>
+                  {{else}}
+                    <span class="dx3rd-detail-readonly">{{loisColorReadonlyLabel}}</span>
+                  {{/if}}
+                </div>
+              </div>
+            {{/unless}}
+          {{/if}}
+        {{/if}}
+
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head dx3rd-detail-cell__head--check">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Lois.Positive"}}</span>
+            {{#if editable}}
+              <input
+                type="checkbox"
+                name="system.positive.state"
+                {{#if system.positive.state}}checked{{/if}}
+                data-dtype="Boolean"
+                aria-label="{{localize 'DX3rd.Lois.Positive'}}"
+              />
+            {{else}}
+              <input
+                type="checkbox"
+                disabled
+                {{#if system.positive.state}}checked{{/if}}
+                aria-label="{{localize 'DX3rd.Lois.Positive'}}"
+              />
+            {{/if}}
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <input class="dx3rd-detail-input" type="text" name="system.positive.feeling" value="{{system.positive.feeling}}" data-dtype="String" />
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{#if system.positive.feeling}}{{system.positive.feeling}}{{else}}-{{/if}}</span>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="dx3rd-detail-cell">
+          <div class="dx3rd-detail-cell__head dx3rd-detail-cell__head--check">
+            <span class="dx3rd-detail-label">{{localize "DX3rd.Lois.Negative"}}</span>
+            {{#if editable}}
+              <input
+                type="checkbox"
+                name="system.negative.state"
+                {{#if system.negative.state}}checked{{/if}}
+                data-dtype="Boolean"
+                aria-label="{{localize 'DX3rd.Lois.Negative'}}"
+              />
+            {{else}}
+              <input
+                type="checkbox"
+                disabled
+                {{#if system.negative.state}}checked{{/if}}
+                aria-label="{{localize 'DX3rd.Lois.Negative'}}"
+              />
+            {{/if}}
+          </div>
+          <div class="dx3rd-detail-cell__body">
+            {{#if editable}}
+              <input class="dx3rd-detail-input" type="text" name="system.negative.feeling" value="{{system.negative.feeling}}" data-dtype="String" />
+            {{else}}
+              <span class="dx3rd-detail-readonly">{{#if system.negative.feeling}}{{system.negative.feeling}}{{else}}-{{/if}}</span>
+            {{/if}}
+          </div>
+        </div>
+
+      </div>
+
+      <section class="dx3rd-desc" aria-label="{{localize 'DX3rd.Description'}}">
+        <div class="dx3rd-desc__head">
+          <div class="dx3rd-desc__head-left">
+            {{#unless loisIsMemoryType}}
+              <span class="dx3rd-desc__label">{{localize "DX3rd.Lois.FixedCheck"}}</span>
+              {{#if canUpdateItem}}
+                <input
+                  type="checkbox"
+                  class="dx3rd-inline-check"
+                  name="system.fixedCheck"
+                  {{#if system.fixedCheck}}checked{{/if}}
+                  data-dtype="Boolean"
+                />
+              {{else}}
+                <input type="checkbox" class="dx3rd-inline-check" disabled {{#if system.fixedCheck}}checked{{/if}} />
+              {{/if}}
+            {{/unless}}
+          </div>
+
+          <span class="dx3rd-desc__head-center">{{localize "DX3rd.Description"}}</span>
+
+          <div class="dx3rd-desc__head-right">
+            {{#unless (or loisIsMemoryType (eq system.type "D") (eq system.type "E"))}}
+              <span class="dx3rd-desc__label">{{localize "DX3rd.Lois.Titus"}}</span>
+              {{#if editable}}
+                <input
+                  type="checkbox"
+                  class="dx3rd-inline-check"
+                  name="system.titus"
+                  {{#if system.titus}}checked{{/if}}
+                  {{#if system.sublimation}}disabled{{/if}}
+                  data-dtype="Boolean"
+                />
+              {{else}}
+                <input type="checkbox" class="dx3rd-inline-check" disabled {{#if system.titus}}checked{{/if}} />
+              {{/if}}
+
+              <span class="dx3rd-desc__label">{{localize "DX3rd.Lois.Sublimation"}}</span>
+              {{#if editable}}
+                <input
+                  type="checkbox"
+                  class="dx3rd-inline-check"
+                  name="system.sublimation"
+                  {{#if system.sublimation}}checked{{/if}}
+                  {{#unless system.titus}}disabled{{/unless}}
+                  data-dtype="Boolean"
+                />
+              {{else}}
+                <input type="checkbox" class="dx3rd-inline-check" disabled {{#if system.sublimation}}checked{{/if}} />
+              {{/if}}
+            {{/unless}}
+          </div>
+        </div>
+
+        {{#if editable}}
+          {{#if descriptionField}}
+            {{{descriptionField}}}
+          {{else}}
+            <p class="notification error">{{localize "DX3rd.Error.EditorUnavailable"}}</p>
+          {{/if}}
+        {{else}}
+          <div class="dx3rd-desc__view editor-content">{{{enrichedDescription}}}</div>
+        {{/if}}
+      </section>
+    </section>
+  </div>
+</div>
+

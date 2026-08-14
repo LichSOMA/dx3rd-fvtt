@@ -1,0 +1,35 @@
+/* 증오·공포 대상(토큰) 선택 다이얼로그 — 코어 `.standard-form` 버튼 여백·동일 너비 */
+
+#dx3rd-fvtt-hatred-target-dialog .dx3rd-condition-dialog-buttons,
+#dx3rd-fvtt-fear-target-dialog .dx3rd-condition-dialog-buttons,
+.application.dx3rd-fvtt.condition-target-token-dialog .dx3rd-condition-dialog-buttons {
+  margin-top: 0 !important;
+  margin-block-start: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+#dx3rd-fvtt-hatred-target-dialog .dx3rd-condition-dialog-buttons > button,
+#dx3rd-fvtt-fear-target-dialog .dx3rd-condition-dialog-buttons > button,
+.application.dx3rd-fvtt.condition-target-token-dialog .dx3rd-condition-dialog-buttons > button {
+  margin-top: 0 !important;
+  margin-block-start: 0 !important;
+  flex: 1 1 0 !important;
+  flex-basis: 0 !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+
+.dx3rd-condition-target-dialog .form-group select {
+  width: 100%;
+}
+
+.dx3rd-condition-target-dialog .notes {
+  margin: 0.35rem 0 0;
+  font-size: 0.9em;
+  opacity: 0.9;
+}

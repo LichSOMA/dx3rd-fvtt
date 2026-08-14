@@ -1,0 +1,14 @@
+<div class="dx3rd-poisoned-value-dialog">
+  <div class="form-group">
+    <label for="poisoned-value-input">{{localize "DX3rd.Conditions.PoisonedRank"}}</label>
+    <input type="text" id="poisoned-value-input" name="poisoned-value" value="{{value}}" autocomplete="off" {{#unless canEdit}}readonly disabled{{/unless}} />
+  </div>
+  <footer class="dialog-buttons flexrow dx3rd-poisoned-dialog-buttons">
+    <button type="button" class="default" data-button="save" {{#unless canEdit}}disabled{{/unless}}>
+      <i class="fas fa-check"></i> {{localize "Basic.Confirm"}}
+    </button>
+    <button type="button" data-button="cancel">
+      <i class="fas fa-times"></i> {{localize "Basic.Cancel"}}
+    </button>
+  </footer>
+</div>

@@ -1,0 +1,203 @@
+/*
+ * 시스템 알림 메시지 — `.dx3rd-box` 와 동일 계열 테두리·배경 (`.dx3rd-system-message` 는 스크립트에서 부여)
+ */
+:is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .message-header {
+  display: none !important;
+}
+
+:is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) header.message-header {
+  display: none !important;
+}
+
+:is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .message-metadata {
+  display: none !important;
+}
+
+:is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .message-content {
+  margin-top: 0 !important;
+}
+
+:is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  text-align: left;
+}
+
+/* Rendered system messages have no chat header, so the card starts flush at the message content top. */
+form.chat-form .dx3rd-system {
+  margin-top: 0.25rem;
+}
+
+:is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system__body {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+:is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system__portrait {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 4px;
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--hp-damage .dx3rd-system__portrait {
+  border-color: rgba(220, 38, 38, 0.5);
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--hp-heal .dx3rd-system__portrait {
+  border-color: rgba(34, 197, 94, 0.5);
+}
+
+/* 침식률 증가: red */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--enc-up .dx3rd-system__portrait {
+  border-color: rgba(220, 38, 38, 0.5);
+}
+
+/* 침식률 감소: green */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--enc-down .dx3rd-system__portrait {
+  border-color: rgba(34, 197, 94, 0.5);
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--status-apply .dx3rd-system__portrait {
+  border-color: rgba(220, 38, 38, 0.5);
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--status-remove .dx3rd-system__portrait {
+  border-color: rgba(34, 197, 94, 0.5);
+}
+
+/* FS 판정 진행(플레이어): green */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--focus-player .dx3rd-system__portrait {
+  border-color: rgba(34, 197, 94, 0.5);
+}
+
+/* FS 판정 진행(GM): red */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--focus-gm .dx3rd-system__portrait {
+  border-color: rgba(220, 38, 38, 0.5);
+}
+
+/* 본문 타이포는 `chat-info.css` 와 동일 규칙(`.dx3rd-system` 셀렉터 포함) */
+
+/* `chat-info.css`의 공통 타이포(회색)보다 우선해서 시스템 메시지는 골드 톤 적용 */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system {
+  color: rgba(212, 175, 55, 0.95);
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system :is(a, a:visited) {
+  color: rgba(212, 175, 55, 0.95);
+}
+
+/* 시스템 메시지 텍스트만 줄바꿈 유지 */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system__text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-line;
+}
+
+/* HP 데미지: red */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--hp-damage {
+  border-color: rgba(220, 38, 38, 0.75);
+  color: rgba(220, 38, 38, 0.98);
+}
+
+/* HP 회복: green */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--hp-heal {
+  border-color: rgba(34, 197, 94, 0.65);
+  color: rgba(34, 197, 94, 0.95);
+}
+
+/* 침식률 증가: red */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--enc-up {
+  border-color: rgba(220, 38, 38, 0.75);
+  color: rgba(220, 38, 38, 0.98);
+}
+
+/* 침식률 감소: green */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--enc-down {
+  border-color: rgba(34, 197, 94, 0.65);
+  color: rgba(34, 197, 94, 0.95);
+}
+
+/* 상태 적용(탑승/은밀/비행 제외): red */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--status-apply {
+  border-color: rgba(220, 38, 38, 0.75);
+  color: rgba(220, 38, 38, 0.98);
+}
+
+/* 상태 해제(탑승/은밀/비행 제외): green */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--status-remove {
+  border-color: rgba(34, 197, 94, 0.65);
+  color: rgba(34, 197, 94, 0.95);
+}
+
+/* FS 판정 진행(플레이어): green */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--focus-player {
+  border-color: rgba(34, 197, 94, 0.65);
+  color: rgba(34, 197, 94, 0.95);
+}
+
+/* FS 판정 진행(GM): red */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--focus-gm {
+  border-color: rgba(220, 38, 38, 0.75);
+  color: rgba(220, 38, 38, 0.98);
+}
+
+/* FS 라운드 경과/종료: neutral (gray) */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--focus-neutral {
+  /* `chat-info.css` 기본 톤과 동일(회색) */
+  border-color: rgba(255, 255, 255, 0.12);
+  color: gray;
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--focus-neutral :is(a, a:visited) {
+  color: gray;
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system.dx3rd-system--focus-neutral .dx3rd-system__portrait {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 전투 진행 메시지 */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message, form.chat-form) .dx3rd-combat-msg {
+  font-size: 16px;
+  font-weight: 900;
+  margin: 0.25rem 0 0;
+  border-bottom: 1px solid #ffffff;
+}
+
+/* 장면 시작/세션 종료 메시지 (전투 진행 메시지 톤과 동일, 클래스만 분리) */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message, form.chat-form) .dx3rd-open-scene-msg {
+  margin: 0.25rem 0 0;
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message, form.chat-form) .dx3rd-open-scene-msg__title {
+  font-size: 24px;
+  font-weight: 900;
+  border-bottom: 1px solid #ffffff;
+  padding-bottom: 2px;
+}
+
+/* 장면 열기: 등장 캐릭터 섹션(작게/회색/밑줄 없음) */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message, form.chat-form) .dx3rd-open-scene-msg__appear {
+  padding-top: 0;
+  border-top: none;
+  margin-top: 6px;
+  line-height: 18px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(200, 200, 200, 0.85);
+  white-space: normal;
+}

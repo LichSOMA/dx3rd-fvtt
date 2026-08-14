@@ -1,0 +1,29 @@
+<div class="dx3rd-apply-heal-dialog">
+  <section class="dx3rd-apply-heal-dialog__summary" role="group" aria-label="{{localize 'Dialogs.ApplyHeal.SummaryAria'}}">
+    <div class="dx3rd-apply-heal-dialog__row">
+      <span class="dx3rd-apply-heal-dialog__label">{{localize "DX3rd.CommonData.Target"}}</span>
+      <span class="dx3rd-apply-heal-dialog__value">{{targetName}}</span>
+    </div>
+    <div class="dx3rd-apply-heal-dialog__row">
+      <span class="dx3rd-apply-heal-dialog__label">{{localize "Dialogs.ApplyHeal.HealAmount"}}</span>
+      <span class="dx3rd-apply-heal-dialog__value" data-dx3rd-apply-heal="heal">{{healTotalDisplay}}</span>
+    </div>
+    <div class="dx3rd-apply-heal-dialog__row">
+      <span class="dx3rd-apply-heal-dialog__label">{{localize "DX3rd.HP"}}</span>
+      <span class="dx3rd-apply-heal-dialog__value" data-dx3rd-apply-heal="hp-preview">{{hpLineDisplay}}</span>
+    </div>
+    {{#if resurrect}}
+      <div class="dx3rd-apply-heal-dialog__row">
+        <span class="dx3rd-apply-heal-dialog__label">{{localize "DX3rd.Extension.HealResurrect"}}</span>
+        <span class="dx3rd-apply-heal-dialog__value">{{localize "Dialogs.ApplyHeal.EncroachIncrease"}}</span>
+      </div>
+    {{/if}}
+  </section>
+
+  <footer class="dx3rd-apply-heal-dialog__footer">
+    <button type="button" class="default" data-action="applyHealConfirm">
+      {{localize "Basic.Confirm"}}
+    </button>
+  </footer>
+</div>
+

@@ -1,0 +1,398 @@
+/**
+ * DX / DS 커스텀 다이스 텀 — 채팅·툴팁 등 주사위 표시
+ * (double-cross-3rd styles.css 기준, 시스템 ID: dx3rd-fvtt)
+ *
+ * Foundry v14: ol.dice-rolls > li.roll + 생성자명 소문자 (dx3rddiceterm, ds3rddiceterm).
+ * DS 예: .max.exploded | .discarded.removed | li.roll.clear (체인/합계)
+ */
+
+/* -------------------------------------------------------------------------- */
+/* DS — DS3rdDiceTerm: li.roll.ds3rddiceterm (툴팁 · 채팅 동일) */
+/* -------------------------------------------------------------------------- */
+
+body.system-dx3rd-fvtt li.roll.ds3rddiceterm.discarded,
+body.system-dx3rd-fvtt li.roll.ds3rddiceterm.removed,
+body.system-dx3rd-fvtt .chat-message .dice-roll li.roll.ds3rddiceterm.discarded,
+body.system-dx3rd-fvtt .chat-message .dice-roll li.roll.ds3rddiceterm.removed {
+    color: #d32f2f !important;
+    text-decoration: line-through !important;
+    opacity: 0.7 !important;
+    text-shadow: none !important;
+}
+
+body.system-dx3rd-fvtt li.roll.ds3rddiceterm.exploded,
+body.system-dx3rd-fvtt .chat-message .dice-roll li.roll.ds3rddiceterm.exploded {
+    color: #2e7d32 !important;
+    text-shadow: none !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* DX — DX3rdDiceTerm: li.roll.dx3rddiceterm (툴팁 · 채팅 동일) */
+/* -------------------------------------------------------------------------- */
+
+body.system-dx3rd-fvtt li.roll.dx3rddiceterm.fumble,
+body.system-dx3rd-fvtt .chat-message .dice-roll li.roll.dx3rddiceterm.fumble {
+    color: #d32f2f !important;
+    text-shadow: none !important;
+}
+
+body.system-dx3rd-fvtt li.roll.dx3rddiceterm.exploded,
+body.system-dx3rd-fvtt .chat-message .dice-roll li.roll.dx3rddiceterm.exploded {
+    color: #2e7d32 !important;
+    text-shadow: none !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 툴팁 · 다이스 롤 레이아웃 (Foundry 기본 구조 보조) */
+/* -------------------------------------------------------------------------- */
+
+body.system-dx3rd-fvtt .dice-roll {
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 인포/시스템 메시지 안의 "일반" Roll 렌더링은 기본 여백이 커 보일 수 있어 컴팩트화 */
+/* (DX/DS 커스텀 텀 메시지(`.dx3rd-sheet-roll-message`)에는 영향 없음) */
+/* -------------------------------------------------------------------------- */
+body.system-dx3rd-fvtt :is(.dx3rd-info, .dx3rd-system) .dice-roll {
+    margin: 0.25rem 0 0;
+    /* `.dx3rd-info/.dx3rd-system`의 안내문 타이포(0.8em, gray)를 주사위에는 적용하지 않음 */
+    font-size: 1em;
+    line-height: normal;
+    color: var(--color-text-light-0, #eee);
+}
+
+body.system-dx3rd-fvtt :is(.dx3rd-info, .dx3rd-system) .dice-roll .dice-result {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+body.system-dx3rd-fvtt :is(.dx3rd-info, .dx3rd-system) .dice-roll .dice-formula,
+body.system-dx3rd-fvtt :is(.dx3rd-info, .dx3rd-system) .dice-roll .dice-total {
+    margin: 0;
+    color: var(--color-text-light-0, #eee);
+}
+
+body.system-dx3rd-fvtt :is(.dx3rd-info, .dx3rd-system) .dice-roll .dice-tooltip {
+    margin: 0;
+    padding: 0;
+}
+
+/* 인포/시스템 메시지에서 툴팁(상세 눈금) 영역이 비어 있으면 공간을 차지하지 않게 숨김 */
+body.system-dx3rd-fvtt :is(.dx3rd-info, .dx3rd-system) .dice-roll .dice-tooltip:not(:has(li)) {
+    display: none;
+}
+
+body.system-dx3rd-fvtt :is(.dx3rd-info, .dx3rd-system) .dice-roll .dice-rolls {
+    margin: 0;
+    padding: 0;
+}
+
+/* 다이스 결과 채팅 메시지 내 구분선 — 여백·테두리 제거 */
+body.system-dx3rd-fvtt .chat-message .dice-roll hr {
+    margin: 0px !important;
+}
+
+body.system-dx3rd-fvtt .dice-tooltip .dice-rolls .clear {
+    width: 100%;
+    border-bottom: 2px solid var(--color-text-light-6);
+    margin: 4px 0;
+    background-image: none;
+    text-align: right;
+    padding: 0 10px;
+}
+
+body.system-dx3rd-fvtt .dice-rolls .dice {
+    font-size: 1em;
+}
+
+/* Foundry 기본 폭주 장식(::before / ::after) — before 는 display 로 완전히 끔 */
+body.system-dx3rd-fvtt .dice-rolls .dice.exploded::before,
+body.system-dx3rd-fvtt .dice-roll li.roll.exploded::before,
+body.system-dx3rd-fvtt .dice-roll .roll.exploded::before {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+}
+
+body.system-dx3rd-fvtt .dice-rolls .dice.exploded::after {
+    content: none !important;
+    background: none !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 채팅 — DX/DS 커스텀 텀 굴림 메시지 프레임 (`dx3rd-sheet-roll-message`, 시트·매크로·인라인 공통 / 시스템·아이템 박스와 동일 계열) */
+/* -------------------------------------------------------------------------- */
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-sheet-roll-message, form.chat-form) .message-content {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    margin: 0.25rem 0 0 !important;
+    padding: 0.5rem 0.65rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.2) !important;
+    text-align: left;
+}
+
+/* 시트 판정 굴림 — 본문 상단(다이스 위).
+ * 연속 줄은 JS에서 `\n` + 한 `__text`로 합침 → 데미지 요약과 동일 `pre-line` + line-height 리듬 */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-label {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+/* 데미지 요약이 바로 아래 올 때 블록 간만 살짝 줄임 */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-label:has(+ .dx3rd-roll-damage-summary) {
+    margin-bottom: 0.22em;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-label__line {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-label__text {
+    display: block;
+    font: inherit;
+    line-height: inherit;
+    color: inherit;
+    white-space: pre-line;
+}
+
+/* 판정 라벨 타이포는 "한 곳"에서만 정의한다. */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-label {
+    font-weight: 500;
+    font-size: 0.8em;
+    line-height: 1.45;
+    color: gray;
+}
+
+/* 인포 메시지 컨테이너(.dx3rd-info)가 이미 0.8em이므로, 안쪽 판정 라벨은 1em으로 되돌려 2중 축소를 방지 */
+body.system-dx3rd-fvtt .chat-message.dx3rd-info-message .message-content .dx3rd-roll-judgment-label {
+    font-size: 1em;
+}
+
+/* 자동 성공(인포 메시지 + 시트 롤)에서는 컨테이너 폰트가 이미 1em이므로 라벨도 일반 굴림과 동일(0.8em)로 */
+body.system-dx3rd-fvtt
+  .chat-message.dx3rd-info-message.dx3rd-sheet-roll-message
+  .message-content
+  .dx3rd-roll-judgment-label {
+    font-size: 0.8em;
+}
+
+/* 난이도 블록만 span으로 감쌈 — 부모와 동일 줄에 인라인 */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-label__diff {
+    display: inline;
+    font: inherit;
+    color: inherit;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-outcome {
+    display: inline;
+    margin-left: 0.35rem;
+    line-height: 1.45;
+    vertical-align: baseline;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-outcome--success {
+    color: green;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-judgment-outcome--failure {
+    color: red;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 시트 판정: 자동 성공 등 "가짜 롤 결과" 박스 */
+/* -------------------------------------------------------------------------- */
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-pseudo-roll {
+    display: block;
+    margin: 0.25rem 0 0;
+    padding: 0;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-pseudo-roll__box {
+    height: 27px;
+    line-height: 27px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    border: 1px solid #999;
+    border-radius: 3px;
+    box-shadow: 0 0 2px #FFF inset;
+    box-sizing: border-box;
+    color: var(--color-text-light-0, #eee);
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 술식 자동 성공(인포 컨테이너 + 가짜 롤 박스) — 이중 박스/폰트 축소 방지 */
+/* -------------------------------------------------------------------------- */
+
+/* `.dx3rd-info`가 테두리/배경을 갖고 있어 가짜 롤 박스와 2겹으로 보이므로, 시트 롤 메시지에서는 외곽 박스를 해제 */
+body.system-dx3rd-fvtt .chat-message.dx3rd-info-message.dx3rd-sheet-roll-message .message-content .dx3rd-info {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+/* `.dx3rd-info` 내부 요소들은 컨테이너 기준으로 inherit */
+
+/* 데미지 롤 — 적용 공식 요약(본문 상단). 줄 간격은 한 `__text`의 `pre-line` + `line-height`만 사용(성공·명중 실패 공통). */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-damage-summary {
+    display: block;
+    padding: 0;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-damage-summary__line {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-damage-summary__text {
+    font-weight: 500;
+    font-size: 0.8em;
+    color: gray;
+    display: block;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+/* 명중 실패 — 판정 outcome(`.dx3rd-roll-judgment-outcome`)과 동일: 앞 `|` 대신 margin-left */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-damage-summary__text .dx3rd-damage-miss-label {
+    display: inline;
+    margin-left: 0.35rem;
+    color: red;
+    font: inherit;
+    line-height: inherit;
+    vertical-align: baseline;
+}
+
+/* 명중 — 성공 outcome과 동일: 앞 `|` 대신 margin-left */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-roll-damage-summary__text .dx3rd-damage-hit-label {
+    display: inline;
+    margin-left: 0.35rem;
+    color: green;
+    font: inherit;
+    line-height: inherit;
+    vertical-align: baseline;
+}
+
+/* 공격 판정 굴림 — 데미지 롤 버튼(주사위 굴림 아래) */
+/* 데미지 롤 결과 — 데미지 적용 버튼(주사위 굴림 아래, 동일 스타일) */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__damage,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__apply-damage,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__apply-heal {
+    display: block;
+    margin: 0.5rem 0 0;
+    padding: 0;
+}
+
+/* 비공격 판정 — 판정 성공·실패 버튼 */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+}
+
+/* 술식 발동 버튼(성공 시만) — 데미지 버튼과 동일 레이아웃 */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__spell-invoke {
+    display: block;
+    margin: 0.5rem 0 0;
+    padding: 0;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__damage {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__spell-invoke {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+/* 마술 폭주 / 대폭주 / 재액 — 술식 발동 버튼과 동일 레이아웃 */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__spell-disaster {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+}
+
+/* 발동 버튼 바로 아래 폭주·대폭주·재액 — 구분선 */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__spell-invoke + .dx3rd-sheet-roll__spell-disaster {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__damage-btn,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__damage-miss-btn,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__spell-invoke-btn,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__spell-disaster-btn,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__apply-damage-btn,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__apply-heal-btn,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge-success-btn,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge-failure-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.35rem 0.55rem;
+    font: inherit;
+    font-size: 0.85em;
+    line-height: 1.25;
+    color: #eee;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__damage-btn:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__damage-miss-btn:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__spell-invoke-btn:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__spell-disaster-btn:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__apply-damage-btn:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__apply-heal-btn:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge-success-btn:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge-failure-btn:hover {
+    background: rgba(255, 187, 0, 0.2);
+    border-color: rgba(255, 187, 0, 0.45);
+    color: #fff;
+}
+
+/* 클릭 후 green 표시 — 공용 (데미지 롤·데미지 적용·판정 성공 등) */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-btn--applied,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-btn--applied:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge-success-btn.dx3rd-judge-btn--success-applied,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge-success-btn.dx3rd-judge-btn--success-applied:hover {
+    border-color: rgba(34, 197, 94, 0.65);
+    color: rgba(34, 197, 94, 0.95);
+}
+
+/* 클릭 후 red 표시 — 공용 (명중 실패·판정 실패 등) */
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-btn--failed,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-btn--failed:hover,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge-failure-btn.dx3rd-judge-btn--failure-applied,
+body.system-dx3rd-fvtt .chat-message .message-content .dx3rd-sheet-roll__item-judge-failure-btn.dx3rd-judge-btn--failure-applied:hover {
+    border-color: rgba(220, 38, 38, 0.75);
+    color: rgba(220, 38, 38, 0.98);
+}

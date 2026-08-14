@@ -1,0 +1,186 @@
+<div class="dx3rd-fvtt {{cssClass}} dx3rd-item-sheet applied-sheet">
+  <div class="dx3rd-sheet-wrapper">
+    <button type="button" style="display: none;">Input Button Click bypass</button>
+
+    <section class="dx3rd-sheet-top" aria-label="{{localize sheetTopAriaKey}}">
+      <div class="dx3rd-sheet-top__icon">
+        <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{dx3rdItemNameSheet item.name}}" alt="" />
+      </div>
+      <div class="dx3rd-sheet-top__name-block">
+        <label class="dx3rd-sheet-top__name-label">{{localize "DX3rd.Name"}}</label>
+        {{#if editable}}
+          <input class="dx3rd-sheet-top__name-field" type="text" name="name" value="{{item.name}}" />
+        {{else}}
+          <span class="dx3rd-sheet-top__name-readonly">{{{dx3rdItemNameRubyHtml item.name}}}</span>
+        {{/if}}
+      </div>
+      <div class="item-level-block">
+        <label class="item-level-label">{{localize "DX3rd.CommonData.Count"}}</label>
+        {{#if editable}}
+          <input class="item-level-field" type="text" name="system.count" value="{{system.count}}" data-dtype="String" />
+        {{else}}
+          <span class="item-level-readonly">{{system.count}}</span>
+        {{/if}}
+      </div>
+    </section>
+
+    <nav class="sheet-tabs tabs dx3rd-sheet-tabs" data-group="{{sheetTabGroup}}" aria-label="{{localize sheetTopAriaKey}}">
+      <a class="item active" data-tab="detail">{{localize "Basic.Detail"}}</a>
+      <a class="item" data-tab="option">{{localize "Basic.Effect"}}</a>
+    </nav>
+
+    <section
+      class="dx3rd-sheet-tab-panel dx3rd-sheet-tab-panel--detail active"
+      data-group="{{sheetTabGroup}}"
+      data-tab="detail"
+      aria-label="{{localize 'Basic.Detail'}}"
+    >
+      <section class="dx3rd-desc" aria-label="{{localize 'DX3rd.Description'}}">
+        <div class="dx3rd-desc__head">
+          <div class="dx3rd-desc__head-left"></div>
+          <span class="dx3rd-desc__head-center">{{localize "DX3rd.Description"}}</span>
+          <div class="dx3rd-desc__head-right"></div>
+        </div>
+        {{#if editable}}
+          {{#if descriptionField}}
+            {{{descriptionField}}}
+          {{else}}
+            <p class="notification error">{{localize "DX3rd.Error.EditorUnavailable"}}</p>
+          {{/if}}
+        {{else}}
+          <div class="dx3rd-desc__view editor-content">{{{enrichedDescription}}}</div>
+        {{/if}}
+      </section>
+    </section>
+
+    <section
+      class="dx3rd-sheet-tab-panel dx3rd-sheet-tab-panel--target-applied"
+      data-group="{{sheetTabGroup}}"
+      data-tab="option"
+      aria-label="{{localize 'Basic.Effect'}}"
+    >
+
+      <div class="item-target-applied-rows" role="group">
+        <div class="item-target-applied-row item-option-row item-option-row--grid16">
+          <div class="item-option-field item-option-field--g16-s2 item-option-field--checkbox">
+            <span class="item-option-label">{{localize "DX3rd.CommonData.Active"}}</span>
+            <div class="item-option-control item-option-control--checkbox">
+              {{#if editable}}
+                <input
+                  type="checkbox"
+                  name="system.active.state"
+                  {{#if system.active.state}}checked{{/if}}
+                  data-dtype="Boolean"
+                />
+              {{else}}
+                <input type="checkbox" disabled {{#if system.active.state}}checked{{/if}} />
+              {{/if}}
+            </div>
+          </div>
+          <div class="item-option-field item-option-field--g16-s14">
+            <span class="item-option-label">{{localize "DX3rd.CommonData.Disable"}}</span>
+            <div class="item-option-control">
+              {{#if editable}}
+                <select
+                  class="dx3rd-detail-input item-option-input"
+                  name="system.targetApplied.disable"
+                  data-dtype="String"
+                >
+                  {{selectOptions itemTargetAppliedDisableSelectOptions selected=system.targetApplied.disable localize=false}}
+                </select>
+              {{else}}
+                <span class="dx3rd-detail-readonly item-option-readonly">{{itemTargetAppliedDisableLabel}}</span>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-attr-effects" role="group" aria-label="{{localize 'DX3rd.Items.TargetAppliedAttributeEffects'}}">
+        <div class="item-attr-effect-grid item-attr-effect-grid--head">
+          <span class="item-attr-effect-h">{{localize "DX3rd.Attributes.Attribute"}}</span>
+          <span class="item-attr-effect-h">{{localize "DX3rd.CommonData.Timing"}}</span>
+          <span class="item-attr-effect-h">{{localize "DX3rd.Attributes.Conditional"}}</span>
+          <span class="item-attr-effect-h">{{localize "DX3rd.Attributes.Formula"}}</span>
+          <div class="item-attr-effect-h item-attr-effect-h--action">
+            <div
+              class="item-controls plus-addon item-attr-effects-plus-addon"
+              {{#if editable}}data-tooltip="DX3rd.Attributes.AddAttribute" aria-label="{{localize 'DX3rd.Attributes.AddAttribute'}}"{{/if}}
+            >
+              <button
+                type="button"
+                class="item-control item-create white-btn"
+                data-action="power-add-attr-effect"
+                aria-label="{{localize 'DX3rd.Attributes.AddAttribute'}}"
+                {{#unless editable}}disabled aria-disabled="true"{{/unless}}
+              >
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        {{#each itemAttributeEffectRows}}
+          <div class="item-attr-effect-grid item-attr-effect-grid--row">
+            <div class="item-attr-effect-cell">
+              {{#if ../editable}}
+                <select class="dx3rd-detail-input item-attr-effect-input" name="system.attributes.{{@index}}.attribute" data-dtype="String" aria-label="{{localize 'DX3rd.Attributes.Attribute'}}">
+                  {{selectOptions ../itemAttributeSelectOptions selected=attribute localize=false}}
+                </select>
+              {{else}}
+                <span class="item-attr-effect-play">{{#if attribute}}{{attributeLabel}}{{else}}{{/if}}</span>
+              {{/if}}
+            </div>
+            <div class="item-attr-effect-cell">
+              {{#if ../editable}}
+                {{#if timingVisible}}
+                  <select class="dx3rd-detail-input item-attr-effect-input" name="system.attributes.{{@index}}.timing" data-dtype="String" aria-label="{{localize 'DX3rd.CommonData.Timing'}}">
+                    {{selectOptions ../itemAttrEffectTimingSelectOptions selected=timing localize=false}}
+                  </select>
+                {{else}}
+                  <span class="item-attr-effect-placeholder"></span>
+                {{/if}}
+              {{else}}
+                <span class="item-attr-effect-play">{{#if timingVisible}}{{#if timing}}{{timingLabel}}{{else}}{{/if}}{{else}}{{/if}}</span>
+              {{/if}}
+            </div>
+            <div class="item-attr-effect-cell">
+              {{#if ../editable}}
+                {{#if conditionalVisible}}
+                  <select class="dx3rd-detail-input item-attr-effect-input" name="system.attributes.{{@index}}.conditional" data-dtype="String" aria-label="{{localize 'DX3rd.Attributes.Conditional'}}">
+                    {{selectOptions conditionalSelectOptions selected=conditional localize=false}}
+                  </select>
+                {{else}}
+                  <span class="item-attr-effect-placeholder"></span>
+                {{/if}}
+              {{else}}
+                <span class="item-attr-effect-play">{{#if conditionalVisible}}{{#if conditional}}{{conditionalLabel}}{{else}}{{/if}}{{else}}{{/if}}</span>
+              {{/if}}
+            </div>
+            <div class="item-attr-effect-cell">
+              {{#if ../editable}}
+                <input class="dx3rd-detail-input item-attr-effect-input" type="text" name="system.attributes.{{@index}}.formula" value="{{formula}}" data-dtype="String" autocomplete="off" aria-label="{{localize 'DX3rd.Attributes.Formula'}}" />
+              {{else}}
+                <span class="item-attr-effect-play">{{#if formula}}{{formula}}{{else}}{{/if}}</span>
+              {{/if}}
+            </div>
+            <div
+              class="item-attr-effect-cell item-attr-effect-cell--action"
+              {{#if ../editable}}data-tooltip="DX3rd.Attributes.DeleteAttribute" aria-label="{{localize 'DX3rd.Attributes.DeleteAttribute'}}"{{/if}}
+            >
+              <button
+                type="button"
+                class="item-control item-delete white-btn item-attr-effect-remove"
+                data-action="power-remove-attr-effect"
+                data-index="{{@index}}"
+                aria-label="{{localize 'DX3rd.Attributes.DeleteAttribute'}}"
+                {{#unless ../editable}}disabled aria-disabled="true"{{/unless}}
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+        </div>
+        {{/each}}
+      </div>
+    </section>
+  </div>
+</div>

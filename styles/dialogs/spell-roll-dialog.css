@@ -1,0 +1,115 @@
+/* 술식 롤 다이얼로그 — RollTypeSelectDialog와 같은 톤 */
+
+.application.dx3rd-fvtt.spell-roll-dialog .window-content.standard-form {
+  padding: 10px 12px;
+}
+
+.dx3rd-spell-roll__stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.dx3rd-spell-roll__stat-grid--head {
+  margin-bottom: 4px;
+}
+
+.dx3rd-spell-roll__stat-grid--current {
+  margin-bottom: 8px;
+}
+
+.dx3rd-spell-roll__stat-h {
+  font-weight: 600;
+  text-align: center;
+}
+
+.dx3rd-spell-roll__stat-current {
+  display: block;
+  text-align: center;
+  padding: 5px 6px;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.12);
+  min-height: 1.75rem;
+  box-sizing: border-box;
+}
+
+.dx3rd-spell-roll__adjust {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.dx3rd-spell-roll__hint {
+  color: var(--color-text-light-6, #aaa);
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+.dx3rd-spell-roll__invoke {
+  margin-top: 12px;
+}
+
+.dx3rd-spell-roll__invoke-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.dx3rd-spell-roll__invoke-grid--two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.dx3rd-spell-roll__invoke-head {
+  display: block;
+  text-align: center;
+  font-weight: 600;
+}
+
+.dx3rd-spell-roll__invoke-val {
+  display: block;
+  padding: 5px 6px;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.12);
+  min-height: 1.75rem;
+  box-sizing: border-box;
+  color: var(--color-text-light-0, #eee);
+  text-align: center;
+}
+
+.dx3rd-spell-roll__checks {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.dx3rd-spell-roll__check {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: center;
+}
+
+.dx3rd-spell-roll__buttons {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.dx3rd-spell-roll__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 10px;
+  text-align: center;
+}
+

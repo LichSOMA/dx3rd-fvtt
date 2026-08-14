@@ -1,0 +1,112 @@
+{{#if extensionCreateVehicleRows.length}}
+<div
+  class="dx3rd-ext-feature-block dx3rd-ext-create-vehicle-rows"
+  role="group"
+  aria-label="{{localize 'DX3rd.Extension.AddFeatureCreateVehicle'}}"
+>
+  {{#each extensionCreateVehicleRows}}
+    <div class="dx3rd-ext-create-vehicle-card" data-extension-feature-index="{{idx}}">
+      <input type="hidden" name="system.extension.features.{{idx}}.id" value="{{row.id}}" />
+      <input type="hidden" name="system.extension.features.{{idx}}.kind" value="createVehicle" />
+      <input type="hidden" name="system.extension.features.{{idx}}.timing" value="immediate" />
+
+      <div class="dx3rd-ext-reset-header dx3rd-ext-create-vehicle-header" role="group" aria-label="{{localize 'DX3rd.Extension.AddFeatureCreateVehicle'}}">
+        <div class="dx3rd-ext-reset-header__left" aria-hidden="true"></div>
+        <div class="dx3rd-ext-reset-header__title">{{localize "DX3rd.Extension.AddFeatureCreateVehicle"}}</div>
+        <div class="dx3rd-ext-reset-header__right">
+          {{#if @root.editable}}
+            <button
+              type="button"
+              class="white-btn dx3rd-ext-create-vehicle-header__delete"
+              data-action="dx3rd-ext-remove-feature"
+              data-index="{{idx}}"
+              aria-label="{{localize 'Basic.Delete'}}"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="dx3rd-ext-create-vehicle-body" role="group" aria-label="{{localize 'DX3rd.Extension.AddFeatureCreateVehicle'}}">
+        <div class="item-option-rows item-extension-rows">
+          {{!-- 1행: 이름 · 기능 · 공격력 (3등분) --}}
+          <div class="item-option-row item-option-row--grid16 dx3rd-ext-create-vehicle-row1">
+            <div class="item-option-field item-option-field--g16-s6">
+              <span class="item-option-label">{{localize "DX3rd.Name"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.name" value="{{row.name}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.name}}</span>
+                {{/if}}
+              </div>
+            </div>
+
+            <div class="item-option-field item-option-field--g16-s5">
+              <span class="item-option-label">{{localize "DX3rd.CommonData.Skill"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <select class="dx3rd-detail-input item-option-input" name="system.extension.features.{{idx}}.skill" data-dtype="String">
+                    {{selectOptions @root.extensionCreateWeaponSkillSelectOptions selected=row.skill localize=false}}
+                  </select>
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{skillLabel}}</span>
+                {{/if}}
+              </div>
+            </div>
+
+            <div class="item-option-field item-option-field--g16-s5">
+              <span class="item-option-label">{{localize "DX3rd.Attributes.Attack"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.attack" value="{{row.attack}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.attack}}</span>
+                {{/if}}
+              </div>
+            </div>
+          </div>
+
+          {{!-- 2행: 행동치 · 장갑 · 이동 (3등분) --}}
+          <div class="item-option-row item-option-row--grid16 dx3rd-ext-create-vehicle-row2">
+            <div class="item-option-field item-option-field--g16-s5">
+              <span class="item-option-label">{{localize "DX3rd.Attributes.Initiative"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.initiative" value="{{row.initiative}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.initiative}}</span>
+                {{/if}}
+              </div>
+            </div>
+
+            <div class="item-option-field item-option-field--g16-s5">
+              <span class="item-option-label">{{localize "DX3rd.Attributes.Armor"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.armor" value="{{row.armor}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.armor}}</span>
+                {{/if}}
+              </div>
+            </div>
+
+            <div class="item-option-field item-option-field--g16-s5">
+              <span class="item-option-label">{{localize "DX3rd.Move"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input class="dx3rd-detail-input item-option-input" type="text" name="system.extension.features.{{idx}}.move" value="{{row.move}}" data-dtype="String" autocomplete="off" />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{row.move}}</span>
+                {{/if}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{/each}}
+</div>
+{{/if}}
+

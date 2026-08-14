@@ -1,0 +1,145 @@
+{{#if extensionHpDamageRows.length}}
+<div
+  class="dx3rd-ext-feature-block dx3rd-ext-hp-damage-rows"
+  role="group"
+  aria-label="{{localize 'DX3rd.Extension.HpDamageSection'}}"
+>
+  {{#each extensionHpDamageRows}}
+    <div class="dx3rd-ext-hp-damage-card" data-extension-feature-index="{{idx}}">
+      <input type="hidden" name="system.extension.features.{{idx}}.id" value="{{row.id}}" />
+      <input type="hidden" name="system.extension.features.{{idx}}.kind" value="hpDamage" />
+
+      <div class="dx3rd-ext-reset-header dx3rd-ext-hp-damage-header" role="group" aria-label="{{localize 'DX3rd.Extension.AddFeatureHpDamage'}}">
+        <div class="dx3rd-ext-reset-header__left" aria-hidden="true"></div>
+        <div class="dx3rd-ext-reset-header__title">{{localize "DX3rd.Extension.AddFeatureHpDamage"}}</div>
+        <div class="dx3rd-ext-reset-header__right">
+          {{#if @root.editable}}
+            <button
+              type="button"
+              class="white-btn dx3rd-ext-hp-damage-header__delete"
+              data-action="dx3rd-ext-remove-feature"
+              data-index="{{idx}}"
+              aria-label="{{localize 'DX3rd.Extension.RemoveHpDamageFeature'}}"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="dx3rd-ext-hp-damage-body" role="group" aria-label="{{localize 'DX3rd.Extension.HpDamageSection'}}">
+        <div class="item-option-rows item-extension-rows">
+          {{!-- 1행: 피해 공식 라벨 + [주사위] D10+ [수정치] --}}
+          <div class="item-option-row item-option-row--grid16">
+            <div class="item-option-field item-option-field--macro-full">
+              <span class="item-option-label">{{localize "DX3rd.Spells.SpellDamageFormula"}}</span>
+              <div class="item-option-control item-option-control--spell-dmg-inline" role="group" aria-label="{{localize 'DX3rd.Spells.SpellDamageFormula'}}">
+                {{#if @root.editable}}
+                  <div class="spell-damage-formula-inline">
+                    <input
+                      class="dx3rd-detail-input item-option-input spell-damage-formula-dice"
+                      type="text"
+                      name="system.extension.features.{{idx}}.damageDice"
+                      value="{{row.damageDice}}"
+                      data-dtype="String"
+                      autocomplete="off"
+                      aria-label="{{localize 'DX3rd.Attributes.Dice'}}"
+                    />
+                    <span class="spell-damage-formula-sep" aria-hidden="true">D10</span>
+                    <span class="spell-damage-formula-sep" aria-hidden="true">+</span>
+                    <input
+                      class="dx3rd-detail-input item-option-input spell-damage-formula-modify"
+                      type="text"
+                      name="system.extension.features.{{idx}}.damageModify"
+                      value="{{row.damageModify}}"
+                      data-dtype="String"
+                      autocomplete="off"
+                      aria-label="{{localize 'DX3rd.Attributes.Modify'}}"
+                    />
+                  </div>
+                {{else}}
+                  <div class="spell-damage-formula-inline spell-damage-formula-inline--readonly" role="group" aria-label="{{localize 'DX3rd.Spells.SpellDamageFormula'}}">
+                    <span
+                      class="dx3rd-detail-readonly item-option-readonly spell-damage-formula-readonly spell-damage-formula-readonly--box"
+                      aria-label="{{localize 'DX3rd.Attributes.Dice'}}"
+                  >{{#if row.damageDice}}{{row.damageDice}}{{else}}{{/if}}</span>
+                    <span class="spell-damage-formula-sep" aria-hidden="true">D10</span>
+                    <span class="spell-damage-formula-sep" aria-hidden="true">+</span>
+                    <span
+                      class="dx3rd-detail-readonly item-option-readonly spell-damage-formula-readonly spell-damage-formula-readonly--box"
+                      aria-label="{{localize 'DX3rd.Attributes.Modify'}}"
+                  >{{#if row.damageModify}}{{row.damageModify}}{{else}}{{/if}}</span>
+                  </div>
+                {{/if}}
+              </div>
+            </div>
+          </div>
+
+          {{!-- 2행: 장갑 무시 · 가드 불가 · 경감 불가 · 실행 타이밍 (가로 2:2:2:4). grid16 부모 금지 — 1칸만 쓰여 세로로 깨짐 --}}
+          <div class="dx3rd-ext-hp-damage-row2-outer">
+            <div class="dx3rd-ext-hp-damage-row2" role="group" aria-label="{{localize 'DX3rd.Extension.HpDamageSection'}}">
+              <span class="dx3rd-ext-hp-damage-row2__group">
+                <span class="item-option-label dx3rd-ext-hp-damage-row2__text-label">{{localize "DX3rd.Attributes.Penetrate"}}</span>
+                {{#if @root.editable}}
+                  <input
+                    type="checkbox"
+                    name="system.extension.features.{{idx}}.restriction.ignoreArmor"
+                    {{#if row.restriction.ignoreArmor}}checked{{/if}}
+                    data-dtype="Boolean"
+                    aria-label="{{localize 'DX3rd.Attributes.Penetrate'}}"
+                  />
+                {{else}}
+                  <input type="checkbox" disabled {{#if row.restriction.ignoreArmor}}checked{{/if}} aria-label="{{localize 'DX3rd.Attributes.Penetrate'}}" />
+                {{/if}}
+              </span>
+              <span class="dx3rd-ext-hp-damage-row2__group">
+                <span class="item-option-label dx3rd-ext-hp-damage-row2__text-label">{{localize "DX3rd.Attributes.IgnoreGuard"}}</span>
+                {{#if @root.editable}}
+                  <input
+                    type="checkbox"
+                    name="system.extension.features.{{idx}}.restriction.ignoreGuard"
+                    {{#if row.restriction.ignoreGuard}}checked{{/if}}
+                    data-dtype="Boolean"
+                    aria-label="{{localize 'DX3rd.Attributes.IgnoreGuard'}}"
+                  />
+                {{else}}
+                  <input type="checkbox" disabled {{#if row.restriction.ignoreGuard}}checked{{/if}} aria-label="{{localize 'DX3rd.Attributes.IgnoreGuard'}}" />
+                {{/if}}
+              </span>
+              <span class="dx3rd-ext-hp-damage-row2__group">
+                <span class="item-option-label dx3rd-ext-hp-damage-row2__text-label">{{localize "DX3rd.Attributes.IgnoreReduce"}}</span>
+                {{#if @root.editable}}
+                  <input
+                    type="checkbox"
+                    name="system.extension.features.{{idx}}.restriction.ignoreReduce"
+                    {{#if row.restriction.ignoreReduce}}checked{{/if}}
+                    data-dtype="Boolean"
+                    aria-label="{{localize 'DX3rd.Attributes.IgnoreReduce'}}"
+                  />
+                {{else}}
+                  <input type="checkbox" disabled {{#if row.restriction.ignoreReduce}}checked{{/if}} aria-label="{{localize 'DX3rd.Attributes.IgnoreReduce'}}" />
+                {{/if}}
+              </span>
+              <span class="dx3rd-ext-hp-damage-row2__group dx3rd-ext-hp-damage-row2__group--timing">
+                <span class="item-option-label dx3rd-ext-hp-damage-row2__text-label">{{localize "DX3rd.CommonData.RunTiming"}}</span>
+                {{#if @root.editable}}
+                  <select
+                    class="dx3rd-detail-input item-option-input dx3rd-ext-hp-damage-row2__timing-select"
+                    name="system.extension.features.{{idx}}.timing"
+                    data-dtype="String"
+                    aria-label="{{localize 'DX3rd.CommonData.RunTiming'}}"
+                  >
+                    {{selectOptions @root.extensionHpDamageTimingSelectOptions selected=row.timing localize=false}}
+                  </select>
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly dx3rd-ext-hp-damage-row2__timing-readonly">{{timingLabel}}</span>
+                {{/if}}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{/each}}
+</div>
+{{/if}}

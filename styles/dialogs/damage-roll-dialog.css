@@ -1,0 +1,80 @@
+/* 데미지 롤 — 공식 미리보기 + 4열(헤더·적용값·수정) + 실행 */
+
+.application.dx3rd-fvtt.damage-roll-dialog .window-content.standard-form {
+  gap: 8px;
+}
+
+.dx3rd-damage-roll-dialog__formula {
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 0.92em;
+  line-height: 1.45;
+  text-align: center;
+  word-break: break-word;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  padding: 8px 10px;
+}
+
+.dx3rd-damage-roll-dialog__stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.dx3rd-damage-roll-dialog__stat-grid--spell {
+  grid-template-columns: 1fr 1fr;
+}
+
+.dx3rd-damage-roll-dialog__stat-grid--head {
+  margin-bottom: 4px;
+}
+
+.dx3rd-damage-roll-dialog__stat-grid--current {
+  margin-bottom: 8px;
+}
+
+.dx3rd-damage-roll-dialog__stat-h {
+  font-weight: 600;
+  text-align: center;
+}
+
+.dx3rd-damage-roll-dialog__stat-current {
+  display: block;
+  text-align: center;
+  padding: 5px 6px;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.12);
+  min-height: 1.75rem;
+  box-sizing: border-box;
+}
+
+.dx3rd-damage-roll-dialog__adjust {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 6px 8px;
+}
+
+.dx3rd-damage-roll-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: stretch;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.dx3rd-damage-roll-dialog__roll,
+.dx3rd-damage-roll-dialog__miss {
+  flex: 1;
+  min-width: 120px;
+  padding: 8px 12px;
+  text-align: center;
+}

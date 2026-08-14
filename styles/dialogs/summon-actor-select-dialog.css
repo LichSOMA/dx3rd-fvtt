@@ -1,0 +1,68 @@
+/* 소환 액터 선택 다이얼로그 — 그리모어 선택과 비슷한 톤 */
+
+.application.dx3rd-fvtt.summon-actor-select-dialog .window-content.standard-form {
+  padding: 10px 12px;
+}
+
+.dx3rd-summon-actor-select-dialog__label {
+  margin: 0 0 8px;
+}
+
+.dx3rd-summon-actor-select-dialog__search input[type="search"] {
+  width: 100%;
+  margin: 0 0 8px;
+}
+
+.dx3rd-summon-actor-select-dialog__row.hidden {
+  display: none;
+}
+
+.dx3rd-summon-actor-select-dialog__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dx3rd-summon-actor-select-dialog__row {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.12);
+  padding: 6px 8px;
+}
+
+.dx3rd-summon-actor-select-dialog__pick {
+  display: grid;
+  grid-template-columns: 18px 32px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.dx3rd-summon-actor-select-dialog__img {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.dx3rd-summon-actor-select-dialog__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dx3rd-summon-actor-select-dialog__footer {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.dx3rd-summon-actor-select-dialog__confirm {
+  flex: 1;
+  padding: 8px 10px;
+}
+
+.dx3rd-summon-actor-select-dialog__empty {
+  margin: 0;
+  color: var(--color-text-light-6, #aaa);
+}
+

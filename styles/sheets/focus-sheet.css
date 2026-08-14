@@ -1,0 +1,911 @@
+/* Focus (FS) Actor Sheet */
+
+/* ----- Layout: keep description area tall, scroll when overflow ----- */
+.dx3rd-focus-sheet {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dx3rd-focus-sheet > .dx3rd-sheet-top,
+.dx3rd-focus-sheet > .dx3rd-focus-sheet__panel--controls,
+.dx3rd-focus-sheet > .dx3rd-focus-sheet__progress,
+.dx3rd-focus-sheet > nav.sheet-tabs {
+  flex: 0 0 auto;
+}
+
+.dx3rd-focus-sheet > .sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden; /* active tab controls scrolling */
+}
+
+.dx3rd-focus-sheet > .sheet-body > .tab {
+  height: 100%;
+  min-height: 0;
+}
+
+.dx3rd-focus-sheet > .sheet-body > .tab.active {
+  display: flex;
+  flex-direction: column;
+}
+
+.dx3rd-focus-sheet > .sheet-body > .tab.active > .dx3rd-focus-sheet__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dx3rd-focus-sheet__block {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dx3rd-focus-sheet__block textarea {
+  min-height: 0;
+  flex: 1 1 auto;
+  height: auto;
+  resize: none;
+}
+
+/* ----- Description header (match item sheet `dx3rd-desc`) ----- */
+.dx3rd-focus-sheet .dx3rd-desc.dx3rd-desc--focus {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.dx3rd-focus-sheet .dx3rd-desc.dx3rd-desc--focus .dx3rd-desc__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin: 0 0 6px 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  font-size: inherit;
+  background: #000;
+  color: #fff;
+}
+
+.dx3rd-focus-sheet .dx3rd-desc.dx3rd-desc--focus .dx3rd-desc__head-left {
+  justify-self: start;
+  min-width: 50px;
+}
+
+.dx3rd-focus-sheet .dx3rd-desc.dx3rd-desc--focus .dx3rd-desc__head-center {
+  justify-self: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dx3rd-focus-sheet .dx3rd-desc.dx3rd-desc--focus .dx3rd-desc__head-right {
+  justify-self: end;
+  min-width: 50px;
+}
+
+.dx3rd-focus-sheet .dx3rd-desc.dx3rd-desc--focus .dx3rd-desc__textarea {
+  flex: 1 1 auto;
+  min-height: 120px;
+  width: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+  color: #f5f5f5;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 2px;
+  resize: none;
+}
+
+.dx3rd-focus-sheet .dx3rd-desc.dx3rd-desc--focus .dx3rd-desc__textarea:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+  outline: none;
+}
+
+/* ----- Happening table (Focus) ----- */
+.dx3rd-focus-sheet__happening-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ----- Event table (Focus) ----- */
+.dx3rd-focus-sheet__event-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dx3rd-focus-sheet__event-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  margin: 0 0 6px 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  background: #000;
+  color: #fff;
+}
+
+.dx3rd-focus-sheet__event-toolbar-title {
+  text-align: center;
+  flex: 1 1 auto;
+}
+
+.dx3rd-focus-sheet__event-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dx3rd-focus-sheet__event-row {
+  display: block;
+}
+
+.dx3rd-focus-sheet__event-card {
+  border: 1px solid rgba(80, 80, 80, 0.55);
+  background: rgba(0, 0, 0, 0.18);
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.dx3rd-focus-sheet__event-at {
+  width: 100%;
+  text-align: center;
+}
+
+.dx3rd-focus-sheet__event-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.dx3rd-focus-sheet__event-row1 {
+  display: grid;
+  grid-template-columns: 2fr 10fr;
+  gap: 8px 12px;
+  align-items: stretch;
+}
+
+.dx3rd-focus-sheet__event-patch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  align-items: stretch;
+}
+
+.dx3rd-focus-sheet__event-col {
+  min-width: 0;
+}
+
+.dx3rd-focus-sheet__event-text,
+.dx3rd-focus-sheet__event-patch,
+.dx3rd-focus-sheet__event-max,
+.dx3rd-focus-sheet__event-macro {
+  width: 100%;
+}
+
+.dx3rd-focus-sheet__event-effect-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dx3rd-focus-sheet__event-effect-title {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.dx3rd-focus-sheet__event-add,
+.dx3rd-focus-sheet__event-del {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: rgba(245, 245, 245, 0.9);
+  cursor: pointer;
+}
+
+.dx3rd-focus-sheet__event-add:hover,
+.dx3rd-focus-sheet__event-add:focus-visible {
+  color: #ffbb00;
+}
+
+.dx3rd-focus-sheet__event-del:hover,
+.dx3rd-focus-sheet__event-del:focus-visible {
+  color: #dc3545 !important;
+}
+
+.dx3rd-focus-sheet__event-add i {
+  font-weight: 900;
+}
+
+/* 변경 값 입력은 중앙 정렬 */
+.dx3rd-focus-sheet__event-patch,
+.dx3rd-focus-sheet__event-max {
+  text-align: center;
+}
+
+.dx3rd-focus-sheet__happening-table-head {
+  display: grid;
+  /* 텍스트 넓게 / 해제 타이밍 좁게 */
+  grid-template-columns: 92px 1fr 120px 46px 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin: 0 0 6px 0;
+  box-sizing: border-box;
+  font-weight: bold;
+  background: #000;
+  color: #fff;
+}
+
+.dx3rd-focus-sheet:not(.dx3rd-focus-sheet--editable) .dx3rd-focus-sheet__happening-table-head {
+  /* 플레이 모드: + 칼럼 제거 → 효과 칼럼 확장 */
+  grid-template-columns: 92px 1fr 120px 46px;
+}
+
+.dx3rd-focus-sheet__happening-table-head .dx3rd-focus-sheet__happening-col--range,
+.dx3rd-focus-sheet__happening-table-head .dx3rd-focus-sheet__happening-col--timing,
+.dx3rd-focus-sheet__happening-table-head .dx3rd-focus-sheet__happening-col--apply,
+.dx3rd-focus-sheet__happening-table-head .dx3rd-focus-sheet__happening-col--actions {
+  text-align: center;
+}
+
+.dx3rd-focus-sheet__happening-table-head .dx3rd-focus-sheet__happening-col--text {
+  text-align: left;
+}
+
+.dx3rd-focus-sheet__happening-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dx3rd-focus-sheet__happening-row {
+  display: grid;
+  grid-template-columns: 92px 1fr 120px 46px 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.dx3rd-focus-sheet:not(.dx3rd-focus-sheet--editable) .dx3rd-focus-sheet__happening-row {
+  grid-template-columns: 92px 1fr 120px 46px;
+}
+
+.dx3rd-focus-sheet__happening-col {
+  min-width: 0;
+}
+
+.dx3rd-focus-sheet__happening-row .dx3rd-focus-sheet__happening-col--range,
+.dx3rd-focus-sheet__happening-row .dx3rd-focus-sheet__happening-col--timing,
+.dx3rd-focus-sheet__happening-row .dx3rd-focus-sheet__happening-col--apply,
+.dx3rd-focus-sheet__happening-row .dx3rd-focus-sheet__happening-col--actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dx3rd-focus-sheet__happening-row .dx3rd-focus-sheet__happening-col--text {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.dx3rd-focus-sheet__happening-range,
+.dx3rd-focus-sheet__happening-text,
+.dx3rd-focus-sheet__happening-select {
+  height: 30px;
+  line-height: 30px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  color: #f5f5f5 !important;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.dx3rd-focus-sheet__happening-range {
+  width: 100%;
+  text-align: center;
+}
+
+.dx3rd-focus-sheet__happening-text {
+  width: 100%;
+  text-align: left;
+}
+
+.dx3rd-focus-sheet__happening-select {
+  width: 100%;
+  text-align: center;
+  text-align-last: center;
+}
+
+.dx3rd-focus-sheet__happening-add,
+.dx3rd-focus-sheet__happening-del {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: rgba(245, 245, 245, 0.9);
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.dx3rd-focus-sheet__happening-add:hover,
+.dx3rd-focus-sheet__happening-add:focus-visible {
+  color: #ffbb00;
+  background: rgba(255, 187, 0, 0.08);
+}
+
+.dx3rd-focus-sheet__happening-del:hover,
+.dx3rd-focus-sheet__happening-del:focus-visible {
+  color: #dc3545 !important;
+  background: rgba(220, 53, 69, 0.08);
+}
+
+.dx3rd-focus-sheet__happening-add:hover i,
+.dx3rd-focus-sheet__happening-add:focus-visible i,
+.dx3rd-focus-sheet__happening-del:hover i,
+.dx3rd-focus-sheet__happening-del:focus-visible i {
+  color: inherit !important;
+}
+
+.dx3rd-focus-sheet__happening-add:focus,
+.dx3rd-focus-sheet__happening-del:focus {
+  outline: none;
+}
+
+.dx3rd-focus-sheet__happening-add:focus-visible,
+.dx3rd-focus-sheet__happening-del:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.dx3rd-focus-sheet__happening-check {
+  display: flex;
+  justify-content: center;
+}
+
+.dx3rd-focus-sheet__happening-check input[type="checkbox"] {
+  margin: 0;
+}
+
+/* 아이콘 버튼이라 텍스트 버튼 스타일 제거 */
+.dx3rd-focus-sheet__happening-add,
+.dx3rd-focus-sheet__happening-del {
+  font-weight: 700;
+}
+
+.dx3rd-focus-sheet__happening-add i,
+.dx3rd-focus-sheet__happening-del i {
+  font-size: 12px;
+}
+
+/* + 아이콘을 더 굵게(가시성) */
+.dx3rd-focus-sheet__happening-add i {
+  font-weight: 900;
+}
+
+/* ----- Top header (match item sheet `dx3rd-sheet-top`) ----- */
+.dx3rd-focus-sheet .dx3rd-sheet-top {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.dx3rd-focus-sheet .dx3rd-sheet-top__icon {
+  flex: 0 0 66px;
+  width: 66px;
+  height: 66px;
+}
+
+.dx3rd-focus-sheet .dx3rd-sheet-top__icon .profile-img {
+  display: block;
+  width: 66px;
+  height: 66px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.dx3rd-focus-sheet .dx3rd-sheet-top__name-block {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 66px;
+}
+
+.dx3rd-focus-sheet .dx3rd-sheet-top__name-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  background: #000;
+  color: #fff;
+}
+
+.dx3rd-focus-sheet .dx3rd-sheet-top__name-field,
+.dx3rd-focus-sheet .dx3rd-sheet-top__name-readonly {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  text-align: center;
+  color: #f5f5f5;
+  background: #404040;
+}
+
+.dx3rd-focus-sheet .dx3rd-sheet-top__name-field {
+  color: #f5f5f5 !important;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.dx3rd-focus-sheet .dx3rd-sheet-top__name-field:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* End condition block (right side) */
+.dx3rd-focus-sheet__endcond {
+  position: relative;
+  flex: 0 0 220px;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  min-height: 66px;
+}
+
+.dx3rd-focus-sheet__endcond-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  background: #000;
+  color: #fff;
+}
+
+.dx3rd-focus-sheet__endcond-summary {
+  flex: 0 0 32px;
+  height: 32px;
+  width: 100%;
+  margin: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  line-height: 32px;
+  text-align: center;
+  font-weight: 700;
+  color: #f5f5f5;
+  background: #404040;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.dx3rd-focus-sheet__endcond-summary:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.dx3rd-focus-sheet__endcond-editor {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 280px;
+  padding: 10px;
+  background: rgba(10, 10, 18, 0.96);
+  border: 1px solid rgba(80, 80, 80, 0.65);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  z-index: 30;
+}
+
+[data-focus-fail-editor].is-open .dx3rd-focus-sheet__endcond-editor {
+  display: block;
+}
+
+.dx3rd-focus-sheet__endcond-row {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.dx3rd-focus-sheet__mini-field {
+  display: grid;
+  grid-template-columns: auto 120px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.dx3rd-focus-sheet__progress {
+  margin: 10px 0 12px;
+}
+
+.dx3rd-focus-sheet__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  margin: 0 0 6px;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  background: #000;
+  color: #fff;
+}
+
+.dx3rd-focus-sheet__section-head--with-input {
+  position: relative;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dx3rd-focus-sheet__section-left-action {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 6px;
+  margin: 0;
+  background: transparent;
+  border: none;
+  color: rgba(245, 245, 245, 0.85);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 26px;
+  cursor: pointer;
+}
+
+.dx3rd-focus-sheet__section-left-action:hover {
+  color: #dc3545;
+}
+
+.dx3rd-focus-sheet__section-left-action:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.dx3rd-focus-sheet__section-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 110px); /* 우측 입력 영역만큼 여유 */
+  text-align: center;
+  pointer-events: none;
+}
+
+.dx3rd-focus-sheet__section-input {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  margin-left: auto;
+}
+
+.dx3rd-focus-sheet__section-input-label {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.dx3rd-focus-sheet__section-input-field {
+  width: 72px;
+  height: 26px;
+  padding: 0 6px;
+  text-align: center;
+  color: #f5f5f5 !important;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.dx3rd-focus-sheet__section-input-field:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* [헤더]/[입력] 블록 */
+.dx3rd-focus-sheet__input-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dx3rd-focus-sheet__input-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  font-weight: bold;
+  background: #000;
+  color: #fff;
+}
+
+.dx3rd-focus-sheet__input-body {
+  height: 32px;
+  min-height: 32px;
+  display: flex;
+}
+
+.dx3rd-focus-sheet__input {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0 8px;
+  box-sizing: border-box;
+  line-height: 32px;
+  text-align: center;
+  color: #f5f5f5 !important;
+  background: #404040 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.dx3rd-focus-sheet__input:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+.dx3rd-focus-sheet__check-row {
+  display: grid;
+  /* 4등분 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+/* progress-mini removed: max is in section head */
+
+.dx3rd-focus-sheet__progress-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dx3rd-focus-sheet__cell {
+  aspect-ratio: 1 / 1;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: none;
+  position: relative;
+  overflow: hidden; /* glow/gradient가 gap으로 번지는 것 방지 */
+  border: 1px solid rgba(80, 80, 80, 0.6); /* 기본 테두리(두께 통일) */
+  box-sizing: border-box;
+}
+
+.dx3rd-focus-sheet__cell--hidden {
+  display: none;
+}
+
+.dx3rd-focus-sheet__cell--active {
+  background: rgba(46, 204, 113, 0.35);
+  box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.7), 0 0 14px rgba(46, 204, 113, 0.25);
+}
+
+.dx3rd-focus-sheet__cell--player {
+  background: rgba(46, 204, 113, 0.35);
+  border-color: rgba(46, 204, 113, 0.85);
+}
+
+.dx3rd-focus-sheet__cell--enemy {
+  background: rgba(231, 76, 60, 0.32);
+  border-color: rgba(231, 76, 60, 0.9);
+}
+
+/* 대결: 둘 다 활성인 칸은 대각선으로 반반(위=플레이어, 아래=GM) */
+.dx3rd-focus-sheet__cell--both {
+  /* 배경은 기존(초록/빨강) 유지, 혼합임을 노란 테두리로 강조 */
+  background: linear-gradient(
+    135deg,
+    rgba(46, 204, 113, 0.35) 0%,
+    rgba(46, 204, 113, 0.35) 50%,
+    rgba(231, 76, 60, 0.32) 50%,
+    rgba(231, 76, 60, 0.32) 100%
+  );
+  border-color: rgba(241, 196, 15, 0.95);
+}
+
+.dx3rd-focus-sheet__cell-num {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  font-weight: 700;
+  opacity: 0.9;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  user-select: none;
+  z-index: 2;
+}
+
+.dx3rd-focus-sheet__overlay-help {
+  font-size: 13px;
+  color: #e8e8e8;
+}
+
+.dx3rd-focus-sheet__overlay {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dx3rd-focus-sheet__overlay-name-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dx3rd-focus-sheet__overlay-name {
+  font-weight: 800;
+  font-size: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dx3rd-focus-sheet__overlay-name--clickable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.dx3rd-focus-sheet__overlay-name--clickable:hover {
+  color: #ffbb00;
+}
+
+.dx3rd-focus-sheet__overlay-prefix {
+  opacity: 0.95;
+}
+
+.dx3rd-focus-sheet__overlay-name-text {
+  opacity: 0.95;
+}
+
+.dx3rd-focus-sheet__overlay-end {
+  opacity: 0.9;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.dx3rd-focus-sheet__overlay-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+
+.dx3rd-focus-sheet__overlay-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.dx3rd-focus-sheet__overlay-meta-label {
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  width: 100%;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx3rd-focus-sheet__overlay-meta-value {
+  font-weight: 700;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 0;
+  background: rgba(0, 0, 0, 0.38);
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx3rd-focus-sheet__overlay-applied {
+  border: 1px solid rgba(255, 187, 0, 0.35);
+  background: rgba(0, 0, 0, 0.28);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dx3rd-focus-sheet__overlay-applied-line {
+  font-weight: 700;
+  font-size: 12px;
+  color: rgba(230, 230, 230, 0.95);
+  white-space: pre-line;
+}
+
+/* timing 표시는 프리뷰에서 사용하지 않음 */
+
+.dx3rd-focus-sheet__panel {
+  padding: 10px 0;
+}
+
+.dx3rd-focus-sheet__block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dx3rd-focus-sheet__block-title {
+  font-weight: 700;
+}
+
+.dx3rd-focus-sheet__placeholder {
+  opacity: 0.8;
+  margin: 0;
+}
+

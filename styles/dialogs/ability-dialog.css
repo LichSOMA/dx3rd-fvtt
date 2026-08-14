@@ -1,0 +1,73 @@
+/* 능력치 편집 다이얼로그 */
+
+.application.dx3rd-fvtt.ability-dialog .window-content {
+  padding: 8px;
+}
+
+.application.dx3rd-fvtt.ability-dialog .window-content.standard-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table {
+  width: 100%;
+  margin: 0;
+  table-layout: fixed;
+  border: 1px solid #404040;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table tr:first-child {
+  height: 32px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table tr:first-child td {
+  width: 16.66%;
+  padding: 2px 2px;
+}
+
+/* NPC: 합계·추가·수정만 — 3열 */
+.dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table--npc tr:first-child td {
+  width: 33.33%;
+}
+
+.dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table tr:first-child td:not(:last-child) {
+  border-right: 2px solid #fff;
+}
+
+.dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table tr:nth-child(2) {
+  text-align: center;
+}
+
+.dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table tr:nth-child(2) td {
+  padding: 2px 2px;
+}
+
+.dx3rd-fvtt.ability-dialog .dialog-buttons {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.dx3rd-fvtt.ability-dialog .dialog-buttons .dialog-button[data-button="save"] {
+  margin-right: 10px;
+}
+
+.application.dx3rd-fvtt.ability-dialog .ability-input-box,
+.dx3rd-fvtt.ability-dialog .ability-input-box {
+  background: var(--input-background-color);
+  border: 1px solid var(--input-border-color);
+  border-radius: 4px;
+  box-shadow: var(--input-box-shadow);
+  outline: 1px solid transparent;
+  width: 100%;
+  max-width: 99%;
+  box-sizing: border-box;
+}
+
+.dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table input[type="number"] {
+  text-align: center;
+}

@@ -1,0 +1,31 @@
+<div class="spell-angel-dialog">
+  <p class="angel-instruction">{{instruction}}</p>
+  <div class="angel-chains">
+    {{#each chains}}
+    <div class="angel-chain" data-chain-index="{{chainIndex}}">
+      <div class="angel-dice-row">
+        {{#each dice}}
+        {{#if isRemoved}}
+        <span class="angel-die angel-die--removed" data-global-index="{{globalIndex}}" title='{{localize "DiceTerm.AngelRemovedHint"}}'>{{value}}</span>
+        {{else if selectable}}
+        <button type="button" class="angel-die angel-die--selectable" data-global-index="{{globalIndex}}" aria-pressed="false">{{value}}</button>
+        {{else}}
+        <span class="angel-die angel-die--locked" title='{{localize "DiceTerm.AngelNonOverflowHint"}}'>{{value}}</span>
+        {{/if}}
+        {{/each}}
+      </div>
+    </div>
+    {{#unless isLast}}
+    <hr class="angel-chain-sep" />
+    {{/unless}}
+    {{/each}}
+  </div>
+  <footer class="angel-dialog-buttons">
+    <button type="button" data-action="confirm" class="angel-confirm" disabled>
+      <i class="fas fa-check"></i> {{localize "Basic.Confirm"}}
+    </button>
+    <button type="button" data-action="cancel" class="angel-cancel">
+      <i class="fas fa-times"></i> {{localize "Basic.Cancel"}}
+    </button>
+  </footer>
+</div>

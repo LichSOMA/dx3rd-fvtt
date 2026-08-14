@@ -1,0 +1,83 @@
+/* 메인 프로세스 시작 애니메이션 (포트레잇 기반) */
+
+.dx3rd-turn-anim {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100000;
+  pointer-events: none;
+  opacity: 0;
+  animation: dx3rdTurnAnimIn 0.25s ease-out forwards;
+}
+
+.dx3rd-turn-anim__frame {
+  width: 210px;
+  height: 210px;
+  border: 10px solid black;
+  background: radial-gradient(circle, rgba(128,128,128,1) 0%, rgba(128,128,128,0.5) 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.dx3rd-turn-anim__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.dx3rd-turn-anim__label {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 800;
+  font-size: 22px;
+  color: white;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.6),
+    0 0 4px rgba(0, 0, 0, 0.6),
+    1px 1px 0 rgba(0, 0, 0, 0.6),
+    -1px -1px 0 rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  animation: dx3rdTurnAnimLabelIn 0.25s ease-out forwards;
+  white-space: nowrap;
+}
+
+.dx3rd-turn-anim__label--top {
+  top: calc(50% - 125px);
+}
+
+.dx3rd-turn-anim__label--bottom {
+  top: calc(50% + 115px);
+}
+
+.dx3rd-turn-anim--out {
+  animation: dx3rdTurnAnimOut 0.35s ease-in forwards !important;
+}
+
+.dx3rd-turn-anim--out .dx3rd-turn-anim__label {
+  animation: dx3rdTurnAnimLabelOut 0.35s ease-in forwards !important;
+}
+
+@keyframes dx3rdTurnAnimIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.75) rotate(0deg); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(360deg); }
+}
+
+@keyframes dx3rdTurnAnimOut {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(360deg); }
+  to   { opacity: 0; transform: translate(-50%, -50%) scale(0.85) rotate(0deg); }
+}
+
+@keyframes dx3rdTurnAnimLabelIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes dx3rdTurnAnimLabelOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+

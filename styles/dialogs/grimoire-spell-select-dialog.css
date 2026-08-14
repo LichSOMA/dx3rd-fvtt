@@ -1,0 +1,155 @@
+/* 마도서 해독 — 수록 술식 선택(체크박스 1개) */
+
+.application.dx3rd-fvtt.grimoire-spell-select-dialog .window-content.standard-form {
+  padding: 10px 12px 12px;
+}
+
+.dx3rd-grimoire-spell-select-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 0;
+}
+
+.dx3rd-grimoire-spell-select-dialog__label {
+  font-weight: 600;
+}
+
+.dx3rd-grimoire-spell-select-dialog__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: min(70vh, 30rem);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.dx3rd-grimoire-spell-select-dialog__row {
+  display: grid;
+  grid-template-columns: 32px 1fr 20px;
+  gap: 0 0.6rem;
+  align-items: start;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  user-select: none;
+}
+
+.dx3rd-grimoire-spell-select-dialog__row.learned {
+  /* 액터 시트 item-exhausted와 유사한 강조(단, 의미는 Learned) */
+  background-color: rgba(65, 2, 7, 0.8);
+  opacity: 0.85;
+}
+
+.dx3rd-grimoire-spell-select-dialog__row.learned input[type="checkbox"] {
+  opacity: 0.6;
+}
+
+.dx3rd-grimoire-spell-select-dialog__row input[type="checkbox"] {
+  margin: 0;
+  justify-self: end;
+  align-self: start;
+  margin-top: 2px;
+}
+
+.dx3rd-grimoire-spell-select-dialog__icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.dx3rd-grimoire-spell-select-dialog__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.dx3rd-grimoire-spell-select-dialog__title {
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.dx3rd-grimoire-spell-select-dialog__learned-tag {
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.dx3rd-grimoire-spell-select-dialog__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: gray;
+  font-size: 0.82em;
+  line-height: 1.35;
+  width: fit-content;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+  transition: border-color 0.15s ease;
+}
+
+.dx3rd-grimoire-spell-select-dialog__meta:hover,
+.dx3rd-grimoire-spell-select-dialog__meta:focus-within,
+.dx3rd-grimoire-spell-select-dialog__row.expanded .dx3rd-grimoire-spell-select-dialog__meta {
+  border-bottom-color: currentColor;
+}
+
+.dx3rd-grimoire-spell-select-dialog__meta .dx3rd-item-meta-label {
+  margin-right: 0.25em;
+}
+.dx3rd-grimoire-spell-select-dialog__meta .dx3rd-item-meta-sep {
+  margin-right: 0.35em;
+}
+.dx3rd-grimoire-spell-select-dialog__meta .dx3rd-item-meta-dot {
+  padding: 0 0.4em;
+}
+
+.dx3rd-grimoire-spell-select-dialog__toggle {
+  margin-left: 0.5rem;
+}
+.dx3rd-grimoire-spell-select-dialog__toggle i {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+.dx3rd-grimoire-spell-select-dialog__row.expanded .dx3rd-grimoire-spell-select-dialog__toggle i {
+  transform: rotate(180deg);
+}
+
+.dx3rd-grimoire-spell-select-dialog__description {
+  grid-column: 1 / -1;
+  display: none;
+  padding: 0 2px 0 2px;
+}
+.dx3rd-grimoire-spell-select-dialog__description p {
+  margin: 0;
+}
+.dx3rd-grimoire-spell-select-dialog__row.expanded .dx3rd-grimoire-spell-select-dialog__description {
+  display: block;
+}
+
+.dx3rd-grimoire-spell-select-dialog__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dx3rd-grimoire-spell-select-dialog__footer {
+  display: flex;
+  justify-content: stretch;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.dx3rd-grimoire-spell-select-dialog__footer button {
+  flex: 1;
+  padding: 8px 12px;
+}
+

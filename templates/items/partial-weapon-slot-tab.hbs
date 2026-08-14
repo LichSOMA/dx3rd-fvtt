@@ -1,0 +1,120 @@
+{{!--
+  마도서 `술식` 탭(`items-sheet-grimoire.hbs`: 검색 → 포함 섹션 헤더+목록)과 동일한 수직 순서
+--}}
+<div class="dx3rd-weapon-slot-tab">
+  {{#if editable}}
+    <div class="dx3rd-weapon-slot-search">
+      <input
+        type="search"
+        class="dx3rd-weapon-slot-search-input"
+        placeholder="{{localize 'DX3rd.Items.WeaponSlotSearchPlaceholder'}}"
+        autocomplete="off"
+        aria-label="{{localize 'DX3rd.Items.WeaponSlotSearch'}}"
+      />
+      <ul class="dx3rd-weapon-slot-search-results" aria-live="polite" hidden></ul>
+    </div>
+  {{/if}}
+
+  <div class="dx3rd-weapon-slot-linked">
+    {{!-- 장비한 무기(중앙) + 무기 사용(우) — grimoire 술식 탭의 linked-section-head 위치에 대응 --}}
+    <div class="dx3rd-ext-reset-header dx3rd-weapon-slot-main-header">
+      <div class="dx3rd-ext-reset-header__left" aria-hidden="true"></div>
+      <div class="dx3rd-ext-reset-header__title">{{localize "DX3rd.Items.WeaponSlotHeader"}}</div>
+      <div class="dx3rd-ext-reset-header__right">
+        <label class="dx3rd-weapon-slot-use-label">
+          {{#if editable}}
+            <input type="checkbox" name="system.weaponSlot.enabled" {{#if system.weaponSlot.enabled}}checked{{/if}} />
+          {{else}}
+            <input type="checkbox" {{#if system.weaponSlot.enabled}}checked{{/if}} disabled />
+          {{/if}}
+          <span>{{localize "DX3rd.Items.WeaponSlotUse"}}</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="dx3rd-weapon-slot-linked-section-body">
+      {{#if weaponSlotRows.length}}
+        <ol class="dx3rd-weapon-slot-linked-list">
+          {{#each weaponSlotRows}}
+            <li class="dx3rd-weapon-slot-linked-row" data-item-id="{{id}}">
+              <img class="dx3rd-weapon-slot-linked-icon" src="{{img}}" alt="" />
+              <div class="dx3rd-weapon-slot-linked-body">
+                <div class="dx3rd-weapon-slot-linked-name-row">
+                  <span class="dx3rd-weapon-slot-linked-name{{#if missing}} dx3rd-weapon-slot-missing{{/if}}">{{name}}</span>
+                </div>
+                {{#unless missing}}
+                  {{!-- 무기 메타데이터 --}}
+                  {{#if (eq itemType "weapon")}}
+                    <div class="dx3rd-item-meta dx3rd-weapon-slot-linked-meta">
+                      <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{weaponTypeLabel}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{skillLabel}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Modify"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{modify}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Attack"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{attack}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Guard"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{guard}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Range"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{range}}</span>
+                    </div>
+                  {{/if}}
+                  {{!-- 비클 메타데이터 --}}
+                  {{#if (eq itemType "vehicle")}}
+                    <div class="dx3rd-item-meta dx3rd-weapon-slot-linked-meta">
+                      <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{localize "DX3rd.Items.Vehicle"}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Skill"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{skillLabel}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Attack"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{attack}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Initiative"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{initiative}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.Attributes.Armor"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{armor}}</span>
+                      <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+                      <span class="dx3rd-item-meta-label">{{localize "DX3rd.Move"}}</span>
+                      <span class="dx3rd-item-meta-sep">:</span>
+                      <span class="dx3rd-item-meta-value">{{move}}</span>
+                    </div>
+                  {{/if}}
+                {{/unless}}
+              </div>
+              {{#if @root.editable}}
+                <button
+                  type="button"
+                  class="dx3rd-weapon-slot-remove-btn"
+                  data-item-id="{{id}}"
+                  aria-label="{{localize 'Basic.Delete'}}"
+                >
+                  <i class="fas fa-trash" aria-hidden="true"></i>
+                </button>
+              {{/if}}
+            </li>
+          {{/each}}
+        </ol>
+      {{/if}}
+    </div>
+  </div>
+</div>

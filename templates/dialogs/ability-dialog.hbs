@@ -1,0 +1,54 @@
+<div class="dialog-content">
+  {{#if isNpc}}
+  <input type="hidden" id="ability-syndrome" value="{{syndrome}}" data-dtype="Number">
+  <input type="hidden" id="ability-works" value="{{works}}" data-dtype="Number">
+  <input type="hidden" id="ability-point" value="{{point}}" data-dtype="Number">
+  {{/if}}
+  <table class="dx3rd-fvtt-ability-table{{#if isNpc}} dx3rd-fvtt-ability-table--npc{{/if}}">
+    <tr>
+      <td>{{localize "Basic.Value"}}</td>
+      {{#if showWorksSyndrome}}
+      <td>{{localize "DX3rd.Items.Syndrome"}}</td>
+      <td>{{localize "DX3rd.Items.Works"}}</td>
+      {{/if}}
+      {{#if showGrowth}}
+      <td>{{localize "DX3rd.CommonData.Growth"}}</td>
+      {{/if}}
+      <td>{{localize "Basic.Add"}}</td>
+      <td>{{localize "Basic.Effect"}}</td>
+    </tr>
+    <tr>
+      <td>
+        <input type="number" id="ability-value" class="text ability-input-box auto-sign" value="{{value}}" data-dtype="number" step="1" disabled>
+      </td>
+      {{#if showWorksSyndrome}}
+      <td>
+        <input type="number" id="ability-syndrome" class="text ability-input-box auto-sign" value="{{syndrome}}" data-dtype="number" step="1" disabled>
+      </td>
+      <td>
+        <input type="number" id="ability-works" class="text ability-input-box auto-sign" value="{{works}}" data-dtype="number" step="1" disabled>
+      </td>
+      {{/if}}
+      {{#if showGrowth}}
+      <td>
+        <input type="number" id="ability-point" class="text ability-input-box auto-sign" value="{{point}}" data-dtype="number" step="1">
+      </td>
+      {{/if}}
+      <td>
+        <input type="number" id="ability-add" class="text ability-input-box auto-sign" value="{{this.add}}" data-dtype="number" step="1">
+      </td>
+      <td>
+        <input type="number" id="ability-item" class="text ability-input-box auto-sign" value="{{item}}" data-dtype="number" step="1" disabled>
+      </td>
+    </tr>
+  </table>
+
+  <div class="dialog-buttons">
+    <button type="button" class="dialog-button" data-button="save">
+      <i class="fas fa-save"></i> {{localize "Basic.Save"}}
+    </button>
+    <button type="button" class="dialog-button" data-button="cancel">
+      <i class="fas fa-times"></i> {{localize "Basic.Cancel"}}
+    </button>
+  </div>
+</div>

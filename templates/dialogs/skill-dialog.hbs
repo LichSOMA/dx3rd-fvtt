@@ -1,0 +1,79 @@
+<div class="dialog-content">
+    {{#if (eq mode "edit")}}
+    <div class="skill-dialog-toolbar" role="toolbar" aria-label="{{localize 'Dialogs.Skills.SkillDeleteConfirmTitle'}}">
+        {{#if skill.delete}}
+          <button type="button" class="skill-delete"><i class="fas fa-trash"></i></button>
+        {{else}}
+          <button type="button" class="skill-delete disabled" disabled aria-disabled="true"><i class="fas fa-trash"></i></button>
+        {{/if}}
+    </div>
+    {{#if isNpc}}
+    <input type="hidden" id="skill-works" value="{{skill.works}}" data-dtype="Number">
+    {{/if}}
+    {{/if}}
+
+    <table class="dx3rd-fvtt-skill-table{{#if isNpc}} dx3rd-fvtt-skill-table--npc{{/if}}">
+        <tr>
+            <td>{{localize "DX3rd.CommonData.Ability"}}</td>
+            <td>{{localize "DX3rd.Name"}}</td>
+            <td>{{localize "DX3rd.Skills.Key"}}</td>
+            <td>{{localize "Basic.Value"}}</td>
+            {{#unless isNpc}}
+            <td>{{localize "DX3rd.Items.Works"}}</td>
+            <td>{{localize "DX3rd.CommonData.Growth"}}</td>
+            {{/unless}}
+            <td>{{localize "Basic.Add"}}</td>
+            <td>{{localize "Basic.Effect"}}</td>
+        </tr>
+        <tr>
+            <td>
+                {{#if (eq mode "create")}}
+                <select id="skill-base" class="text skill-input-box skill-change skill-base-select" data-type="base" data-dtype="String">
+                    <option value="body" {{#if (eq abilityId "body")}}selected{{/if}}>{{localize "DX3rd.Body"}}</option>
+                    <option value="sense" {{#if (eq abilityId "sense")}}selected{{/if}}>{{localize "DX3rd.Sense"}}</option>
+                    <option value="mind" {{#if (eq abilityId "mind")}}selected{{/if}}>{{localize "DX3rd.Mind"}}</option>
+                    <option value="social" {{#if (eq abilityId "social")}}selected{{/if}}>{{localize "DX3rd.Social"}}</option>
+                </select>
+                {{else}}
+                <input type="text" id="skill-base-display" class="text skill-input-box skill-change" data-type="base" value="{{skill.baseDisplay}}" data-dtype="String" disabled>
+                {{/if}}
+            </td>
+            <td>
+                {{#if (eq mode "create")}}
+                <select id="skill-name-select" class="text skill-input-box skill-change" data-type="name">
+                    {{#each skillKeyOptions}}
+                    <option value="{{key}}" data-label="{{label}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+                    {{/each}}
+                </select>
+                {{else}}
+                <input type="text" id="skill-name" class="text skill-input-box skill-change" data-type="name" value="{{skill.nameDisplay}}" data-dtype="String" disabled>
+                {{/if}}
+            </td>
+            <td>
+                <input type="text" id="skill-key" class="text skill-input-box skill-change" data-type="key" value="{{skill.key}}" data-dtype="String" disabled>
+            </td>
+            <td><input type="number" id="skill-value" class="text skill-input-box auto-sign" value="{{skill.value}}" data-dtype="number" step="1" disabled></td>
+            {{#unless isNpc}}
+            <td><input type="number" id="skill-works" class="text skill-input-box auto-sign" value="{{skill.works}}" data-dtype="number" step="1" disabled></td>
+            <td><input type="number" id="skill-point" class="text skill-input-box skill-change auto-sign" data-type="point" value="{{skill.point}}" data-dtype="number" step="1"></td>
+            {{/unless}}
+            <td><input type="number" id="skill-add" class="text skill-input-box skill-change auto-sign" data-type="add" value="{{skill.add}}" data-dtype="number" step="1"></td>
+            <td><input type="number" id="skill-item" class="text skill-input-box auto-sign" value="{{skill.item}}" data-dtype="number" step="1" disabled></td>
+        </tr>
+    </table>
+
+    <div class="dialog-buttons">
+        {{#if (eq mode "create")}}
+        <button type="button" class="dialog-button" data-button="create">
+            <i class="fas fa-plus"></i> {{localize "Basic.Create"}}
+        </button>
+        {{else}}
+        <button type="button" class="dialog-button" data-button="save">
+            <i class="fas fa-save"></i> {{localize "Basic.Save"}}
+        </button>
+        {{/if}}
+        <button type="button" class="dialog-button" data-button="cancel">
+            <i class="fas fa-times"></i> {{localize "Basic.Cancel"}}
+        </button>
+    </div>
+</div>

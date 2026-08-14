@@ -1,0 +1,102 @@
+<div class="dialog-content dx3rd-damage-roll-dialog">
+  {{#if showConditionFearNotice}}
+  <p class="dx3rd-condition-fear-notice" role="status">{{{conditionFearDamageNotice}}}</p>
+  {{/if}}
+  <div class="dx3rd-damage-roll-dialog__formula" data-dx3rd-damage-formula aria-live="polite"></div>
+  <div class="dx3rd-damage-roll-dialog__stats" role="group" aria-label="{{localize "Dialogs.DamageRoll.FieldsAria"}}">
+    <div class="dx3rd-damage-roll-dialog__stat-grid dx3rd-damage-roll-dialog__stat-grid--head {{#if isSpellDamageRoll}}dx3rd-damage-roll-dialog__stat-grid--spell{{/if}}">
+      {{#unless isSpellDamageRoll}}
+      <span class="dx3rd-damage-roll-dialog__stat-h">{{localize "Dialogs.DamageRoll.FieldAchievement"}}</span>
+      {{/unless}}
+      <span class="dx3rd-damage-roll-dialog__stat-h">{{localize "DX3rd.Attributes.DamageRoll"}}</span>
+      <span class="dx3rd-damage-roll-dialog__stat-h">{{localize "DX3rd.Attributes.Attack"}}</span>
+      {{#unless isSpellDamageRoll}}
+      <span class="dx3rd-damage-roll-dialog__stat-h">{{localize "DX3rd.Attributes.Penetrate"}}</span>
+      {{/unless}}
+    </div>
+    <div
+      class="dx3rd-damage-roll-dialog__stat-grid dx3rd-damage-roll-dialog__stat-grid--current {{#if isSpellDamageRoll}}dx3rd-damage-roll-dialog__stat-grid--spell{{/if}}"
+      aria-label="{{localize "Dialogs.DamageRoll.RowBaseAria"}}"
+    >
+      {{#unless isSpellDamageRoll}}
+      <span class="dx3rd-damage-roll-dialog__stat-current" data-dx3rd-stat="achievement">{{achievementBaseDisplay}}</span>
+      {{/unless}}
+      <span class="dx3rd-damage-roll-dialog__stat-current" data-dx3rd-stat="diceExtra">{{damageDiceExtraBaseDisplay}}</span>
+      <span class="dx3rd-damage-roll-dialog__stat-current" data-dx3rd-stat="attack">{{attackPowerBaseDisplay}}</span>
+      {{#unless isSpellDamageRoll}}
+      <span class="dx3rd-damage-roll-dialog__stat-current" data-dx3rd-stat="penetrate">{{penetrateBaseDisplay}}</span>
+      {{/unless}}
+    </div>
+    <div
+      class="dx3rd-damage-roll-dialog__stat-grid dx3rd-damage-roll-dialog__stat-grid--adjust {{#if isSpellDamageRoll}}dx3rd-damage-roll-dialog__stat-grid--spell{{/if}}"
+      aria-label="{{localize "Basic.Modify"}}"
+    >
+      {{#unless isSpellDamageRoll}}
+      <input
+        type="number"
+        step="any"
+        class="dx3rd-damage-roll-dialog__adjust"
+        name="dx3rd-damage-adjust-achievement"
+        data-dx3rd-damage-adjust="achievement"
+        autocomplete="off"
+        value=""
+      />
+      {{/unless}}
+      <input
+        type="number"
+        step="any"
+        class="dx3rd-damage-roll-dialog__adjust"
+        name="dx3rd-damage-adjust-dice-extra"
+        data-dx3rd-damage-adjust="diceExtra"
+        autocomplete="off"
+        value=""
+      />
+      <input
+        type="number"
+        step="any"
+        class="dx3rd-damage-roll-dialog__adjust"
+        name="dx3rd-damage-adjust-attack"
+        data-dx3rd-damage-adjust="attack"
+        autocomplete="off"
+        value=""
+      />
+      {{#unless isSpellDamageRoll}}
+      <input
+        type="number"
+        step="any"
+        class="dx3rd-damage-roll-dialog__adjust"
+        name="dx3rd-damage-adjust-penetrate"
+        data-dx3rd-damage-adjust="penetrate"
+        autocomplete="off"
+        value=""
+      />
+      {{/unless}}
+    </div>
+  </div>
+
+  <section
+    class="dx3rd-apply-damage-dialog__restriction-flags"
+    aria-label="{{localize "Dialogs.ApplyDamage.RestrictionFlagsAria"}}"
+  >
+    <div class="dx3rd-apply-damage-dialog__restriction-row" role="group">
+      <label class="dx3rd-apply-damage-dialog__restriction-item">
+        <span>{{localize "DX3rd.Attributes.Penetrate"}}</span>
+        <input type="checkbox" data-dx3rd-restriction-flag="ignoreArmor" {{#if ignoreArmor}}checked{{/if}} />
+      </label>
+      <label class="dx3rd-apply-damage-dialog__restriction-item">
+        <span>{{localize "DX3rd.Attributes.IgnoreGuard"}}</span>
+        <input type="checkbox" data-dx3rd-restriction-flag="ignoreGuard" {{#if ignoreGuard}}checked{{/if}} />
+      </label>
+      <label class="dx3rd-apply-damage-dialog__restriction-item">
+        <span>{{localize "DX3rd.Attributes.IgnoreReduce"}}</span>
+        <input type="checkbox" data-dx3rd-restriction-flag="ignoreReduce" {{#if ignoreReduce}}checked{{/if}} />
+      </label>
+    </div>
+  </section>
+
+  <footer class="dx3rd-damage-roll-dialog__footer">
+    <button type="button" class="dx3rd-damage-roll-dialog__roll" data-action="damageRollExecute">
+      {{localize "DX3rd.Attributes.DamageRoll"}}
+    </button>
+  </footer>
+</div>

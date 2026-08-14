@@ -1,0 +1,35 @@
+<div class="dialog-content dx3rd-summon-actor-select-dialog">
+  <p class="dx3rd-summon-actor-select-dialog__label">{{label}}</p>
+
+  {{#if hasRows}}
+    <div class="dx3rd-summon-actor-select-dialog__search">
+      <input
+        type="search"
+        data-action="filter"
+        placeholder="{{searchPlaceholder}}"
+        aria-label="{{searchPlaceholder}}"
+        value="{{initialQuery}}"
+      />
+    </div>
+    <div class="dx3rd-summon-actor-select-dialog__rows">
+      {{#each rows}}
+        <div class="dx3rd-summon-actor-select-dialog__row">
+          <label class="dx3rd-summon-actor-select-dialog__pick">
+            <input type="checkbox" data-uuid="{{uuid}}" {{#if disabled}}disabled{{/if}} />
+            <img class="dx3rd-summon-actor-select-dialog__img" src="{{img}}" alt="" />
+            <span class="dx3rd-summon-actor-select-dialog__name">{{name}}</span>
+          </label>
+        </div>
+      {{/each}}
+    </div>
+
+    <footer class="dx3rd-summon-actor-select-dialog__footer">
+      <button type="button" class="dx3rd-summon-actor-select-dialog__confirm" data-action="confirm">
+        {{confirmLabel}}
+      </button>
+    </footer>
+  {{else}}
+    <p class="dx3rd-summon-actor-select-dialog__empty">{{emptyLabel}}</p>
+  {{/if}}
+</div>
+

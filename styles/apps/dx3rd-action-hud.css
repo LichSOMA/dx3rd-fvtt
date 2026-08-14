@@ -1,0 +1,756 @@
+/* DX3rd Action HUD (system) — based on lichsoma-dx3rd-hud styles */
+
+/* Player HUD — `#interface` 루트 자손 + `position: fixed`(뷰포트 기준) + `z-index`로 #ui-bottom 위 클릭(스크립트 주석 참고) */
+#dx3rd-player-hud.dx3rd-player-hud {
+  position: fixed;
+  bottom: 50px;
+  left: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 20;
+  font-family: var(--dx3rd-font-hud, var(--font-primary));
+}
+
+#dx3rd-action-hud-toggle.dx3rd-action-hud__toggle {
+  position: absolute;
+  bottom: 10px;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 60;
+  color: #f0f0e0;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.7);
+  opacity: 0.25;
+  transition: opacity 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
+}
+
+#dx3rd-action-hud-toggle.dx3rd-action-hud__toggle:hover {
+  opacity: 1;
+  color: #ffbb00;
+  text-shadow: 0 0 8px rgba(255, 187, 0, 0.8), 0 0 3px rgba(0, 0, 0, 0.9);
+}
+
+#dx3rd-action-hud-toggle.dx3rd-action-hud__toggle.is-active {
+  opacity: 0.75;
+}
+
+#dx3rd-player-hud.hidden {
+  display: none;
+}
+
+.dx3rd-hud-players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.pc-ui-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin-top: 20px;
+  transform: scale(1);
+  transform-origin: left bottom;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+/* Ally: player 대비 0.7배 크기 */
+.pc-ui-row[data-hud-kind="ally"],
+.pc-ui-row.dx3rd-hud-not-owned {
+  transform: scale(0.7);
+}
+
+/* 0.7배 행은 margin-top도 같이 줄여 간격 어색함 완화 */
+.pc-ui-row[data-hud-kind="ally"],
+.pc-ui-row.dx3rd-hud-not-owned {
+  margin-top: -5px;
+}
+
+.pc-bars {
+  display: flex;
+  flex-direction: column;
+  margin-left: 5px;
+  gap: 3px;
+  order: 0;
+  align-items: flex-start;
+}
+
+.pc-bar-hp {
+  position: relative;
+  left: 7px;
+  width: 240px;
+  height: 20px;
+  background: #333;
+  border: 2px solid #111;
+  transform: skewX(-20deg);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.pc-hp-fill-container {
+  transform: skewX(20deg);
+  width: calc(100% + 6px);
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  top: 0;
+  left: -3px;
+}
+
+.pc-hp-fill {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  /* width 대신 scaleX: 코어 UI·skew 부모 아래에서 width 트랜지션이 무시되는 경우 방지 */
+  transition: transform 0.3s ease-in-out, background-color 0.3s ease-in-out !important;
+}
+
+.pc-bar-enc {
+  position: relative;
+  width: 180px;
+  height: 16px;
+  background: #333;
+  border: 2px solid #111;
+  transform: skewX(-20deg);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  align-self: flex-start;
+}
+
+.pc-enc-fill-container {
+  transform: skewX(20deg);
+  width: calc(100% + 6px);
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  left: -3px;
+}
+
+.pc-enc-fill-1,
+.pc-enc-fill-2,
+.pc-enc-fill-3 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  transition: width 0.3s ease-in-out !important;
+}
+
+.pc-enc-fill-1 {
+  background: #4bbef0;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  z-index: 1;
+}
+.pc-enc-fill-2 {
+  background: #7e0017;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+.pc-enc-fill-3 {
+  /* 200~300 구간: 거의 검정에 가까운 오버레이(원래 의도) */
+  background: #220006;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+.pc-condition-container {
+  display: flex;
+  gap: 2px;
+  margin-left: -8px;
+}
+
+.pc-condition-icon-box {
+  width: 25px;
+  height: 25px;
+  transform: skewX(-20deg);
+  border: 1px solid #111;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  background: rgb(85, 85, 85);
+  pointer-events: auto;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pc-condition-icon-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: skewX(20deg);
+  pointer-events: none;
+}
+
+.pc-ui-icon-wrapper {
+  position: relative;
+  overflow: visible;
+}
+
+.pc-ui-icon-frame {
+  width: 180px;
+  height: 67px;
+  overflow: hidden;
+  transform: skewX(-20deg);
+  transform-origin: right;
+  border: 2px solid #111;
+  background-color: rgba(128, 128, 128, 0.75);
+  position: relative;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.pc-ui-icon-wrapper .pc-ui-icon {
+  width: 120%;
+  border: none;
+  object-fit: contain;
+  transform-origin: left;
+  max-width: 120%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: skewX(20deg) translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 1;
+}
+
+/*
+ * 피격 혈흔: lichsoma-dx3rd-hud 와 같이 프레임이 아니라 `.pc-ui-icon-wrapper` 위에 깔림.
+ * absolute 0/0 + 100% 크기 · contain(cover 금지 — 프레임에 맞춰 잘리며 직선 테두리가 생김)
+ */
+.pc-ui-icon-wrapper .dx3rd-hud-blood-marks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pc-ui-icon-wrapper .dx3rd-hud-blood-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.pc-ui-actor-name {
+  position: absolute;
+  top: -10px;
+  left: -15px;
+  z-index: 2;
+  font-family: var(--dx3rd-font-hud, var(--font-primary));
+  font-weight: bold;
+  font-size: 20px;
+  color: rgb(255, 255, 255);
+  transform: rotate(-10deg);
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+  pointer-events: none;
+}
+
+/* text overlays */
+.pc-bar-hp-text,
+.pc-bar-enc-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: skewX(20deg) translate(-50%, -50%);
+  z-index: 10;
+  font-family: var(--dx3rd-font-hud, var(--font-primary));
+  font-weight: bold;
+  color: #fff;
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+  pointer-events: none;
+  white-space: nowrap;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pc-bar-hp-text {
+  font-size: 12px;
+}
+.pc-bar-enc-text {
+  font-size: 10px;
+}
+
+/* permission: 이름 + HP/침식 수치 텍스트만 클릭 가능(바 필은 pointer-events 없음) */
+.pc-ui-actor-name.has-permission,
+.pc-bar-hp-text.has-permission,
+.pc-bar-enc-text.has-permission {
+  pointer-events: auto !important;
+}
+
+.pc-ui-actor-name.has-permission {
+  cursor: pointer;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+.pc-ui-actor-name.has-permission:hover {
+  color: #ffbb00 !important;
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black, 0 0 10px rgba(255, 187, 0, 0.8);
+}
+
+.pc-bar-hp-text.has-permission,
+.pc-bar-enc-text.has-permission {
+  cursor: pointer;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+.pc-bar-hp-text.has-permission:hover,
+.pc-bar-enc-text.has-permission:hover {
+  color: #ffbb00 !important;
+}
+
+/* HUD 인라인 편집: 배경·테두리 없음, 바 위 수치와 동일하게 가운데 정렬 */
+.pc-bar-hp-text .dx3rd-hud-inline-delta-input,
+.pc-bar-enc-text .dx3rd-hud-inline-delta-input,
+.enemy-bar-hp-text .dx3rd-hud-inline-delta-input,
+.enemy-bar-enc-text .dx3rd-hud-inline-delta-input {
+  background: none;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+/* Enemy HUD — Player와 동일하게 fixed(부모는 #interface, `_updateEnemyHudRightOffset` 뷰포트 right 와 일치) */
+#dx3rd-enemy-hud.dx3rd-enemy-hud {
+  position: fixed;
+  top: 15px;
+  width: 750px;
+  height: 80px;
+  pointer-events: none;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  right: 20px;
+  font-family: var(--dx3rd-font-hud, var(--font-primary));
+}
+
+#dx3rd-enemy-hud.hidden {
+  display: none;
+}
+
+.dx3rd-hud-enemies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+
+.enemy-ui-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  margin-bottom: 32px;
+  transform: scale(1);
+  transform-origin: right top;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+/* Troop: ally 체급(0.7) + 바 길이 자체도 PC 기준으로 축소 */
+.enemy-ui-row[data-hud-kind="troop"] {
+  transform: scale(0.7);
+  margin-bottom: 5px;
+}
+.enemy-ui-row[data-hud-kind="troop"] .enemy-bar-hp {
+  width: 240px;
+}
+.enemy-ui-row[data-hud-kind="troop"] .enemy-bar-enc {
+  width: 180px;
+}
+
+.enemy-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  order: 0;
+  align-items: flex-end;
+}
+
+.enemy-bar-hp {
+  position: relative;
+  left: 7px;
+  width: 560px;
+  height: 20px;
+  background: #333;
+  border: 2px solid #111;
+  transform: skewX(-20deg);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.enemy-hp-fill-container {
+  transform: skewX(20deg);
+  width: calc(100% + 6px);
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  left: -3px;
+}
+
+.enemy-hp-fill {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: auto;
+  right: 0;
+  transform-origin: right center;
+  transform: scaleX(0);
+  transition: transform 0.3s ease-in-out, background-color 0.3s ease-in-out !important;
+}
+
+.enemy-bar-enc {
+  position: relative;
+  width: 420px;
+  height: 16px;
+  background: #333;
+  border: 2px solid #111;
+  transform: skewX(-20deg);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  align-self: flex-end;
+}
+
+.enemy-enc-fill-container {
+  transform: skewX(20deg);
+  width: calc(100% + 6px);
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  left: -3px;
+}
+
+.enemy-enc-fill-1,
+.enemy-enc-fill-2,
+.enemy-enc-fill-3 {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 0%;
+  transition: width 0.3s ease-in-out !important;
+}
+
+.enemy-enc-fill-1 {
+  background: #4bbef0;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  z-index: 1;
+}
+.enemy-enc-fill-2 {
+  background: #7e0017;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+.enemy-enc-fill-3 {
+  background: #220006;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+/* NPC는 침식률 텍스트를 표시하지 않는다(HUD에선 바만, 값은 0 고정) */
+.dx3rd-hud-is-npc .pc-bar-enc-text,
+.dx3rd-hud-is-npc .enemy-bar-enc-text {
+  display: none !important;
+}
+
+.enemy-condition-container {
+  display: flex;
+  gap: 4px;
+  margin-right: 10px;
+}
+
+.enemy-condition-icon-box {
+  width: 25px;
+  height: 25px;
+  transform: skewX(-20deg);
+  border: 1px solid #111;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 4px rgba(0, 0, 0, 0.4);
+  background: rgb(85, 85, 85);
+  pointer-events: auto;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.enemy-condition-icon-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: skewX(20deg);
+  pointer-events: none;
+}
+
+.enemy-ui-icon-wrapper {
+  position: relative;
+  overflow: visible;
+}
+
+.enemy-ui-icon-frame {
+  width: 180px;
+  height: 67px;
+  overflow: hidden;
+  transform: skewX(-20deg);
+  transform-origin: right;
+  border: 2px solid #111;
+  background-color: rgba(128, 128, 128, 0.75);
+  position: relative;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.enemy-ui-icon-wrapper .enemy-ui-icon {
+  width: 120%;
+  border: none;
+  object-fit: contain;
+  transform-origin: left;
+  max-width: 120%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: skewX(20deg) translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.enemy-ui-icon-wrapper .dx3rd-hud-blood-marks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.enemy-ui-icon-wrapper .dx3rd-hud-blood-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.enemy-ui-actor-name {
+  position: absolute;
+  bottom: -18px;
+  right: -20px;
+  z-index: 2;
+  font-family: var(--dx3rd-font-hud, var(--font-primary));
+  font-weight: bold;
+  font-size: 24px;
+  color: rgb(255, 255, 255);
+  transform: rotate(-10deg);
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+  pointer-events: none;
+}
+
+.enemy-bar-hp-text,
+.enemy-bar-enc-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: skewX(20deg) translate(-50%, -50%);
+  font-family: var(--dx3rd-font-hud, var(--font-primary));
+  font-weight: bold;
+  color: white;
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+  pointer-events: none;
+  z-index: 10;
+  line-height: 1;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.enemy-bar-hp-text {
+  font-size: 12px;
+}
+.enemy-bar-enc-text {
+  font-size: 10px;
+}
+
+.enemy-ui-actor-name.has-permission,
+.enemy-bar-hp-text.has-permission,
+.enemy-bar-enc-text.has-permission {
+  pointer-events: auto !important;
+}
+
+.enemy-ui-actor-name.has-permission {
+  cursor: pointer;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+.enemy-ui-actor-name.has-permission:hover {
+  color: #ffbb00 !important;
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black, 0 0 10px rgba(255, 187, 0, 0.8);
+}
+
+.enemy-bar-hp-text.has-permission,
+.enemy-bar-enc-text.has-permission {
+  cursor: pointer;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+.enemy-bar-hp-text.has-permission:hover,
+.enemy-bar-enc-text.has-permission:hover {
+  color: #ffbb00 !important;
+}
+
+/* 플레이어 클라이언트: 에너미 HUD 수치 미표시·바만 표시·텍스트 레이어 비상호작용 */
+.enemy-ui-row.dx3rd-enemy-hud-player-view .enemy-bar-hp-text,
+.enemy-ui-row.dx3rd-enemy-hud-player-view .enemy-bar-enc-text {
+  pointer-events: none !important;
+  cursor: default !important;
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+/* Actor sheet header button (kind) */
+.dx3rd-action-hud-kind-btn {
+  color: #f0f0e0;
+}
+.dx3rd-action-hud-kind-btn:hover {
+  color: #ffbb00;
+  text-shadow: 0 0 8px rgba(255, 187, 0, 0.8);
+}
+
+/* HUD 이미지 설정 DialogV2 — system.json은 apps만 로드하므로(overlays 쪽에만 있던 규칙) 여기 둔다. */
+.dx3rd-action-hud__img-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  align-items: stretch;
+}
+
+/* 같은 요소에 두 클래스가 붙어 있음 — 후손 선택자(.a .b)로는 루트를 잡을 수 없음 */
+.dx3rd-action-hud__settings-form.dx3rd-action-hud-settings,
+form.dx3rd-action-hud__settings-form.dx3rd-action-hud-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dx3rd-action-hud-settings .dx3rd-action-hud__settings-group {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.dx3rd-action-hud-settings .form-group .form-fields {
+  width: 100%;
+  min-width: 0;
+  display: block;
+}
+
+/* foundry2.css: file-picker { display:flex; … } — block으로 덮으면 인풋·버튼이 세로로 갈라짐 */
+.dx3rd-action-hud-settings .form-group .form-fields file-picker {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.dx3rd-action-hud-settings .dx3rd-action-hud__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  align-self: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 12px;
+}
+
+.dx3rd-action-hud-settings .dx3rd-action-hud__preview-frame {
+  width: 240px;
+  height: 80px;
+  border: 2px solid #111;
+  background: rgba(128, 128, 128, 0.8);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  transform: skewX(-20deg);
+  transform-origin: right;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.dx3rd-action-hud-settings .dx3rd-action-hud__preview-img {
+  position: absolute;
+  width: 288px;
+  max-width: none;
+  object-fit: contain;
+  transform-origin: left;
+  left: 50%;
+  top: 50%;
+  transform: skewX(20deg) translate(-50%, -50%) scale(1);
+  user-select: none;
+  cursor: grab;
+  box-sizing: border-box;
+}
+
+.dx3rd-action-hud-settings .dx3rd-action-hud__preview-hint {
+  opacity: 0.85;
+  font-size: 12px;
+}
+
+.dx3rd-action-hud-settings .dx3rd-action-hud__settings-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* HP/침식: 인라인 갱신에 보간. #interface 등 코어 규칙보다 우리 트랜지션이 살아야 해 !important 유지 */
+#dx3rd-player-hud .pc-bar-hp .pc-hp-fill,
+#dx3rd-enemy-hud .enemy-bar-hp .enemy-hp-fill {
+  transition: transform 0.3s ease-in-out, background-color 0.3s ease-in-out !important;
+}
+
+#dx3rd-player-hud .pc-enc-fill-1,
+#dx3rd-player-hud .pc-enc-fill-2,
+#dx3rd-player-hud .pc-enc-fill-3,
+#dx3rd-enemy-hud .enemy-enc-fill-1,
+#dx3rd-enemy-hud .enemy-enc-fill-2,
+#dx3rd-enemy-hud .enemy-enc-fill-3 {
+  transition: width 0.3s ease-in-out !important;
+}
+

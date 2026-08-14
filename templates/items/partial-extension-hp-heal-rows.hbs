@@ -1,0 +1,159 @@
+{{#if extensionHpHealRows.length}}
+<div
+  class="dx3rd-ext-feature-block dx3rd-ext-hp-heal-rows"
+  role="group"
+  aria-label="{{localize 'DX3rd.Extension.HpHealSection'}}"
+>
+  {{#each extensionHpHealRows}}
+    <div class="dx3rd-ext-hp-heal-card" data-extension-feature-index="{{idx}}">
+      <input type="hidden" name="system.extension.features.{{idx}}.id" value="{{row.id}}" />
+      <input type="hidden" name="system.extension.features.{{idx}}.kind" value="hpHeal" />
+
+      <div class="dx3rd-ext-reset-header dx3rd-ext-hp-heal-header" role="group" aria-label="{{localize 'DX3rd.CommonData.HpHeal'}}">
+        <div class="dx3rd-ext-reset-header__left" aria-hidden="true"></div>
+        <div class="dx3rd-ext-reset-header__title">{{localize "DX3rd.CommonData.HpHeal"}}</div>
+        <div class="dx3rd-ext-reset-header__right">
+          {{#if @root.editable}}
+            <button
+              type="button"
+              class="white-btn dx3rd-ext-hp-heal-header__delete"
+              data-action="dx3rd-ext-remove-feature"
+              data-index="{{idx}}"
+              aria-label="{{localize 'DX3rd.Extension.RemoveHpHealFeature'}}"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="dx3rd-ext-hp-heal-body" role="group" aria-label="{{localize 'DX3rd.Extension.HpHealSection'}}">
+        <div class="item-option-rows item-extension-rows">
+          {{!-- 1행: 회복 공식 라벨 + [주사위] D10+ [수정치] --}}
+          <div class="item-option-row item-option-row--grid16">
+            <div class="item-option-field item-option-field--macro-full">
+              <span class="item-option-label">{{localize "DX3rd.Extension.HpHealFormula"}}</span>
+              <div class="item-option-control item-option-control--spell-dmg-inline" role="group" aria-label="{{localize 'DX3rd.Extension.HpHealFormula'}}">
+                {{#if @root.editable}}
+                  <div class="spell-damage-formula-inline">
+                    <input
+                      class="dx3rd-detail-input item-option-input spell-damage-formula-dice"
+                      type="text"
+                      name="system.extension.features.{{idx}}.healDice"
+                      value="{{row.healDice}}"
+                      data-dtype="String"
+                      autocomplete="off"
+                      aria-label="{{localize 'DX3rd.Attributes.Dice'}}"
+                      {{#if row.resurrect}}disabled{{/if}}
+                    />
+                    <span class="spell-damage-formula-sep" aria-hidden="true">D10</span>
+                    <span class="spell-damage-formula-sep" aria-hidden="true">+</span>
+                    <input
+                      class="dx3rd-detail-input item-option-input spell-damage-formula-modify"
+                      type="text"
+                      name="system.extension.features.{{idx}}.healModify"
+                      value="{{row.healModify}}"
+                      data-dtype="String"
+                      autocomplete="off"
+                      aria-label="{{localize 'DX3rd.Attributes.Modify'}}"
+                      {{#if row.resurrect}}disabled{{/if}}
+                    />
+                  </div>
+                {{else}}
+                  <div class="spell-damage-formula-inline spell-damage-formula-inline--readonly" role="group" aria-label="{{localize 'DX3rd.Extension.HpHealFormula'}}">
+                    <span
+                      class="dx3rd-detail-readonly item-option-readonly spell-damage-formula-readonly spell-damage-formula-readonly--box"
+                      aria-label="{{localize 'DX3rd.Attributes.Dice'}}"
+                  >{{#if row.healDice}}{{row.healDice}}{{else}}{{/if}}</span>
+                    <span class="spell-damage-formula-sep" aria-hidden="true">D10</span>
+                    <span class="spell-damage-formula-sep" aria-hidden="true">+</span>
+                    <span
+                      class="dx3rd-detail-readonly item-option-readonly spell-damage-formula-readonly spell-damage-formula-readonly--box"
+                      aria-label="{{localize 'DX3rd.Attributes.Modify'}}"
+                  >{{#if row.healModify}}{{row.healModify}}{{else}}{{/if}}</span>
+                  </div>
+                {{/if}}
+              </div>
+            </div>
+          </div>
+
+          {{!-- 2행: 리저렉트 · 전투불능 회복 · 대상 · 실행 타이밍 (가로 2:2:3:3) --}}
+          <div class="dx3rd-ext-hp-heal-row2-outer">
+            <div class="dx3rd-ext-hp-heal-row2" role="group" aria-label="{{localize 'DX3rd.Extension.HpHealSection'}}">
+              <span class="dx3rd-ext-hp-heal-row2__group">
+                {{#if @root.isPowerItem}}
+                  <span class="item-option-label dx3rd-ext-hp-heal-row2__text-label">{{localize "DX3rd.Extension.HealResurrect"}}</span>
+                  {{#if @root.editable}}
+                    <input
+                      type="checkbox"
+                      name="system.extension.features.{{idx}}.resurrect"
+                      {{#if row.resurrect}}checked{{/if}}
+                      data-dtype="Boolean"
+                      aria-label="{{localize 'DX3rd.Extension.HealResurrect'}}"
+                    />
+                  {{else}}
+                    <input type="checkbox" disabled {{#if row.resurrect}}checked{{/if}} aria-label="{{localize 'DX3rd.Extension.HealResurrect'}}" />
+                  {{/if}}
+                {{else}}
+                  <span class="dx3rd-ext-hp-heal-row2__empty" aria-hidden="true"></span>
+                {{/if}}
+              </span>
+
+              <span class="dx3rd-ext-hp-heal-row2__group">
+                <span class="item-option-label dx3rd-ext-hp-heal-row2__text-label">{{localize "DX3rd.Extension.HealReviveDefeated"}}</span>
+                {{#if @root.editable}}
+                  <input
+                    type="checkbox"
+                    name="system.extension.features.{{idx}}.reviveDefeated"
+                    {{#if row.reviveDefeated}}checked{{/if}}
+                    data-dtype="Boolean"
+                    aria-label="{{localize 'DX3rd.Extension.HealReviveDefeated'}}"
+                    {{#if row.resurrect}}disabled{{/if}}
+                  />
+                {{else}}
+                  <input type="checkbox" disabled {{#if row.reviveDefeated}}checked{{/if}} aria-label="{{localize 'DX3rd.Extension.HealReviveDefeated'}}" />
+                {{/if}}
+              </span>
+
+              <span class="dx3rd-ext-hp-heal-row2__group dx3rd-ext-hp-heal-row2__group--target">
+                <span class="item-option-label dx3rd-ext-hp-heal-row2__text-label">{{localize "DX3rd.CommonData.Target"}}</span>
+                {{#if @root.editable}}
+                  <select
+                    class="dx3rd-detail-input item-option-input dx3rd-ext-hp-heal-row2__target-select"
+                    name="system.extension.features.{{idx}}.target"
+                    data-dtype="String"
+                    aria-label="{{localize 'DX3rd.CommonData.Target'}}"
+                    {{#if row.resurrect}}disabled{{/if}}
+                  >
+                    {{selectOptions @root.extensionHpHealTargetSelectOptions selected=row.target localize=false}}
+                  </select>
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly dx3rd-ext-hp-heal-row2__target-readonly">{{targetLabel}}</span>
+                {{/if}}
+              </span>
+
+              <span class="dx3rd-ext-hp-heal-row2__group dx3rd-ext-hp-heal-row2__group--timing">
+                <span class="item-option-label dx3rd-ext-hp-heal-row2__text-label">{{localize "DX3rd.CommonData.RunTiming"}}</span>
+                {{#if @root.editable}}
+                  <select
+                    class="dx3rd-detail-input item-option-input dx3rd-ext-hp-heal-row2__timing-select"
+                    name="system.extension.features.{{idx}}.timing"
+                    data-dtype="String"
+                    aria-label="{{localize 'DX3rd.CommonData.RunTiming'}}"
+                    {{#if row.resurrect}}disabled{{/if}}
+                  >
+                    {{selectOptions @root.extensionHpHealTimingSelectOptions selected=row.timing localize=false}}
+                  </select>
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly dx3rd-ext-hp-heal-row2__timing-readonly">{{timingLabel}}</span>
+                {{/if}}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{/each}}
+</div>
+{{/if}}
+

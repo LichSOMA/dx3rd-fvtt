@@ -1,0 +1,177 @@
+<div class="dialog-content dx3rd-apply-damage-dialog">
+  <section class="dx3rd-apply-damage-dialog__headline">
+    {{#if showAttackerName}}
+    <span class="dx3rd-apply-damage-dialog__attacker">
+      <i class="fa-solid fa-user-ninja"></i><span data-dx3rd-apply-damage="attacker">{{attackerName}}</span>
+    </span>
+    {{/if}}
+    <span class="dx3rd-apply-damage-dialog__name" data-dx3rd-apply-damage="defender">{{defenderName}}</span>
+    <span class="dx3rd-apply-damage-dialog__stats">
+      <i class="fa-solid fa-explosion"></i><span data-dx3rd-apply-damage="damage">{{finalDamageDisplay}}</span><i class="fa-solid fa-heart"></i><span
+        class="dx3rd-apply-damage-dialog__hp-remain{{#if hpAfterLow}} dx3rd-apply-damage-dialog__hp-remain--danger{{/if}}"
+        data-hp="after"
+      >{{hpLineDisplay}}</span>
+    </span>
+  </section>
+
+  <section class="dx3rd-apply-damage-dialog__form">
+    <div class="dx3rd-apply-damage-dialog__guard-toggle">
+      <span class="dx3rd-apply-damage-dialog__guard-toggle-label">{{localize "Dialogs.ApplyDamage.UseGuard"}}</span>
+      <input
+        type="checkbox"
+        name="dx3rd-use-guard"
+        class="dx3rd-apply-damage-dialog__guard-checkbox"
+        {{#if ignoreGuard}}disabled{{/if}}
+      />
+    </div>
+
+    <div class="dx3rd-apply-damage-dialog__guard-fields" data-dx3rd-guard-fields hidden>
+      <div class="dx3rd-apply-damage-dialog__stat-row">
+        <span class="dx3rd-apply-damage-dialog__stat-label">{{guardLabel}}</span>
+        <input
+          type="text"
+          readonly
+          tabindex="-1"
+          class="dx3rd-apply-damage-dialog__stat-readonly"
+          data-dx3rd-guard-total-preview
+          value="{{guardTotalInitial}}"
+        />
+        <div class="dx3rd-apply-damage-dialog__stat-inputs">
+          <input
+            type="number"
+            class="dx3rd-apply-damage-dialog__delta-input"
+            name="dx3rd-guard-delta"
+            value=""
+            step="1"
+            {{#if ignoreGuard}}disabled{{/if}}
+            placeholder="{{#if ignoreGuard}}{{localize "DX3rd.Attributes.IgnoreGuard"}}{{else}}{{localize "Dialogs.ApplyDamage.GuardEdit"}}{{/if}}"
+          />
+        </div>
+      </div>
+
+      {{#if hasWeaponRows}}
+        <div class="dx3rd-apply-damage-dialog__weapon-list">
+          {{#each weaponRows}}
+            <label class="dx3rd-apply-damage-dialog__weapon-row">
+              <span class="dx3rd-apply-damage-dialog__weapon-row-main">
+                <span class="dx3rd-apply-damage-dialog__weapon-name">{{name}}</span>
+                <span class="dx3rd-apply-damage-dialog__weapon-sep"> | </span>
+                <span class="dx3rd-apply-damage-dialog__weapon-guard-txt">{{guardColonText}}</span>
+                {{#if equipment}}
+                  <span class="dx3rd-apply-damage-dialog__weapon-sep"> | </span>
+                  <span class="dx3rd-apply-damage-dialog__weapon-equipped">{{localize "Dialogs.ApplyDamage.WeaponEquipped"}}</span>
+                {{/if}}
+              </span>
+              <input
+                type="checkbox"
+                name="dx3rd-guard-weapon"
+                value="{{id}}"
+                data-guard="{{guard}}"
+                class="dx3rd-apply-damage-dialog__weapon-check"
+                {{#if ../ignoreGuard}}disabled{{/if}}
+              />
+            </label>
+          {{/each}}
+        </div>
+      {{else}}
+        <p class="dx3rd-apply-damage-dialog__hint">{{localize "Dialogs.ApplyDamage.NoGuardWeapons"}}</p>
+      {{/if}}
+    </div>
+
+    <div class="dx3rd-apply-damage-dialog__stat-row">
+      <span class="dx3rd-apply-damage-dialog__stat-label">{{armorLabel}}</span>
+      <div class="dx3rd-apply-damage-dialog__armor-preview" data-dx3rd-armor-preview>
+        <span class="dx3rd-apply-damage-dialog__armor-preview-spacer"></span>
+        <span class="dx3rd-apply-damage-dialog__armor-value" data-dx3rd-armor-value>{{armorValueInitial}}</span>
+        <span class="dx3rd-apply-damage-dialog__armor-penetrate{{#if ignoreArmor}} dx3rd-apply-damage-dialog__armor-penetrate--hidden{{/if}}" data-dx3rd-armor-penetrate-text>{{armorPenetrateTextInitial}}</span>
+      </div>
+      <div class="dx3rd-apply-damage-dialog__stat-inputs">
+        <input
+          type="number"
+          class="dx3rd-apply-damage-dialog__delta-input"
+          name="dx3rd-armor-delta"
+          value=""
+          step="1"
+          {{#if ignoreArmor}}disabled{{/if}}
+          placeholder="{{#if ignoreArmor}}{{localize "DX3rd.Attributes.Penetrate"}}{{else}}{{localize "Dialogs.ApplyDamage.ArmorEdit"}}{{/if}}"
+        />
+      </div>
+    </div>
+
+    <div class="dx3rd-apply-damage-dialog__stat-row">
+      <span class="dx3rd-apply-damage-dialog__stat-label">{{reduceLabel}}</span>
+      <input
+        type="text"
+        readonly
+        tabindex="-1"
+        class="dx3rd-apply-damage-dialog__stat-readonly"
+        data-dx3rd-reduce-preview
+        value="{{reduceBaseDisplay}}"
+      />
+      <div class="dx3rd-apply-damage-dialog__stat-inputs">
+        <input
+          type="number"
+          class="dx3rd-apply-damage-dialog__delta-input"
+          name="dx3rd-reduce-delta"
+          value=""
+          step="1"
+          {{#if ignoreReduce}}disabled{{/if}}
+          placeholder="{{#if ignoreReduce}}{{localize "DX3rd.Attributes.IgnoreReduce"}}{{else}}{{localize "Dialogs.ApplyDamage.ReduceEdit"}}{{/if}}"
+        />
+      </div>
+    </div>
+
+    <div class="dx3rd-apply-damage-dialog__stat-row dx3rd-apply-damage-dialog__stat-row--covering">
+      <span class="dx3rd-apply-damage-dialog__stat-label">{{localize "Dialogs.ApplyDamage.CoveringCount"}}</span>
+      <div class="dx3rd-apply-damage-dialog__covering-input-wrap">
+        <input
+          type="number"
+          class="dx3rd-apply-damage-dialog__delta-input"
+          name="dx3rd-covering"
+          value="{{coveringDefault}}"
+          min="0"
+          step="1"
+          placeholder="{{localize "Dialogs.ApplyDamage.CoveringPeopleInput"}}"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="dx3rd-apply-damage-dialog__restriction-flags"
+    aria-label="{{localize "Dialogs.ApplyDamage.RestrictionFlagsAria"}}"
+  >
+    <div class="dx3rd-apply-damage-dialog__restriction-row" role="group">
+      <label class="dx3rd-apply-damage-dialog__restriction-item">
+        <span>{{localize "DX3rd.Attributes.Penetrate"}}</span>
+        <input
+          type="checkbox"
+          data-dx3rd-restriction-flag="ignoreArmor"
+          {{#if ignoreArmor}}checked{{/if}}
+        />
+      </label>
+      <label class="dx3rd-apply-damage-dialog__restriction-item">
+        <span>{{localize "DX3rd.Attributes.IgnoreGuard"}}</span>
+        <input
+          type="checkbox"
+          data-dx3rd-restriction-flag="ignoreGuard"
+          {{#if ignoreGuard}}checked{{/if}}
+        />
+      </label>
+      <label class="dx3rd-apply-damage-dialog__restriction-item">
+        <span>{{localize "DX3rd.Attributes.IgnoreReduce"}}</span>
+        <input
+          type="checkbox"
+          data-dx3rd-restriction-flag="ignoreReduce"
+          {{#if ignoreReduce}}checked{{/if}}
+        />
+      </label>
+    </div>
+  </section>
+
+  <footer class="dx3rd-apply-damage-dialog__footer">
+    <button type="button" class="default" data-action="applyDamageConfirm">
+      {{localize "Basic.Confirm"}}
+    </button>
+  </footer>
+</div>

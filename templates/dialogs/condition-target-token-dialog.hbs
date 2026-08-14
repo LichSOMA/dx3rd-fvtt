@@ -1,0 +1,22 @@
+<div class="dx3rd-condition-target-dialog">
+  <div class="form-group">
+    <label for="condition-target-token-select">{{label}}</label>
+    <select id="condition-target-token-select" name="targetActorId" {{#unless canEdit}}disabled{{/unless}}>
+      <option value="">{{localize "Dialogs.ConditionTarget.Placeholder"}}</option>
+      {{#each tokenOptions}}
+      <option value="{{id}}">{{name}}</option>
+      {{/each}}
+    </select>
+    {{#unless tokenOptions.length}}
+    <p class="notes">{{localize "Dialogs.ConditionTarget.NoTokensOnScene"}}</p>
+    {{/unless}}
+  </div>
+  <footer class="dialog-buttons flexrow dx3rd-condition-dialog-buttons">
+    <button type="button" class="default" data-button="save" {{#unless canSave}}disabled{{/unless}} {{#unless canEdit}}disabled{{/unless}}>
+      <i class="fas fa-check"></i> {{localize "Basic.Confirm"}}
+    </button>
+    <button type="button" data-button="cancel">
+      <i class="fas fa-times"></i> {{localize "Basic.Cancel"}}
+    </button>
+  </footer>
+</div>

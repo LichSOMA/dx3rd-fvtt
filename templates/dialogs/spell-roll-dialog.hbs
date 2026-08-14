@@ -1,0 +1,67 @@
+<div class="dialog-content dx3rd-spell-roll">
+  {{#if showConditionFearNotice}}
+  <p class="dx3rd-condition-fear-notice" role="status">{{{conditionFearAccuracyNotice}}}</p>
+  {{/if}}
+  {{#if showUrgeDistasteNotice}}
+  <p class="dx3rd-condition-fear-notice" role="status">{{localize "DX3rd.Conditions.UrgeDistasteModifyNotice"}}</p>
+  {{/if}}
+  {{#if showStealthTargetNotice}}
+  {{{stealthTargetNoticeHtml}}}
+  {{/if}}
+  <div class="dx3rd-spell-roll__stats" role="group" aria-label="{{localize 'Dialogs.SpellRoll.FieldsAria'}}">
+    <div class="dx3rd-spell-roll__stat-grid dx3rd-spell-roll__stat-grid--head">
+      <span class="dx3rd-spell-roll__stat-h">{{labelDice}}</span>
+      <span class="dx3rd-spell-roll__stat-h">{{labelAdd}}</span>
+    </div>
+    <div class="dx3rd-spell-roll__stat-grid dx3rd-spell-roll__stat-grid--current">
+      <span class="dx3rd-spell-roll__stat-current" data-dx3rd-spell-roll-stat="dice" data-base="{{diceCurrent}}">{{diceCurrent}}</span>
+      <span class="dx3rd-spell-roll__stat-current" data-dx3rd-spell-roll-stat="add" data-base="{{addCurrent}}">{{addCurrent}}</span>
+    </div>
+    <div class="dx3rd-spell-roll__stat-grid dx3rd-spell-roll__stat-grid--adjust">
+      <input type="number" step="1" class="dx3rd-spell-roll__adjust" name="dx3rd-spell-roll-adjust-dice" />
+      <input type="number" step="1" class="dx3rd-spell-roll__adjust" name="dx3rd-spell-roll-adjust-add" />
+    </div>
+
+    <div class="dx3rd-spell-roll__invoke">
+      {{#if hasBothInvokeEvocation}}
+      <div class="dx3rd-spell-roll__invoke-grid dx3rd-spell-roll__invoke-grid--two">
+        <span class="dx3rd-spell-roll__invoke-head">{{labelInvokeHeader}}</span>
+        <span class="dx3rd-spell-roll__invoke-head">{{labelEvocationHeader}}</span>
+        <span class="dx3rd-spell-roll__invoke-val">{{invokeValueText}}</span>
+        <span class="dx3rd-spell-roll__invoke-val">{{evocationValueText}}</span>
+      </div>
+      {{else}}
+      <div class="dx3rd-spell-roll__invoke-grid">
+        {{#if hasOnlyEvocation}}
+        <span class="dx3rd-spell-roll__invoke-head">{{labelEvocationHeader}}</span>
+        <span class="dx3rd-spell-roll__invoke-val">{{evocationValueText}}</span>
+        {{else}}
+        <span class="dx3rd-spell-roll__invoke-head">{{labelInvokeHeader}}</span>
+        <span class="dx3rd-spell-roll__invoke-val">{{invokeValueText}}</span>
+        {{/if}}
+      </div>
+      {{/if}}
+    </div>
+
+    <div class="dx3rd-spell-roll__checks">
+      <label class="dx3rd-spell-roll__check">
+        <input type="checkbox" name="dx3rd-spell-roll-eibon" />
+        <span>{{labelEibon}}</span>
+      </label>
+      <label class="dx3rd-spell-roll__check">
+        <input type="checkbox" name="dx3rd-spell-roll-angel" />
+        <span>{{labelAngel}}</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="dx3rd-spell-roll__buttons" role="group" aria-label="{{localize 'DX3rd.Spells.Roll'}}">
+    {{#if hasInvoke}}
+    <button type="button" class="dx3rd-spell-roll__btn" data-action="roll-invoke">{{labelRollInvoke}}</button>
+    {{/if}}
+    {{#if hasEvocation}}
+    <button type="button" class="dx3rd-spell-roll__btn" data-action="roll-evocation">{{labelRollEvocation}}</button>
+    {{/if}}
+  </div>
+</div>
+

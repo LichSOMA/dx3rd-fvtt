@@ -1,0 +1,68 @@
+/*
+ * 시스템 전역 — 액터·아이템·향후 시트의 ProseMirror 편집기 메뉴 모서리
+ * (코어/테마 기본 border-radius 덮어쓰기)
+ */
+.system-dx3rd-fvtt .prosemirror menu,
+.system-dx3rd-fvtt prose-mirror menu,
+.system-dx3rd-fvtt .prosemirror-menu,
+.system-dx3rd-fvtt prose-mirror .prosemirror-menu,
+.dx3rd-fvtt .prosemirror menu,
+.dx3rd-fvtt prose-mirror menu,
+.dx3rd-fvtt .prosemirror-menu,
+.dx3rd-fvtt prose-mirror .prosemirror-menu,
+form.dx3rd-fvtt .prosemirror menu,
+form.dx3rd-fvtt prose-mirror menu,
+form.dx3rd-fvtt .prosemirror-menu,
+form.dx3rd-fvtt prose-mirror .prosemirror-menu,
+.system-dx3rd-fvtt prose-mirror .editor-menu,
+.dx3rd-fvtt prose-mirror .editor-menu,
+form.dx3rd-fvtt prose-mirror .editor-menu {
+  border-radius: 0 !important;
+}
+
+/*
+ * Token HUD — 코어(foundry2.css)는 5열·고정 높이 기준. DX3rd는 4열로 폭을 줄여
+ * (현재 11개 → 4+4+3) 배치를 안정적으로 쓴다.
+ */
+#token-hud .status-effects {
+  --effect-columns: 4;
+  height: auto;
+  min-height: 0;
+  max-height: calc(8 * (var(--effect-size) + var(--effect-gap)) + 2 * var(--effect-gap));
+}
+
+/*
+ * 이동 방식 팔레트(.palette-list): 코어는 .palette-list-entry에 flex:1을 줘
+ * 부모가 여유 높이를 가지면 항목이 세로로 늘어난다. 토큰 HUD에서는 내용 높이만 쓴다.
+ */
+#token-hud .palette.palette-list .palette-list-entry {
+  flex: 0 0 auto;
+}
+
+/* Combat Tracker: 행동 종료 순번 배지 */
+.dx3rd-combat__ended-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 6px;
+  padding: 0 6px;
+  height: 16px;
+  min-width: 16px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-text-light-primary, #fff);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* 일반 상태이상 〔공포〕 — 판정·데미지 롤 다이얼로그 안내 */
+.dx3rd-condition-fear-notice {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.9em;
+  line-height: 1.35;
+  border: 1px solid rgba(180, 90, 90, 0.4);
+  border-radius: 4px;
+  background: rgba(90, 30, 30, 0.22);
+}

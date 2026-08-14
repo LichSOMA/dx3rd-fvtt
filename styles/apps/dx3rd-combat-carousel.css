@@ -1,0 +1,319 @@
+/* 캐러셀 전투 트랙커 — 최대 7슬롯(3/5/7), 핫바 위
+ * 슬롯 80(w)×96(h), 액터 이미지 80×80, 이름 16px */
+
+#dx3rd-fvtt-combat-carousel.dx3rd-combat-carousel {
+  /* 슬롯 크기: 80(w) x 96(h), 이미지 80x80 + 이름 16 */
+  --dx3rd-carousel-card-w: 80px;
+  --dx3rd-carousel-card-h: 96px;
+  --dx3rd-carousel-img-h: 80px;
+  --dx3rd-carousel-name-h: 16px;
+  /* 외곽선은 레이아웃을 밀지 않도록 border 대신 outline 사용 */
+  --dx3rd-carousel-outline: 2px;
+  --dx3rd-carousel-pad: 64px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--dx3rd-carousel-pad, 64px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: min(920px, 100vw);
+  margin: 0 auto;
+  padding: 0 8px 4px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  font-size: 12px;
+}
+
+.dx3rd-combat-carousel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  color: var(--color-text-light-highlight, #e0e0e0);
+  text-shadow: 0 0 2px #000, 0 0 6px rgba(0, 0, 0, 0.55);
+  width: 100%;
+}
+
+.dx3rd-combat-carousel__round {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  font-weight: 900;
+}
+
+.dx3rd-combat-carousel__round-text {
+  font-size: 14px;
+}
+
+.dx3rd-combat-carousel__phase {
+  opacity: 0.85;
+  font-weight: 500;
+}
+
+.dx3rd-combat-carousel__toolbar {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dx3rd-combat-carousel__prep {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--color-text-light-highlight, #e0e0e0);
+  text-shadow: 0 0 2px #000, 0 0 6px rgba(0, 0, 0, 0.55);
+  min-height: var(--dx3rd-carousel-card-h, 96px);
+  padding: 0 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dx3rd-combat-carousel__prep > i {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.dx3rd-combat-carousel__prep > span {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.dx3rd-combat-carousel__prep:hover {
+  color: #ffbb00;
+}
+
+.dx3rd-combat-carousel__prep:focus-visible {
+  outline: 2px solid rgba(255, 187, 0, 0.9);
+  outline-offset: 2px;
+}
+
+.dx3rd-combat-carousel__track-wrap {
+  /* 한 줄에 [좌컨트롤][트랙][우컨트롤] */
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  column-gap: 6px;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.dx3rd-combat-carousel__ctrl {
+  display: flex;
+  min-height: var(--dx3rd-carousel-card-h, 96px);
+}
+
+.dx3rd-combat-carousel__ctrl--left {
+  flex-direction: column;
+  justify-content: space-between; /* 포커스(위) / 이전(아래) */
+  align-items: flex-end;
+}
+
+.dx3rd-combat-carousel__ctrl--right {
+  flex-direction: column;
+  justify-content: space-between; /* 종료(위) / 다음(아래) */
+  align-items: flex-start;
+}
+
+.dx3rd-combat-carousel__btn {
+  min-width: 2rem;
+  min-height: 1.75rem;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-light-highlight, #fff);
+  text-shadow: 0 0 2px #000, 0 0 6px rgba(0, 0, 0, 0.55);
+  opacity: 0.6;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx3rd-combat-carousel__btn:hover {
+  filter: none;
+  opacity: 1;
+}
+
+.dx3rd-combat-carousel__btn--prev:hover,
+.dx3rd-combat-carousel__btn--next:hover {
+  color: #ffbb00;
+}
+
+.dx3rd-combat-carousel__btn--end:hover {
+  color: #dc3545;
+}
+
+.dx3rd-combat-carousel__btn--focus:hover {
+  color: #2ecc71;
+}
+
+.dx3rd-combat-carousel__btn--prev {
+  align-self: flex-end;
+}
+
+.dx3rd-combat-carousel__btn--next {
+  align-self: flex-end;
+}
+
+.dx3rd-combat-carousel__btn--end {
+  align-self: flex-start;
+}
+
+.dx3rd-combat-carousel__btn--focus {
+  align-self: flex-start;
+}
+
+.dx3rd-combat-carousel__empty {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  text-align: center;
+  color: var(--color-text-light-5, #a8a8a8);
+  text-shadow: 0 0 2px var(--color-shadow-dark, #000);
+  width: 100%;
+}
+
+.dx3rd-combat-carousel__track {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  width: auto;
+  min-height: var(--dx3rd-carousel-card-h, 96px);
+}
+
+.dx3rd-combat-carousel__slot {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--dx3rd-carousel-card-w, 80px);
+  height: var(--dx3rd-carousel-card-h, 96px);
+  flex: 0 0 var(--dx3rd-carousel-card-w, 80px);
+  max-width: var(--dx3rd-carousel-card-w, 80px);
+  border-radius: 4px;
+  border: 0;
+  outline: var(--dx3rd-carousel-outline, 2px) solid var(--color-border-light-primary, rgba(255, 255, 255, 0));
+  outline-offset: -2px;
+  background: var(--color-bg-option, rgba(0, 0, 0, 0.35));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  cursor: default;
+  transition: outline-color 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.dx3rd-combat-carousel__slot--empty {
+  outline-style: dashed;
+  opacity: 0.45;
+}
+
+.dx3rd-combat-carousel__slot--active {
+  outline-color: var(--color-warm-2, #e69a28);
+  box-shadow: 0 0 0 1px var(--color-warm-2, #e69a28), 0 0 12px rgba(230, 154, 40, 0.35);
+}
+
+.dx3rd-combat-carousel__slot--ended {
+  filter: grayscale(0.95) brightness(0.78);
+  opacity: 0.9;
+}
+
+/* 이미지 / 이름 — 고정 픽셀: 이미지 80px, 이름 16px */
+.dx3rd-combat-carousel__img {
+  width: 100%;
+  height: var(--dx3rd-carousel-img-h, 80px);
+  flex: 0 0 auto;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.dx3rd-combat-carousel__name {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  height: var(--dx3rd-carousel-name-h, 16px);
+  max-height: var(--dx3rd-carousel-name-h, 16px);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--color-text-light-highlight, #fff);
+  text-shadow: 0 0 2px #000;
+  background: rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.dx3rd-combat-carousel__init {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 1.25rem;
+  padding: 0 4px;
+  height: 1.1rem;
+  line-height: 1.1rem;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 3px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.dx3rd-combat-carousel__context {
+  position: fixed;
+  z-index: 200;
+  min-width: 9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--color-bg-menu, rgba(30, 30, 32, 0.96));
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.2));
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  padding: 2px 0;
+}
+
+.dx3rd-combat-carousel__context-sep {
+  height: 1px;
+  margin: 2px 0;
+  background: var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
+  border: none;
+}
+
+.dx3rd-combat-carousel__context-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--color-text-light-highlight, #f0f0f0);
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.dx3rd-combat-carousel__context-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffbb00;
+}

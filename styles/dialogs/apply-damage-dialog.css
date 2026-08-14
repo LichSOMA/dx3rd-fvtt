@@ -1,0 +1,374 @@
+/* 데미지 적용(수신 측) — ApplicationV2 */
+
+.application.dx3rd-fvtt.apply-damage-dialog .window-content.standard-form {
+  gap: 8px;
+}
+
+.dx3rd-apply-damage-dialog__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.14));
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.dx3rd-apply-damage-dialog__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-text-light-2, #f0f0f0);
+  word-break: break-word;
+  text-align: left;
+}
+
+.dx3rd-apply-damage-dialog__stats {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15em 0.35em;
+  margin-left: auto;
+  text-align: right;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  color: var(--color-text-light-2, #eee);
+}
+
+.dx3rd-apply-damage-dialog__stats .fa-solid {
+  opacity: 0.88;
+  font-size: 0.95em;
+}
+
+.dx3rd-apply-damage-dialog__hp-remain--danger {
+  color: #e86868;
+}
+
+.dx3rd-apply-damage-dialog__form {
+  --dx3rd-apply-dmg-label-track: max(25px, 6.5em);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.dx3rd-apply-damage-dialog__guard-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  width: 100%;
+}
+
+.dx3rd-apply-damage-dialog__guard-toggle-label {
+  box-sizing: border-box;
+  flex: 0 0 var(--dx3rd-apply-dmg-label-track);
+  width: var(--dx3rd-apply-dmg-label-track);
+  min-width: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-text-light-3, #e8e8e8);
+}
+
+.dx3rd-apply-damage-dialog__guard-checkbox {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.dx3rd-apply-damage-dialog__stat-row {
+  display: grid;
+  grid-template-columns: var(--dx3rd-apply-dmg-label-track) minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.dx3rd-apply-damage-dialog__stat-row:last-child {
+  margin-bottom: 0;
+}
+
+.dx3rd-apply-damage-dialog__stat-label {
+  box-sizing: border-box;
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-text-light-4, #ddd);
+}
+
+.dx3rd-apply-damage-dialog__stat-readonly {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
+  padding: 5px 8px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-light-2, #eee);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.14));
+  border-radius: 4px;
+  cursor: default;
+  outline: none;
+}
+
+.dx3rd-apply-damage-dialog__armor-preview {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
+  min-height: 2rem;
+  padding: 5px 8px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--color-text-light-2, #eee);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.14));
+  border-radius: 4px;
+}
+
+.dx3rd-apply-damage-dialog__armor-preview-spacer {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.dx3rd-apply-damage-dialog__armor-value {
+  grid-column: 2;
+  text-align: center;
+  justify-self: center;
+}
+
+.dx3rd-apply-damage-dialog__armor-penetrate {
+  grid-column: 3;
+  text-align: right;
+  justify-self: end;
+  font-weight: 600;
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-light-5, #bbb);
+}
+
+.dx3rd-apply-damage-dialog__armor-penetrate--hidden {
+  display: none;
+}
+
+.dx3rd-apply-damage-dialog__stat-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  justify-content: center;
+  align-items: center;
+}
+
+.dx3rd-apply-damage-dialog__delta-input {
+  width: 5.5rem;
+  max-width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 커버링 — 장갑·경감과 동일 3열; 2~3열을 합쳐 가운데 넓은 입력(readonly·프리뷰와 동일 폭 규칙) */
+.dx3rd-apply-damage-dialog__stat-row--covering .dx3rd-apply-damage-dialog__covering-input-wrap {
+  grid-column: 2 / -1;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.dx3rd-apply-damage-dialog__stat-row--covering .dx3rd-apply-damage-dialog__covering-input-wrap .dx3rd-apply-damage-dialog__delta-input {
+  width: 100%;
+  max-width: 20rem;
+}
+
+.dx3rd-apply-damage-dialog__guard-fields {
+  margin-bottom: 10px;
+}
+
+.dx3rd-apply-damage-dialog__form-row {
+  margin-bottom: 8px;
+}
+
+.dx3rd-apply-damage-dialog__form-row:last-child {
+  margin-bottom: 0;
+}
+
+.dx3rd-apply-damage-dialog__label-num {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  width: 100%;
+}
+
+.dx3rd-apply-damage-dialog__label-num span {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--color-text-light-4, #ddd);
+  font-weight: 600;
+}
+
+.dx3rd-apply-damage-dialog__label-num input {
+  width: 6rem;
+  max-width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dx3rd-apply-damage-dialog__weapon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 10rem;
+  overflow: auto;
+  margin-left: 30px;
+}
+
+.dx3rd-apply-damage-dialog__weapon-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+
+.dx3rd-apply-damage-dialog__weapon-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+}
+
+.dx3rd-apply-damage-dialog__weapon-name,
+.dx3rd-apply-damage-dialog__weapon-guard-txt,
+.dx3rd-apply-damage-dialog__weapon-equipped {
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--color-text-light-5, #aaa);
+}
+
+.dx3rd-apply-damage-dialog__weapon-name {
+  word-break: break-word;
+}
+
+.dx3rd-apply-damage-dialog__weapon-sep {
+  color: var(--color-text-light-5, #888);
+  font-weight: 400;
+}
+
+.dx3rd-apply-damage-dialog__weapon-guard-txt {
+  font-variant-numeric: tabular-nums;
+}
+
+.dx3rd-apply-damage-dialog__weapon-check {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 0 0 auto;
+  cursor: pointer;
+}
+
+.dx3rd-apply-damage-dialog__hint {
+  text-align: center;
+  font-size: 0.9em;
+  color: var(--color-text-light-5, #999);
+}
+
+.dx3rd-apply-damage-dialog__restriction-flags {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.1));
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.dx3rd-apply-damage-dialog__restriction-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  align-items: stretch;
+}
+
+.dx3rd-apply-damage-dialog__restriction-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  font-weight: 500;
+  color: var(--color-text-light-4, #ddd);
+  cursor: pointer;
+  user-select: none;
+  text-align: center;
+}
+
+/* 줄 상자(line-height)가 컨트롤보다 커지면 flex 교차축 정렬이 “글자”가 아니라 줄 상자 기준이 되어 체크박스가 아래로 보인다 */
+.dx3rd-apply-damage-dialog__restriction-item span {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dx3rd-apply-damage-dialog__restriction-item input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  align-self: center;
+  /* Foundry/브라우저 기본 마진·베이스라인 보정 */
+  vertical-align: middle;
+}
+
+.dx3rd-apply-damage-dialog__footer {
+  display: flex;
+  justify-content: stretch;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.dx3rd-apply-damage-dialog__footer button {
+  flex: 1;
+  padding: 8px 12px;
+  text-align: center;
+}

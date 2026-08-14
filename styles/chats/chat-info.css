@@ -1,0 +1,62 @@
+/*
+ * 액터 알림 메시지
+ */
+:is(.chat-log .chat-message.dx3rd-info-message, form.chat-form) .dx3rd-info {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  text-align: left;
+}
+
+/* 시스템 알림 본문 타이포 — 상태이상 등 공통 */
+:is(.chat-log .chat-message.dx3rd-system-message, form.chat-form) .dx3rd-system {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8em;
+  line-height: 1.45;
+  color: gray;
+  /* Roll.render() HTML의 개행/들여쓰기가 빈 줄로 렌더링되는 것을 막기 위해 컨테이너에는 적용하지 않음 */
+  white-space: normal;
+}
+
+/* 인포 메시지 본문 타이포 — 컨테이너 기준(굴림 카드 포함 전체 리듬) */
+:is(.chat-log .chat-message.dx3rd-info-message, form.chat-form) .dx3rd-info {
+  font-weight: 500;
+  font-size: 0.8em;
+  line-height: 1.45;
+  color: gray;
+  /* Roll.render() HTML의 개행/들여쓰기가 빈 줄로 렌더링되는 것을 막기 위해 컨테이너에는 적용하지 않음 */
+  white-space: normal;
+}
+
+/* 인포 메시지 텍스트만 줄바꿈 유지 */
+:is(.chat-log .chat-message.dx3rd-info-message, form.chat-form) .dx3rd-info__text {
+  display: block;
+  white-space: pre-line;
+}
+
+/* 실패·경고(예: HP 비용 부족) — 시스템 HP 손상(`.dx3rd-system--hp-damage`)과 동일 톤의 red */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-info-message, form.chat-form) .dx3rd-info.dx3rd-info--error {
+  border-color: rgba(220, 38, 38, 0.75);
+  color: rgba(220, 38, 38, 0.98);
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-info-message, form.chat-form) .dx3rd-info.dx3rd-info--error :is(a, a:visited) {
+  color: rgba(220, 38, 38, 0.98);
+}
+
+/* 성공(예: 백트랙 성공) — green */
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-info-message, form.chat-form) .dx3rd-info.dx3rd-info--success {
+  border-color: rgba(34, 197, 94, 0.65);
+  color: rgba(34, 197, 94, 0.95);
+}
+
+body.system-dx3rd-fvtt :is(.chat-log .chat-message.dx3rd-info-message, form.chat-form) .dx3rd-info.dx3rd-info--success :is(a, a:visited) {
+  color: rgba(34, 197, 94, 0.95);
+}
+  

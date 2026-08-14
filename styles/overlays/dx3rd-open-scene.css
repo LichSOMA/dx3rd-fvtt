@@ -1,0 +1,139 @@
+/* DX3rd Open Scene (Overlay content) */
+
+.dx3rd-open-scene {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 12px;
+  align-items: start;
+}
+
+.dx3rd-open-scene__main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  min-width: 0;
+}
+
+.dx3rd-open-scene__side {
+  min-width: 0;
+  padding-left: 6px;
+  overflow: auto;
+}
+
+.dx3rd-open-scene__buttons {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: block;
+}
+
+.dx3rd-open-scene__fields {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.dx3rd-open-scene__field {
+  display: contents;
+}
+
+.dx3rd-open-scene__label {
+  font-weight: 700;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.dx3rd-open-scene__input {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: white;
+}
+
+.dx3rd-open-scene__section {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 10px;
+}
+
+.dx3rd-open-scene__section.dx3rd-open-scene__section--history {
+  border-top: none;
+  padding-top: 0;
+}
+
+.dx3rd-open-scene__section-title {
+  font-weight: 800;
+  font-size: 13px;
+  opacity: 0.98;
+  margin-bottom: 8px;
+}
+
+.dx3rd-open-scene__players {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dx3rd-open-scene__players-empty,
+.dx3rd-open-scene__history-empty {
+  opacity: 0.75;
+  font-size: 12px;
+}
+
+.dx3rd-open-scene__player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.dx3rd-open-scene__player-left {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dx3rd-open-scene__player-character {
+  font-weight: 800;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dx3rd-open-scene__player-user {
+  opacity: 0.8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dx3rd-open-scene__player-check {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.dx3rd-open-scene__history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dx3rd-open-scene__history-item {
+  display: block;
+  opacity: 0.9;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+

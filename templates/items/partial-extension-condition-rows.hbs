@@ -1,0 +1,130 @@
+{{#if extensionConditionRows.length}}
+<div
+  class="dx3rd-ext-feature-block dx3rd-ext-condition-rows"
+  role="group"
+  aria-label="{{localize 'DX3rd.Extension.AddFeatureCondition'}}"
+>
+  {{#each extensionConditionRows}}
+    <div class="dx3rd-ext-condition-card" data-extension-feature-index="{{idx}}">
+      <input type="hidden" name="system.extension.features.{{idx}}.id" value="{{row.id}}" />
+      <input type="hidden" name="system.extension.features.{{idx}}.kind" value="condition" />
+
+      <div class="dx3rd-ext-reset-header dx3rd-ext-condition-header" role="group" aria-label="{{localize 'DX3rd.Extension.AddFeatureCondition'}}">
+        <div class="dx3rd-ext-reset-header__left" aria-hidden="true"></div>
+        <div class="dx3rd-ext-reset-header__title">{{localize "DX3rd.Extension.AddFeatureCondition"}}</div>
+        <div class="dx3rd-ext-reset-header__right">
+          {{#if @root.editable}}
+            <button
+              type="button"
+              class="white-btn dx3rd-ext-condition-header__delete"
+              data-action="dx3rd-ext-remove-feature"
+              data-index="{{idx}}"
+              aria-label="{{localize 'Basic.Delete'}}"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="dx3rd-ext-condition-body" role="group" aria-label="{{localize 'DX3rd.Extension.AddFeatureCondition'}}">
+        <div class="item-option-rows item-extension-rows">
+          {{!-- 1행: 상태이상 종류 · 사독 랭크 · 폭주 유형 --}}
+          <div class="item-option-row item-option-row--grid16">
+            <div class="item-option-field item-option-field--g16-s6">
+              <span class="item-option-label">{{localize "DX3rd.Conditions.BadStatus"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <select class="dx3rd-detail-input item-option-input" name="system.extension.features.{{idx}}.conditionKey" data-dtype="String">
+                    {{selectOptions @root.extensionConditionKeySelectOptions selected=row.conditionKey localize=false}}
+                  </select>
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{conditionLabel}}</span>
+                {{/if}}
+              </div>
+            </div>
+
+            <div class="item-option-field item-option-field--g16-s5">
+              <span class="item-option-label">{{localize "DX3rd.Conditions.PoisonedRank"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <input
+                    class="dx3rd-detail-input item-option-input"
+                    type="text"
+                    name="system.extension.features.{{idx}}.poisonedValue"
+                    value="{{#if isPoisoned}}{{row.poisonedValue}}{{else}}{{/if}}"
+                    data-dtype="String"
+                    autocomplete="off"
+                    {{#unless isPoisoned}}disabled aria-disabled="true"{{/unless}}
+                  />
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{#if isPoisoned}}{{row.poisonedValue}}{{else}}{{/if}}</span>
+                {{/if}}
+              </div>
+            </div>
+
+            <div class="item-option-field item-option-field--g16-s5">
+              <span class="item-option-label">{{localize "DX3rd.Extension.ConditionBerserkType"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <select
+                    class="dx3rd-detail-input item-option-input"
+                    name="system.extension.features.{{idx}}.berserkType"
+                    data-dtype="String"
+                    {{#if isBerserk}}
+                      {{#if @root.extensionConditionUrgeEnabled}}{{else}}disabled aria-disabled="true"{{/if}}
+                    {{else}}
+                      disabled aria-disabled="true"
+                    {{/if}}
+                  >
+                    {{#if isBerserk}}
+                      {{#if @root.extensionConditionUrgeEnabled}}
+                        {{selectOptions @root.extensionConditionBerserkTypeOptions selected=row.berserkType localize=false}}
+                      {{else}}
+                        <option value="-" selected>-</option>
+                      {{/if}}
+                    {{else}}
+                      <option value="-" selected>-</option>
+                    {{/if}}
+                  </select>
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{#if isBerserk}}{{row.berserkType}}{{else}}{{/if}}</span>
+                {{/if}}
+              </div>
+            </div>
+          </div>
+
+          {{!-- 2행: 대상 · 실행 타이밍 --}}
+          <div class="item-option-row item-option-row--grid16">
+            <div class="item-option-field item-option-field--g16-s8">
+              <span class="item-option-label">{{localize "DX3rd.CommonData.Target"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <select class="dx3rd-detail-input item-option-input" name="system.extension.features.{{idx}}.applyTo" data-dtype="String">
+                    {{selectOptions @root.extensionConditionApplyToSelectOptions selected=row.applyTo localize=false}}
+                  </select>
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{applyToLabel}}</span>
+                {{/if}}
+              </div>
+            </div>
+
+            <div class="item-option-field item-option-field--g16-s8">
+              <span class="item-option-label">{{localize "DX3rd.CommonData.RunTiming"}}</span>
+              <div class="item-option-control">
+                {{#if @root.editable}}
+                  <select class="dx3rd-detail-input item-option-input" name="system.extension.features.{{idx}}.timing" data-dtype="String">
+                    {{selectOptions @root.extensionConditionTimingSelectOptions selected=row.timing localize=false}}
+                  </select>
+                {{else}}
+                  <span class="dx3rd-detail-readonly item-option-readonly">{{timingLabel}}</span>
+                {{/if}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{/each}}
+</div>
+{{/if}}

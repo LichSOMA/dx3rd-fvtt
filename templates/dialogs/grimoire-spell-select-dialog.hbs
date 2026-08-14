@@ -1,0 +1,39 @@
+<div class="dx3rd-grimoire-spell-select-dialog">
+  <div class="dx3rd-grimoire-spell-select-dialog__label">{{label}}</div>
+
+  {{#if hasRows}}
+    <div class="dx3rd-grimoire-spell-select-dialog__list" role="group">
+      {{#each rows}}
+        <label class="dx3rd-grimoire-spell-select-dialog__row {{#if learned}}learned{{/if}}">
+          {{#if img}}<img class="dx3rd-grimoire-spell-select-dialog__icon" src="{{img}}" alt="" />{{/if}}
+          <div class="dx3rd-grimoire-spell-select-dialog__text">
+            <div class="dx3rd-grimoire-spell-select-dialog__title">
+              <span class="dx3rd-grimoire-spell-select-dialog__title-text">{{name}}</span>
+              {{#if learned}}<span class="dx3rd-grimoire-spell-select-dialog__learned-tag">({{localize "Dialogs.GrimoireUse.Learned"}})</span>{{/if}}
+            </div>
+            <div class="dx3rd-grimoire-spell-select-dialog__meta">
+              <span class="dx3rd-item-meta-label">{{localize "Basic.Type"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{spelltype system.spelltype}}</span>
+              <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+              <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Timing"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{timing system.timing}}</span>
+              <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+              <span class="dx3rd-item-meta-label">{{localize "DX3rd.Spells.InvokeValue"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{system.invoke.value}}{{#ifNotEquals system.evocation.value "-"}}/{{system.evocation.value}}{{/ifNotEquals}}</span>
+              <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+              <span class="dx3rd-item-meta-label">{{localize "DX3rd.CommonData.Encroach"}}</span><span class="dx3rd-item-meta-sep">:</span><span class="dx3rd-item-meta-value">{{system.encroach.value}}</span>
+              <span class="dx3rd-item-meta-dot" aria-hidden="true"> | </span>
+              <span class="dx3rd-grimoire-spell-select-dialog__toggle item-details-toggle" aria-label="{{localize 'DX3rd.Items.Tooltip.ViewDescription'}}"><i class="fas fa-chevron-down"></i></span>
+            </div>
+          </div>
+          <input type="checkbox" data-uuid="{{uuid}}" {{#if learned}}disabled{{/if}} />
+          <div class="dx3rd-grimoire-spell-select-dialog__description item-description">{{{descriptionHtml}}}</div>
+        </label>
+      {{/each}}
+    </div>
+  {{else}}
+    <div class="dx3rd-grimoire-spell-select-dialog__empty">-</div>
+  {{/if}}
+
+  <footer class="dx3rd-grimoire-spell-select-dialog__footer">
+    <button type="button" class="default" data-action="confirm">{{localize "Basic.Confirm"}}</button>
+  </footer>
+</div>
+

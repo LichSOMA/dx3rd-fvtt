@@ -1,0 +1,62 @@
+/* 로이스 승화 — 효과 세로 버튼 · 구간 구분선 */
+
+.dx3rd-fvtt.dialog.lois-sublimation-dialog .window-content {
+  overflow-y: auto;
+}
+
+.lois-sublimation-dialog {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lois-sublimation-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: min(70vh, 28rem);
+  overflow-y: auto;
+}
+
+.lois-sublimation-dialog__sep {
+  flex: 0 0 auto;
+  height: 1px;
+  margin: 0.55rem 0;
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+}
+
+.lois-sublimation-dialog__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lois-sublimation-dialog__choice {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  font: inherit;
+  font-size: 0.88em;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.lois-sublimation-dialog__choice:hover {
+  filter: brightness(1.08);
+}
+
+.lois-sublimation-dialog__choice.lois-sublimation-dialog__choice--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: none;
+  pointer-events: none;
+}
+
+.lois-sublimation-dialog__empty {
+  margin: 0;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
