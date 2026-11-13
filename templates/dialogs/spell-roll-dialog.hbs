@@ -27,17 +27,53 @@
       <div class="dx3rd-spell-roll__invoke-grid dx3rd-spell-roll__invoke-grid--two">
         <span class="dx3rd-spell-roll__invoke-head">{{labelInvokeHeader}}</span>
         <span class="dx3rd-spell-roll__invoke-head">{{labelEvocationHeader}}</span>
-        <span class="dx3rd-spell-roll__invoke-val">{{invokeValueText}}</span>
-        <span class="dx3rd-spell-roll__invoke-val">{{evocationValueText}}</span>
+        <input
+          type="number"
+          step="1"
+          class="dx3rd-spell-roll__invoke-val dx3rd-spell-roll__invoke-input"
+          name="dx3rd-spell-roll-invoke-value"
+          data-dx3rd-spell-roll-invoke-value
+          value="{{invokeInputValue}}"
+          {{#if invokeIsReference}}placeholder="{{referencePlaceholder}}"{{/if}}
+          aria-label="{{labelInvokeHeader}}"
+        />
+        <input
+          type="number"
+          step="1"
+          class="dx3rd-spell-roll__invoke-val dx3rd-spell-roll__invoke-input"
+          name="dx3rd-spell-roll-evocation-value"
+          data-dx3rd-spell-roll-invoke-value
+          value="{{evocationInputValue}}"
+          {{#if evocationIsReference}}placeholder="{{referencePlaceholder}}"{{/if}}
+          aria-label="{{labelEvocationHeader}}"
+        />
       </div>
       {{else}}
       <div class="dx3rd-spell-roll__invoke-grid">
         {{#if hasOnlyEvocation}}
         <span class="dx3rd-spell-roll__invoke-head">{{labelEvocationHeader}}</span>
-        <span class="dx3rd-spell-roll__invoke-val">{{evocationValueText}}</span>
+        <input
+          type="number"
+          step="1"
+          class="dx3rd-spell-roll__invoke-val dx3rd-spell-roll__invoke-input"
+          name="dx3rd-spell-roll-evocation-value"
+          data-dx3rd-spell-roll-invoke-value
+          value="{{evocationInputValue}}"
+          {{#if evocationIsReference}}placeholder="{{referencePlaceholder}}"{{/if}}
+          aria-label="{{labelEvocationHeader}}"
+        />
         {{else}}
         <span class="dx3rd-spell-roll__invoke-head">{{labelInvokeHeader}}</span>
-        <span class="dx3rd-spell-roll__invoke-val">{{invokeValueText}}</span>
+        <input
+          type="number"
+          step="1"
+          class="dx3rd-spell-roll__invoke-val dx3rd-spell-roll__invoke-input"
+          name="dx3rd-spell-roll-invoke-value"
+          data-dx3rd-spell-roll-invoke-value
+          value="{{invokeInputValue}}"
+          {{#if invokeIsReference}}placeholder="{{referencePlaceholder}}"{{/if}}
+          aria-label="{{labelInvokeHeader}}"
+        />
         {{/if}}
       </div>
       {{/if}}
@@ -57,10 +93,10 @@
 
   <div class="dx3rd-spell-roll__buttons" role="group" aria-label="{{localize 'DX3rd.Spells.Roll'}}">
     {{#if hasInvoke}}
-    <button type="button" class="dx3rd-spell-roll__btn" data-action="roll-invoke">{{labelRollInvoke}}</button>
+    <button type="button" class="dx3rd-spell-roll__btn" data-action="roll-invoke" {{#if invokeIsReference}}disabled{{/if}}>{{labelRollInvoke}}</button>
     {{/if}}
     {{#if hasEvocation}}
-    <button type="button" class="dx3rd-spell-roll__btn" data-action="roll-evocation">{{labelRollEvocation}}</button>
+    <button type="button" class="dx3rd-spell-roll__btn" data-action="roll-evocation" {{#if evocationIsReference}}disabled{{/if}}>{{labelRollEvocation}}</button>
     {{/if}}
   </div>
 </div>

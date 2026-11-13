@@ -271,6 +271,8 @@ function dx3rdBuildStealthTargetNoticeHtml(rows) {
 
 /** @type {Set<string>} */
 const _dx3rdAppliedConditionSyncInFlight = new Set();
+/** 같은 Actor의 in-flight 동기화 중 들어온 후속 요청을 한 번 더 실행하기 위한 dirty marker. @type {Set<string>} */
+const _dx3rdAppliedConditionSyncPending = new Set();
 /** @type {Set<string>} */
 const _dx3rdClearBloodsuckingOnDefeatedInFlight = new Set();
 
@@ -402,9 +404,13 @@ async function dx3rdSyncAppliedItemsFromSheetConditions(actor) {
   // 호출부에서 선택된 단일 actor mutation executor만 이 함수에 진입한다.
   if (!actor.canUserModify(game.user, "update")) return;
 
-  // in-flight 가드: 임베디드 생성/삭제 → updateActor 재진입 루프 방지
+  // in-flight 가드: 임베디드 생성/삭제 → updateActor 재진입 루프 방지.
+  // 실행 중 같은 Actor의 조건이 다시 바뀌면 호출을 버리지 않고 최신 상태로 한 번 더 동기화한다.
   const aid = String(actor.id ?? "");
-  if (aid && _dx3rdAppliedConditionSyncInFlight.has(aid)) return;
+  if (aid && _dx3rdAppliedConditionSyncInFlight.has(aid)) {
+    _dx3rdAppliedConditionSyncPending.add(aid);
+    return;
+  }
   if (aid) _dx3rdAppliedConditionSyncInFlight.add(aid);
   try {
     const conds = actor.system?.conditions ?? {};
@@ -488,7 +494,12 @@ async function dx3rdSyncAppliedItemsFromSheetConditions(actor) {
       await dx3rdRemoveAppliedConditionItem(actor, urgeDelusionSid);
     }
   } finally {
-    if (aid) _dx3rdAppliedConditionSyncInFlight.delete(aid);
+    if (aid) {
+      _dx3rdAppliedConditionSyncInFlight.delete(aid);
+      if (_dx3rdAppliedConditionSyncPending.delete(aid)) {
+        void dx3rdSyncAppliedItemsFromSheetConditions(actor);
+      }
+    }
   }
 }
 

@@ -34,7 +34,7 @@
 .dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table {
   width: 100%;
   margin: 0;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -56,7 +56,7 @@
 }
 
 .dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:first-child td:not(:last-child) {
-  border-right: 2px solid #fff;
+  border-right: 2px solid var(--dx3rd-border-strong, #fff);
 }
 
 .dx3rd-fvtt.skill-dialog .dx3rd-fvtt-skill-table tr:nth-child(2) {

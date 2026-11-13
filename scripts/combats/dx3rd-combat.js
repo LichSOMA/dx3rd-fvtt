@@ -30,6 +30,43 @@
     return combat?.setFlag?.(FLAG_SCOPE, key, value);
   }
 
+  // -----------------------------------------------------------------------
+  // Combat transient lifecycle scopes
+  // Main -> Round End -> Round Start -> Combat. 상위 경계는 더 짧은 scope의 잔여 상태를 방어적으로 정리한다.
+  // -----------------------------------------------------------------------
+  function clearMainScopedTransientState(combat) {
+    const combatId = String(combat?.id ?? "").trim();
+    if (!combatId) return;
+    window.DX3rdCombatTransientState?.clearMainScope?.(combatId);
+    window.DX3rdActorUtils?.clearComboSelfRollSnapshotBatchesForCombat?.(combatId);
+  }
+
+  function finalizeRoundEndScopedState(combat) {
+    // 현재 Round End 전용 메모리 batch는 없다. 남아 있으면 비정상인 Main scope를 먼저 회수한다.
+    clearMainScopedTransientState(combat);
+  }
+
+  function prepareRoundStartScopedState(combat) {
+    // 다음 라운드 소환 예약은 Combat document flag이므로 여기서 지우지 않는다.
+    // 메모리성 Main/Round-End 찌꺼기만 방어적으로 회수한다.
+    finalizeRoundEndScopedState(combat);
+  }
+
+  function clearCombatScopedTransientState(combat) {
+    const combatId = String(combat?.id ?? combat ?? "").trim();
+    if (!combatId) return;
+    window.DX3rdCombatTransientState?.clearCombatScope?.(combatId);
+    window.DX3rdActorUtils?.clearComboSelfRollSnapshotBatchesForCombat?.(combatId);
+    _combatPreUpdateRound.delete(combatId);
+  }
+
+  // Foundry Hook은 async listener를 await하지 않으므로, lifecycle 문서 mutation은
+  // 정상 경로와 Hook fallback이 같은 Promise를 공유하도록 직렬화한다.
+  const _combatEndFinalizationInFlight = new WeakMap();
+  const _combatEndFinalized = new WeakSet();
+  const _combatEndFocusActor = new WeakMap();
+  const _summonQueueProcessingByCombatId = new Map();
+
   function isProcessCombatant(combatant) {
     return combatant?.getFlag?.(FLAG_SCOPE, "isProcessCombatant") === true;
   }
@@ -51,7 +88,7 @@
   /** @returns {foundry.documents.User|null} */
   function getMainProcessChatUser(actor) {
     const actorIds = new Set(
-      [actor?.id, actor?.token?.actorId, actor?._source?._id]
+      [actor?.id, actor?.token?.actorId]
         .map((v) => String(v ?? "").trim())
         .filter(Boolean)
     );
@@ -61,7 +98,7 @@
     const assignedUsers = (game.users ?? []).filter((u) => {
       if (!u || u.isGM) return false;
       const character = u.character;
-      const assignedId = String(character?.id ?? character ?? u?._source?.character ?? "").trim();
+      const assignedId = String(character?.id ?? character ?? "").trim();
       return !!assignedId && actorIds.has(assignedId);
     });
 
@@ -100,6 +137,70 @@
       if (c && !isProcessCombatant(c) && c.actor?.type === "focus") return c.actor ?? null;
     }
     return null;
+  }
+
+  async function resetFocusStateAfterCombat(combat, focusActorOverride = null) {
+    const focusActor = focusActorOverride ?? _combatEndFocusActor.get(combat) ?? focusActorFromCombat(combat);
+    if (!focusActor) return;
+
+    /** @type {Record<string, unknown>} */
+    const patch = {
+      "system.focus.state": "idle",
+      "system.focus.round": 0,
+      "system.focus.progress.value": 0,
+      "system.focus.progress.duel.playerValue": 0,
+      "system.focus.progress.duel.enemyValue": 0,
+      "system.focus.failCondition.rounds.value": 0,
+      "system.focus.failCondition.attempts.value": 0,
+      "system.focus.events.fired": []
+    };
+
+    const cur = foundry.utils.deepClone(focusActor.system?.focus?.happening?.table?.entries ?? []);
+    if (Array.isArray(cur) && cur.length) {
+      patch["system.focus.happening.table.entries"] = cur.map((e) => {
+        if (!e || typeof e !== "object") return e;
+        const out = { ...e, applyCheck: false };
+        if (Object.prototype.hasOwnProperty.call(out, "_resolvedText")) delete out._resolvedText;
+        if (Object.prototype.hasOwnProperty.call(out, "_resolvedAtRound")) delete out._resolvedAtRound;
+        return out;
+      });
+    }
+
+    await focusActor.update(patch);
+  }
+
+  async function finalizeCombatEndState(combat, { initiatorUserId = game.userId, focusActor = null } = {}) {
+    clearCombatScopedTransientState(combat);
+    if (window.DX3rdAuthority?.isCurrentGmTaskExecutor?.(initiatorUserId) !== true) return;
+
+    try {
+      await window.DX3rdExtensionHpDamage?.clearPendingAfterMainProcessHpDamageForCombat?.(combat);
+    } catch (e) {
+      console.warn("dx3rd-fvtt | combat-end pending extension cleanup failed", e);
+    }
+    try {
+      await resetFocusStateAfterCombat(combat, focusActor);
+    } catch (e) {
+      console.warn("dx3rd-fvtt | combat-end focus reset failed", e);
+    }
+  }
+
+  function ensureCombatEndFinalized(combat, options = {}) {
+    if (!combat || typeof combat !== "object") return Promise.resolve();
+    if (_combatEndFinalized.has(combat)) return Promise.resolve();
+
+    const current = _combatEndFinalizationInFlight.get(combat);
+    if (current) return current;
+
+    const task = (async () => {
+      await finalizeCombatEndState(combat, options);
+      _combatEndFinalized.add(combat);
+    })().finally(() => {
+      _combatEndFinalizationInFlight.delete(combat);
+      _combatEndFocusActor.delete(combat);
+    });
+    _combatEndFinalizationInFlight.set(combat, task);
+    return task;
   }
 
   async function postGmInfoChat(text, { rolls = [] } = {}) {
@@ -273,9 +374,12 @@
 
   async function ensureRoundSetupInitializedOnce(combat) {
     if (!combat || !game.user?.isGM) return;
+    // Round Start 예약(소환)을 먼저 확정해야 reset/initiative/SETUP-MACROS가 새 Combatant까지 포함한다.
+    await ensureSummonQueueProcessed(combat);
     const cur = combat.round ?? 0;
     const last = fget(combat, FLAG_LAST_ROUND_SETUP_INITIALIZED, null);
     if (Number(last) === Number(cur)) return;
+    prepareRoundStartScopedState(combat);
     await fset(combat, FLAG_LAST_ROUND_SETUP_INITIALIZED, cur);
 
     // 셋업 진입 처리(초기화 + 재동기화)
@@ -405,7 +509,13 @@
         didChange = true;
         continue;
       }
-      if (Number(e.addAtRound) !== currentRound) {
+      const addAtRoundRaw = Number(e.addAtRound);
+      if (!Number.isFinite(addAtRoundRaw) || Math.trunc(addAtRoundRaw) < 1) {
+        didChange = true;
+        continue;
+      }
+      // 라운드를 수동으로 건너뛰어도 이미 도달한 예약은 다음 Round Start에서 소비한다.
+      if (Math.trunc(addAtRoundRaw) > currentRound) {
         remaining.push(e);
         continue;
       }
@@ -421,6 +531,33 @@
       }
     }
     if (didChange) await fset(combat, FLAG_SUMMON_COMBAT_QUEUE, remaining);
+  }
+
+  function ensureSummonQueueProcessed(combat) {
+    if (!combat?.id || !game.user?.isGM) return Promise.resolve();
+    const combatId = String(combat.id);
+    const requestedRound = Math.max(0, Math.trunc(Number(combat.round) || 0));
+    const current = _summonQueueProcessingByCombatId.get(combatId) ?? null;
+
+    // 같은 라운드의 Hook fallback + 정상 nextRound/startCombat 경로는 같은 작업을 공유한다.
+    if (current?.round === requestedRound && current.promise) return current.promise;
+
+    // 다른 라운드 처리가 아직 끝나지 않았다면 그 뒤에 직렬화한다.
+    const previous = current?.promise ?? Promise.resolve();
+    const task = previous
+      .catch(() => undefined)
+      .then(() => processSummonQueueOnRoundChange(combat))
+      .catch((e) => {
+        console.error("dx3rd-fvtt | processSummonQueueOnRoundChange failed", e);
+      });
+
+    let tracked;
+    tracked = task.finally(() => {
+      const latest = _summonQueueProcessingByCombatId.get(combatId);
+      if (latest?.promise === tracked) _summonQueueProcessingByCombatId.delete(combatId);
+    });
+    _summonQueueProcessingByCombatId.set(combatId, { round: requestedRound, promise: tracked });
+    return tracked;
   }
 
   /**
@@ -532,6 +669,8 @@
   }
 
   async function enterCleanupProcess(combat) {
+    // Round End에 들어오는 시점까지 Main scope가 남아 있으면 비정상 잔여물이므로 먼저 회수한다.
+    clearMainScopedTransientState(combat);
     await fset(combat, "phase", "cleanup");
     await fset(combat, "activeMainCombatantId", null);
 
@@ -641,6 +780,9 @@
     } catch (_e) {
       /* ignore */
     }
+
+    // Round End 자동화가 모두 끝난 뒤 해당 scope를 닫는다.
+    finalizeRoundEndScopedState(combat);
   }
 
   function computeInitiativeCandidates(combat) {
@@ -904,6 +1046,10 @@
       }
       return;
     }
+    // 직전 Main의 미완료 transient batch는 Initiative epoch를 넘기지 않는다.
+    clearMainScopedTransientState(combat);
+    const initiativeEpoch = Math.max(0, Math.trunc(Number(fget(combat, "initiativeEpoch", 0)) || 0)) + 1;
+    await fset(combat, "initiativeEpoch", initiativeEpoch);
     await fset(combat, "phase", "initiative");
     await executeMacrosByPrefix("INIT-MACROS");
     await postSystemProcessMessage("DX3rd.Combat.InitiativeProcess");
@@ -1070,6 +1216,12 @@
 
   class DX3rdCombat extends Combat {
     async startCombat() {
+      // 재사용/비정상 종료로 남은 같은 Combat의 transient state를 시작 전에 방어적으로 정리한다.
+      // Round Start 예약(summonCombatantNextRoundQueue)은 전투 전 생성된 정상 예약일 수 있으므로 지우지 않는다.
+      clearCombatScopedTransientState(this);
+      if (game.user?.isGM) {
+        await window.DX3rdExtensionHpDamage?.clearPendingAfterMainProcessHpDamageForCombat?.(this);
+      }
       await ensureProcessCombatants(this);
       // 포커스 컴배턴트는 전투에 1명만 허용
       const focusCs = (this.combatants ?? []).filter((c) => isFocusCombatant(c));
@@ -1121,6 +1273,8 @@
     async endCombat() {
       const wasActive = !!this.active;
       const wasStarted = !!this.started;
+      const focusActor = focusActorFromCombat(this);
+      if (focusActor) _combatEndFocusActor.set(this, focusActor);
       const result = await super.endCombat();
       // 코어 End Encounter 확인에서 "No"를 누르면 실제 종료가 되지 않으므로 후처리를 건너뛴다.
       // (super.endCombat가 truthy 값을 돌려도 active/활성 전투가 유지될 수 있다.)
@@ -1128,12 +1282,10 @@
       const stillCurrent = String(game.combat?.id ?? "") === String(this.id ?? "");
       const didEnd = wasActive && (!stillActive || !stillCurrent) && (wasStarted || !stillActive);
       if (!didEnd) return result;
+
+      // deleteCombat Hook fallback과 동일한 Promise를 기다린 뒤 End 메시지/매크로를 실행한다.
+      await ensureCombatEndFinalized(this, { initiatorUserId: game.userId, focusActor });
       if (game.user.isGM) {
-        try {
-          await fset(this, FLAG_SUMMON_COMBAT_QUEUE, []);
-        } catch (_e) {
-          /* ignore */
-        }
         await postSystemProcessMessage("DX3rd.Combat.End");
         await executeMacrosByPrefix("COMBAT-END-MACROS");
       }
@@ -1298,17 +1450,18 @@
 
   const BaseCombatTracker = foundry?.applications?.sidebar?.tabs?.CombatTracker;
   class DX3rdCombatTracker extends BaseCombatTracker {
-    async getData(options = {}) {
-      const data = await super.getData(options);
+    async _prepareContext(options = {}) {
+      const context = await super._prepareContext(options);
       const combat = this.viewed;
       const phase = fget(combat, "phase", "");
       const activeMainCombatantId = fget(combat, "activeMainCombatantId", null);
-      data.dx3rd = { phase, activeMainCombatantId };
-      return data;
+      context.dx3rd = { phase, activeMainCombatantId };
+      return context;
     }
 
-    activateListeners(html) {
-      super.activateListeners(html);
+    async _onRender(context, options) {
+      await super._onRender(context, options);
+      const html = $(this.element);
       const combat = this.viewed;
       if (!combat) return;
 
@@ -1462,8 +1615,8 @@
         const cid = String(payload?.combatantId ?? "").trim();
         const c = cid ? combat.combatants?.get?.(cid) ?? null : null;
         const actor = c?.actor ?? null;
-        if (actor) void runAfterMainForActor(actor);
         void (async () => {
+          if (actor) await runAfterMainForActor(actor);
           await fset(combat, "activeMainCombatantId", null);
           await combat.update({ turn: null });
           await enterInitiativeProcess(combat);
@@ -1480,53 +1633,19 @@
     await ensureProcessCombatants(combat);
   });
 
-  Hooks.on("deleteCombat", async (combat, _options, userId) => {
-    try {
-      const initiatorId = userId ?? "";
-      if (window.DX3rdAuthority?.isCurrentGmTaskExecutor?.(initiatorId) !== true) return;
-      const focusActor = focusActorFromCombat(combat);
-      if (!focusActor) return;
+  Hooks.on("deleteCombat", (combat, _options, userId) => {
+    // 로컬 transient Map은 각 클라이언트가 즉시 정리한다.
+    clearCombatScopedTransientState(combat);
 
-      /** @type {Record<string, unknown>} */
-      const patch = {
-        // 전투 종료 시 포커스는 항상 초기 상태로 되돌린다.
-        "system.focus.state": "idle",
-        "system.focus.round": 0,
-        // 진행도 리셋(싱글/대결 모두)
-        "system.focus.progress.value": 0,
-        "system.focus.progress.duel.playerValue": 0,
-        "system.focus.progress.duel.enemyValue": 0,
-        // 종료 조건 value 리셋(라운드/판정횟수 모두)
-        "system.focus.failCondition.rounds.value": 0,
-        "system.focus.failCondition.attempts.value": 0,
-        // 이벤트 재발동을 위해 fired 기록도 초기화
-        "system.focus.events.fired": []
-      };
-
-      // 해프닝 적용 전부 해제 + resolved 텍스트 정리
-      const cur = foundry.utils.deepClone(focusActor.system?.focus?.happening?.table?.entries ?? []);
-      if (Array.isArray(cur) && cur.length) {
-        const next = cur.map((e) => {
-          if (!e || typeof e !== "object") return e;
-          const out = { ...e, applyCheck: false };
-          if (Object.prototype.hasOwnProperty.call(out, "_resolvedText")) delete out._resolvedText;
-          if (Object.prototype.hasOwnProperty.call(out, "_resolvedAtRound")) delete out._resolvedAtRound;
-          return out;
-        });
-        patch["system.focus.happening.table.entries"] = next;
-      }
-
-      await focusActor.update(patch);
-    } catch (_e) {
-      /* ignore */
-    }
+    // 직접 삭제/외부 모듈 삭제의 fallback. 정상 endCombat()은 같은 Promise를 await한다.
+    const initiatorId = userId ?? "";
+    if (window.DX3rdAuthority?.isCurrentGmTaskExecutor?.(initiatorId) !== true) return;
+    void ensureCombatEndFinalized(combat, { initiatorUserId: initiatorId });
   });
 
   // init.value가 전투 중 유동적으로 바뀌는 규칙 대응: 변화 감지 시 해당 컴배턴트 initiative를 즉시 갱신
   Hooks.on("updateActor", async (actor, changes, _options, userId) => {
     try {
-      const initiatorId = userId ?? "";
-      if (window.DX3rdAuthority?.isCurrentGmTaskExecutor?.(initiatorId) !== true) return;
       const combat = game.combat;
       if (!combat || !combat.started) return;
       if (!actor?.id) return;
@@ -1547,6 +1666,9 @@
           /* ignore */
         }
       }
+
+      const initiatorId = userId ?? "";
+      if (window.DX3rdAuthority?.isCurrentGmTaskExecutor?.(initiatorId) !== true) return;
 
       const nextInit = foundry.utils.getProperty(changes, "system.attributes.init.value");
       if (nextInit === undefined) return;
@@ -1576,6 +1698,11 @@
     }
   });
 
+  window.DX3rdCombatLifecycle = {
+    ensureCombatEndFinalized,
+    ensureSummonQueueProcessed
+  };
+
   // 라운드 변경 직전 값(씬/동기화 경로에서 `changed.round`가 비는 경우 감지용)
   Hooks.on("preUpdateCombat", (doc) => {
     try {
@@ -1586,7 +1713,7 @@
   });
 
   // 술식 소환(신속 off): `addAtRound`에 도착한 토큰을 컴배턴트로 올림(한 클라이언트만 처리)
-  Hooks.on("updateCombat", async (combat, changed, _options, userId) => {
+  Hooks.on("updateCombat", (combat, changed, _options, userId) => {
     try {
       const initiatorId = userId ?? "";
       if (window.DX3rdAuthority?.isCurrentGmTaskExecutor?.(initiatorId) !== true) return;
@@ -1600,9 +1727,9 @@
       const roundChanged = hasRoundInChanged || valueRoundChanged;
 
       if (!roundChanged) return;
-      await processSummonQueueOnRoundChange(combat);
+      void ensureSummonQueueProcessed(combat);
     } catch (e) {
-      console.error("dx3rd-fvtt | processSummonQueueOnRoundChange failed", e);
+      console.error("dx3rd-fvtt | queue summon Round Start processing failed", e);
     }
   });
 })();

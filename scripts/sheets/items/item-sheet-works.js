@@ -231,8 +231,8 @@ class DX3rdWorksSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
     return context;
   }
 
-  _onRender(context, options) {
-    super._onRender(context, options);
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     const el = this.element;
     if (!el) return;
     const $el = el.jquery ? el : $(el);

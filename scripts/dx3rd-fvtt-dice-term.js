@@ -387,6 +387,17 @@
         }
 
         /** @override */
+        static _fromData(data) {
+            // v14 RollTerm.fromData dispatches through CONFIG.Dice.termTypes and calls _fromData.
+            // Parser-originated data retains the original formula, so preserve the existing custom parser path.
+            if (data?.formula) {
+                const parsed = this.fromParseNode(data);
+                if (parsed) return parsed;
+            }
+            return this.fromData(data);
+        }
+
+        /** @override */
         toJSON() {
             const data = super.toJSON();
             data.class = this.constructor.name;
@@ -661,6 +672,7 @@
                 }
             } else {
                 const ok = await foundry.applications.api.DialogV2.confirm({
+                  classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
                     window: { title: game.i18n.localize("DX3rd.Spells.Disaster") },
                     content: `<p>${game.i18n.format("DiceTerm.RemoveOverflowOnePrompt", { count: overflowIndices.length })}</p>`,
                     modal: true,
@@ -695,6 +707,7 @@
                 }
                 const confirmMessage = game.i18n.format("DiceTerm.RemoveOverflowConfirm", { count: maxRemove });
                 void foundry.applications.api.DialogV2.confirm({
+                  classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
                     window: { title: game.i18n.localize("DX3rd.Spells.Eibon") },
                     content: `<p>${confirmMessage}</p><p>${game.i18n.localize("DX3rd.Attributes.Dice")}: ${allDice.join(", ")}</p>`,
                     modal: true,
@@ -971,6 +984,17 @@
         }
 
         /** @override */
+        static _fromData(data) {
+            // v14 RollTerm.fromData dispatches through CONFIG.Dice.termTypes and calls _fromData.
+            // Parser-originated data retains the original formula, so preserve the existing custom parser path.
+            if (data?.formula) {
+                const parsed = this.fromParseNode(data);
+                if (parsed) return parsed;
+            }
+            return this.fromData(data);
+        }
+
+        /** @override */
         toJSON() {
             const data = super.toJSON();
             data.class = this.constructor.name;
@@ -992,127 +1016,26 @@
 
     // Foundry VTT가 준비되면 클래스 등록
     waitForFoundry(() => {
-        // 전역 객체에 클래스 등록
+        // 기존 공개 접근 경로는 유지
         foundry.dice.terms.DX3rdDiceTerm = DX3rdDiceTerm;
         foundry.dice.terms.DS3rdDiceTerm = DS3rdDiceTerm;
 
-        // CONFIG.Dice.terms 설정
         if (!CONFIG.Dice) CONFIG.Dice = {};
         if (!CONFIG.Dice.terms) CONFIG.Dice.terms = {};
+        if (!CONFIG.Dice.termTypes) CONFIG.Dice.termTypes = {};
 
-        // DX 주사위 시스템 등록
-        const dxRegistration = {
-            name: DX3rdDiceTerm.name,
-            class: DX3rdDiceTerm,
-            denomination: "dx",
-            regexp: DX3rdDiceTerm.REGEXP,
-            fromParseNode: DX3rdDiceTerm.fromParseNode.bind(DX3rdDiceTerm)
-        };
+        // Foundry v14 grammar에서 10dx... / 10ds...의 denomination은 각각 x / s로 파싱된다.
+        // CONFIG.Dice.terms에는 registration object가 아니라 DiceTerm 클래스를 직접 등록한다.
+        CONFIG.Dice.terms["x"] = DX3rdDiceTerm;
+        CONFIG.Dice.terms["s"] = DS3rdDiceTerm;
 
-        // DS 주사위 시스템 등록
-        const dsRegistration = {
-            name: DS3rdDiceTerm.name,
-            class: DS3rdDiceTerm,
-            denomination: "ds",
-            regexp: DS3rdDiceTerm.REGEXP,
-            fromParseNode: DS3rdDiceTerm.fromParseNode.bind(DS3rdDiceTerm)
-        };
+        // 기존 시스템/외부 코드가 사용했을 수 있는 키는 클래스 별칭으로 보존한다.
+        CONFIG.Dice.terms["dx"] = DX3rdDiceTerm;
+        CONFIG.Dice.terms["ds"] = DS3rdDiceTerm;
 
-        // CONFIG.Dice.terms에 등록
-        CONFIG.Dice.terms["dx"] = dxRegistration;
-        CONFIG.Dice.terms["ds"] = dsRegistration;
-
-        // DiceTerm.REGISTERED_TERMS에 등록
-        if (foundry.dice.terms.DiceTerm.REGISTERED_TERMS) {
-            foundry.dice.terms.DiceTerm.REGISTERED_TERMS["dx"] = dxRegistration;
-            foundry.dice.terms.DiceTerm.REGISTERED_TERMS["ds"] = dsRegistration;
-        }
-
-        // RollTerm 클래스에 등록
-        if (foundry.dice.RollTerm) {
-            // RollTerm.CLASSES에 등록
-            foundry.dice.RollTerm.CLASSES[DX3rdDiceTerm.name] = DX3rdDiceTerm;
-            foundry.dice.RollTerm.CLASSES[DS3rdDiceTerm.name] = DS3rdDiceTerm;
-
-            // RollTerm.fromData 메서드 오버라이드
-            const originalFromData = foundry.dice.RollTerm.fromData;
-            foundry.dice.RollTerm.fromData = function (data) {
-                if (data.class === DX3rdDiceTerm.name) {
-                    return DX3rdDiceTerm.fromData(data);
-                }
-                if (data.class === DS3rdDiceTerm.name) {
-                    return DS3rdDiceTerm.fromData(data);
-                }
-                return originalFromData.call(this, data);
-            };
-
-            // RollTerm._fromData 메서드 오버라이드
-            const originalFromDataInternal = foundry.dice.RollTerm._fromData;
-            foundry.dice.RollTerm._fromData = function (data) {
-                if (data.class === DX3rdDiceTerm.name) {
-                    return DX3rdDiceTerm.fromData(data);
-                }
-                if (data.class === DS3rdDiceTerm.name) {
-                    return DS3rdDiceTerm.fromData(data);
-                }
-                return originalFromDataInternal.call(this, data);
-            };
-        }
-
-        // Roll 클래스에 등록
-        if (foundry.dice.Roll) {
-            // Roll.fromData 메서드 오버라이드
-            const originalRollFromData = foundry.dice.Roll.fromData;
-            foundry.dice.Roll.fromData = function (data) {
-                if (data.terms) {
-                    data.terms = data.terms.map(term => {
-                        if (term.class === DX3rdDiceTerm.name) {
-                            return DX3rdDiceTerm.fromData(term);
-                        }
-                        if (term.class === DS3rdDiceTerm.name) {
-                            return DS3rdDiceTerm.fromData(term);
-                        }
-                        return term;
-                    });
-                }
-                return originalRollFromData.call(this, data);
-            };
-        }
-
-        // 등록 확인
-        if (foundry.dice.terms.DX3rdDiceTerm === DX3rdDiceTerm &&
-            foundry.dice.terms.DS3rdDiceTerm === DS3rdDiceTerm &&
-            CONFIG.Dice.terms["dx"]?.class === DX3rdDiceTerm &&
-            CONFIG.Dice.terms["ds"]?.class === DS3rdDiceTerm) {
-        }
+        // v14 RollTerm.fromData가 직렬화된 class 이름을 정식 경로로 복원할 수 있도록 등록한다.
+        CONFIG.Dice.termTypes[DX3rdDiceTerm.name] = DX3rdDiceTerm;
+        CONFIG.Dice.termTypes[DS3rdDiceTerm.name] = DS3rdDiceTerm;
     });
 
-    // DiceTerm 클래스 확장
-    if (foundry.dice.terms.DiceTerm) {
-        const originalFromParseNode = foundry.dice.terms.DiceTerm.fromParseNode;
-        foundry.dice.terms.DiceTerm.fromParseNode = function (node) {
-            let parsed;
-
-            // 'dx' 패턴 확인
-            if (node && typeof node === 'object') {
-                if (node.denomination === 'dx' ||
-                    (node.formula && node.formula.includes('dx'))) {
-                    parsed = DX3rdDiceTerm.fromParseNode(node);
-                    if (parsed) return parsed;
-                }
-            }
-
-            // 'ds' 패턴 확인
-            if (node && typeof node === 'object') {
-                if (node.denomination === 'ds' ||
-                    (node.formula && node.formula.includes('ds'))) {
-                    parsed = DS3rdDiceTerm.fromParseNode(node);
-                    if (parsed) return parsed;
-                }
-            }
-
-            // 커스텀 파싱 실패 시 기본 처리로 폴백
-            return originalFromParseNode.call(this, node);
-        };
-    }
 })();

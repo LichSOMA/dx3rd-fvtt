@@ -165,7 +165,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__icon .profile-img {
   display: block;
   width: 66px;
   height: 66px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.2);
   border-radius: 2px;
   object-fit: contain;
   cursor: pointer;
@@ -193,8 +193,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-label {
   box-sizing: border-box;
   font-weight: bold;
   font-size: inherit;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-field {
@@ -207,8 +207,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-field {
   box-sizing: border-box;
   line-height: 32px;
   text-align: center;
-  color: #f5f5f5 !important;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5) !important;
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -232,8 +232,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-readonly {
   box-sizing: border-box;
   line-height: 1.2;
   text-align: center;
-  color: #f5f5f5;
-  background: #404040;
+  color: var(--dx3rd-text, #f5f5f5);
+  background: var(--dx3rd-surface, #404040);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -267,7 +267,7 @@ form.dx3rd-fvtt ruby.dx3rd-item-name-ruby {
 
 form.dx3rd-fvtt ruby.dx3rd-item-name-ruby rt {
   font-size: 0.6em;
-  color: rgba(245, 245, 245, 0.9);
+  color: rgb(var(--dx3rd-ink-rgb, 245 245 245) / 0.9);
   letter-spacing: normal;
   white-space: nowrap;
   text-align: center;
@@ -288,8 +288,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .weapon-section-title {
   box-sizing: border-box;
   font-weight: bold;
   font-size: inherit;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 form.dx3rd-fvtt .syndrome-sheet .syndrome-ability-grid,
@@ -336,8 +336,8 @@ form.dx3rd-fvtt .works-sheet .works-ability input.stat {
   margin: 0;
   padding: 6px 8px;
   min-height: 28px;
-  color: #f5f5f5 !important;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5) !important;
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -352,8 +352,8 @@ form.dx3rd-fvtt .record-sheet .record-exp-stat input.stat {
   margin: 0;
   padding: 6px 8px;
   min-height: 28px;
-  color: #f5f5f5 !important;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5) !important;
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -454,7 +454,7 @@ form.dx3rd-fvtt .record-sheet .record-flavor prose-mirror.dx3rd-desc__editor .ed
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.dx3rd-desc__editor .editor-container {
   min-height: 8rem;
   flex: 1 1 auto;
-  background: #404040 !important;
+  background: var(--dx3rd-surface, #404040) !important;
 }
 
 form.dx3rd-fvtt .syndrome-sheet .syndrome-flavor prose-mirror.dx3rd-desc__editor .editor-container .editor-content.ProseMirror,
@@ -473,7 +473,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__view.editor-content {
   padding: 0 6px;
   min-height: 80px;
   overflow: auto;
-  background: #404040 !important;
+  background: var(--dx3rd-surface, #404040) !important;
 }
 
 /* ----- 워크스 전용: 탭 패널 표시 — 능력·해설은 dx3rd-sheet-wrapper 직하위(신드롬과 동일 gap) ----- */
@@ -503,18 +503,18 @@ form.dx3rd-fvtt .works-sheet .works-skill-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 0;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.25);
   table-layout: fixed;
 }
 
 form.dx3rd-fvtt .works-sheet .works-skill-table thead th {
   padding: 4px 6px;
   text-align: center;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
   font-weight: bold;
   font-size: 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.25);
 }
 
 form.dx3rd-fvtt .works-sheet .works-skill-table th,
@@ -524,7 +524,7 @@ form.dx3rd-fvtt .works-sheet .works-skill-table td {
 
 form.dx3rd-fvtt .works-sheet .works-skill-table tbody td {
   padding: 3px 4px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.18);
   vertical-align: middle;
   text-align: center;
 }
@@ -536,8 +536,8 @@ form.dx3rd-fvtt .works-sheet .works-skill-value {
   margin: 0px;
   padding: 0px;
   font-size: 0.9rem;
-  background: #404040;
-  color: #f5f5f5;
+  background: var(--dx3rd-surface, #404040);
+  color: var(--dx3rd-text, #f5f5f5);
   border: none;
   text-align: center;
 }
@@ -600,8 +600,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-level-label {
   box-sizing: border-box;
   font-weight: bold;
   font-size: inherit;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-sheet-top__name-field,
@@ -615,8 +615,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-level-field {
   box-sizing: border-box;
   line-height: 32px;
   text-align: center;
-  color: #f5f5f5 !important;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5) !important;
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -642,8 +642,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-level-readonly {
   box-sizing: border-box;
   line-height: 1.2;
   text-align: center;
-  color: #f5f5f5;
-  background: #404040;
+  color: var(--dx3rd-text, #f5f5f5);
+  background: var(--dx3rd-surface, #404040);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -797,7 +797,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-restriction-toggle {
   padding: 0 4px;
   box-sizing: border-box;
   min-height: 34px;
-  background: #404040;
+  background: var(--dx3rd-surface, #404040);
   cursor: pointer;
   user-select: none;
 }
@@ -841,7 +841,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-reset-header {
   justify-content: center;
   padding: 0 5px;
   font-weight: bold;
-  background: black;
+  background: var(--dx3rd-panel, black);
   height: 34px;
   box-sizing: border-box;
 }
@@ -854,7 +854,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-section-header {
   justify-content: center;
   padding: 0 5px;
   font-weight: bold;
-  background: black;
+  background: var(--dx3rd-panel, black);
   height: 34px;
   box-sizing: border-box;
 }
@@ -913,7 +913,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header {
   justify-content: center;
   padding: 0 5px;
   font-weight: bold;
-  background: black;
+  background: var(--dx3rd-panel, black);
   height: 34px;
   box-sizing: border-box;
 }
@@ -936,7 +936,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__right > .white-btn {
 
 /* 확장 탭: 추가 기능 + 버튼 hover — 강조색(ffbb00) */
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__right > .white-btn:hover {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-add-header__right--hidden {
@@ -967,9 +967,9 @@ form.dx3rd-fvtt .dx3rd-item-sheet :is(
     .dx3rd-ext-update-protect-card,
     .dx3rd-ext-update-vehicle-card
   ) {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.12);
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.18);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.18);
   margin-bottom: 6px;
 }
 
@@ -986,7 +986,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet :is(
     .dx3rd-ext-update-vehicle-card
   )
   .dx3rd-ext-reset-header {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.12);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-header .dx3rd-ext-hp-damage-header__delete {
@@ -1006,7 +1006,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet :is(
     .dx3rd-ext-update-protect-header__delete,
     .dx3rd-ext-update-vehicle-header__delete
   ):hover {
-  color: #dc3545;
+  color: var(--dx3rd-danger, #dc3545);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-ext-hp-damage-body {
@@ -1450,11 +1450,11 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-option-field--weapon-attack-spacer .item
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row:nth-child(odd) {
-  background: rgba(0, 0, 0, 0.28);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.28);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .item-option-row:nth-child(even) {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.05);
 }
 
 /* 확장 탭: 줄무늬(odd/even) 배경 제거 — HP 데미지/회복/상태이상 등 공통 */
@@ -1473,7 +1473,7 @@ form.dx3rd-fvtt
   .dx3rd-sheet-tab-panel[data-tab="effect"]
   .spell-effect-dmg-row--hidden
   + .spell-effect-macro-row.item-option-row {
-  background: rgba(0, 0, 0, 0.28);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.28);
 }
 
 /* 술식 효과 탭: 마술 공격/장갑/경감 체크 3등분(해제 타이밍 열은 실행 타이밍과 동일 폭 유지) */
@@ -1543,9 +1543,9 @@ form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-results {
   padding: 4px 0;
   max-height: 200px;
   overflow: auto;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.2);
   box-sizing: border-box;
 }
 
@@ -1557,7 +1557,7 @@ form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-empty {
   padding: 8px 10px;
   margin: 0;
   font-size: 0.9em;
-  color: #888;
+  color: var(--dx3rd-muted, #888);
 }
 
 form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-row {
@@ -1568,7 +1568,7 @@ form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-row {
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 10px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--dx3rd-border, #333);
   cursor: pointer;
 }
 
@@ -1582,7 +1582,7 @@ form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-icon {
   object-fit: cover;
   flex: 0 0 auto;
   align-self: center;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
 }
 
 form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-body {
@@ -1598,7 +1598,7 @@ form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-name {
 }
 
 form.dx3rd-fvtt .spell-sheet .dx3rd-summon-search-meta {
-  color: gray;
+  color: var(--dx3rd-muted, gray);
   font-size: 0.82em;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -1666,7 +1666,7 @@ form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__img {
   width: 42px;
   height: 42px;
   border-radius: 3px;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
   object-fit: cover;
 }
 
@@ -1687,7 +1687,7 @@ form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__text {
 }
 
 form.dx3rd-fvtt .spell-sheet .dx3rd-summon-actor-row__meta-line {
-  color: gray;
+  color: var(--dx3rd-muted, gray);
   font-size: 0.86em;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -1758,7 +1758,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects {
   margin-top: 0.65rem;
   padding: 0;
   box-sizing: border-box;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.12);
   flex: 0 0 auto;
 }
 
@@ -1792,7 +1792,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects-plus-addon button {
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects-plus-addon button:hover:not(:disabled) i {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effects-plus-addon button:disabled {
@@ -1816,7 +1816,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-grid--head {
   height: 32px;
   font-weight: bold;
   font-size: 0.88em;
-  color: #d0d0d0;
+  color: var(--dx3rd-text, #d0d0d0);
   box-sizing: border-box;
 }
 
@@ -1850,7 +1850,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-grid--row {
   margin: 0;
   min-height: 32px;
   height: 32px;
-  background: rgba(0, 0, 0, 0.22);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.22);
   border-radius: 0;
   box-sizing: border-box;
 }
@@ -1881,7 +1881,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-input {
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-placeholder {
-  color: #888;
+  color: var(--dx3rd-muted, #888);
   font-size: 0.95em;
   user-select: none;
   text-align: center;
@@ -1899,11 +1899,11 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-play {
   margin: 0;
   padding: 0 6px;
   text-align: center;
-  color: #f5f5f5;
+  color: var(--dx3rd-text, #f5f5f5);
   font-size: inherit;
   font-weight: normal;
-  background: #404040;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--dx3rd-surface, #404040);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.16);
   border-radius: 3px;
   box-sizing: border-box;
   overflow: hidden;
@@ -1914,7 +1914,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-play {
 /* 플레이 모드: 어트리뷰트(첫 열) 값이 비어있으면 "-" 표시 */
 form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-grid--row .item-attr-effect-cell:first-child .item-attr-effect-play:empty::before {
   content: "-";
-  color: #888;
+  color: var(--dx3rd-muted, #888);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-cell--action {
@@ -1945,7 +1945,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-remove {
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-remove:hover:not(:disabled) i {
-  color: #dc3545;
+  color: var(--dx3rd-danger, #dc3545);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .item-attr-effect-remove:disabled {
@@ -2063,7 +2063,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .item-option-label {
   flex: 0 0 auto;
   font-weight: bold;
   font-size: inherit;
-  color: #f0f0f0;
+  color: var(--dx3rd-text, #f0f0f0);
   white-space: nowrap;
 }
 
@@ -2225,8 +2225,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-cell__head {
   box-sizing: border-box;
   font-weight: bold;
   font-size: inherit;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 /* 체크 헤더(레벨·로이스 감정·술식 환기 등): 라벨은 헤드 가로·세로 중앙, 체크박스는 오른쪽 */
@@ -2275,9 +2275,9 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-input {
   padding: 4px 8px;
   text-align: center;
   font-size: inherit;
-  color: #f5f5f5;
-  background: #404040;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--dx3rd-text, #f5f5f5);
+  background: var(--dx3rd-surface, #404040);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.2);
   border-radius: 2px;
 }
 
@@ -2289,9 +2289,9 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-readonly {
   padding: 4px 8px;
   box-sizing: border-box;
   text-align: center;
-  color: #f5f5f5;
-  background: #404040;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--dx3rd-text, #f5f5f5);
+  background: var(--dx3rd-surface, #404040);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.12);
   border-radius: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2317,9 +2317,9 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-split__input {
   box-sizing: border-box;
   text-align: center;
   font-size: inherit;
-  color: #f5f5f5;
-  background: #404040;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--dx3rd-text, #f5f5f5);
+  background: var(--dx3rd-surface, #404040);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.2);
   border-radius: 2px;
 }
 
@@ -2330,7 +2330,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-split__input--text {
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-detail-split__sep {
   flex: 0 0 auto;
   font-weight: bold;
-  color: #ccc;
+  color: var(--dx3rd-muted, #ccc);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc {
@@ -2352,8 +2352,8 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head {
   box-sizing: border-box;
   font-weight: bold;
   font-size: inherit;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__head-left {
@@ -2400,7 +2400,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc-power-type {
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__label {
   font-weight: bold;
   font-size: 0.85em;
-  color: #ccc;
+  color: var(--dx3rd-muted, #ccc);
   white-space: nowrap;
 }
 
@@ -2408,13 +2408,13 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__input {
   width: 4.5rem;
   min-width: 3.5rem;
   flex: 0 0 auto;
-  color: #ccc;
+  color: var(--dx3rd-muted, #ccc);
   font-size: 0.85em;
   font-weight: bold;
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__readonly {
-  color: #f5f5f5;
+  color: var(--dx3rd-text, #f5f5f5);
   text-align: center;
 }
 
@@ -2427,14 +2427,14 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__readonly--type {
   text-overflow: ellipsis;
   font-weight: bold;
   font-size: 0.85em;
-  color: #ccc;
+  color: var(--dx3rd-muted, #ccc);
   white-space: nowrap;
   text-align: center;
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc__readonly--expcost {
   min-width: 2rem;
-  color: #ccc;
+  color: var(--dx3rd-muted, #ccc);
   font-size: 0.85em;
   font-weight: bold;
 }
@@ -2459,7 +2459,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.power-description-edi
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.power-description-editor .editor-container {
   min-height: 8rem;
   flex: 1 1 auto;
-  background: #404040 !important;
+  background: var(--dx3rd-surface, #404040) !important;
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-desc prose-mirror.power-description-editor .editor-container .editor-content.ProseMirror {
@@ -2472,7 +2472,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .power-description-view.editor-content {
   padding: 0 6px;
   min-height: 80px;
   overflow: auto;
-  background: #404040 !important;
+  background: var(--dx3rd-surface, #404040) !important;
 }
 
 /* 탭 패널(상세 / 옵션 / 대상 등): 아이템 시트 공통 */
@@ -2527,9 +2527,9 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-re
   padding: 4px 0;
   max-height: 200px;
   overflow: auto;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.2);
   box-sizing: border-box;
 }
 
@@ -2541,7 +2541,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-em
   padding: 8px 10px;
   margin: 0;
   font-size: 0.9em;
-  color: #888;
+  color: var(--dx3rd-muted, #888);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-row {
@@ -2552,7 +2552,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-ro
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 10px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--dx3rd-border, #333);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-row:last-child {
@@ -2565,7 +2565,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-ic
   object-fit: contain;
   flex: 0 0 auto;
   align-self: center;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-search-name {
@@ -2591,7 +2591,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-add-btn {
 
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-add-btn:hover i,
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-add-btn:focus-visible i {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
 }
 
 /* 포함된 술식 — 상세 그리드와 동일한 검은 헤더 바(`dx3rd-detail-cell__head`) */
@@ -2607,7 +2607,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-se
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-empty {
   margin: 0;
   font-size: 0.9em;
-  color: #888;
+  color: var(--dx3rd-muted, #888);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-list {
@@ -2628,7 +2628,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-ic
   height: 40px;
   object-fit: contain;
   flex: 0 0 auto;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-body {
@@ -2651,7 +2651,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-na
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-meta.dx3rd-item-meta {
   min-height: 20px;
   font-size: 11px;
-  color: gray;
+  color: var(--dx3rd-muted, gray);
   max-width: 100%;
   text-align: left;
   display: flex;
@@ -2679,7 +2679,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-linked-me
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-missing {
-  color: #888;
+  color: var(--dx3rd-muted, #888);
   font-style: italic;
 }
 
@@ -2699,7 +2699,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-remove-bt
 
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-remove-btn:hover,
 form.dx3rd-fvtt .dx3rd-item-sheet.grimoire-sheet .dx3rd-grimoire-spell-remove-btn:focus-visible {
-  color: #dc3545;
+  color: var(--dx3rd-danger, #dc3545);
 }
 
 /* ============================================================
@@ -2754,9 +2754,9 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-results {
   padding: 4px 0;
   max-height: 200px;
   overflow: auto;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.2);
   box-sizing: border-box;
 }
 
@@ -2768,7 +2768,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-empty {
   padding: 8px 10px;
   margin: 0;
   font-size: 0.9em;
-  color: #888;
+  color: var(--dx3rd-muted, #888);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-row {
@@ -2779,7 +2779,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-row {
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 10px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--dx3rd-border, #333);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-row:last-child {
@@ -2792,7 +2792,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-icon {
   object-fit: contain;
   flex: 0 0 auto;
   align-self: center;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-search-name {
@@ -2818,7 +2818,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-add-btn {
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-add-btn:hover i,
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-add-btn:focus-visible i {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
 }
 
 /* 연결된 무기/비클 목록 */
@@ -2840,7 +2840,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-icon {
   height: 36px;
   object-fit: contain;
   flex: 0 0 auto;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-body {
@@ -2861,14 +2861,14 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-name {
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-missing {
-  color: #888;
+  color: var(--dx3rd-muted, #888);
   font-style: italic;
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-linked-meta.dx3rd-item-meta {
   min-height: 18px;
   font-size: 11px;
-  color: gray;
+  color: var(--dx3rd-muted, gray);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2904,7 +2904,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-remove-btn {
 
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-remove-btn:hover,
 form.dx3rd-fvtt .dx3rd-item-sheet .dx3rd-weapon-slot-remove-btn:focus-visible {
-  color: #dc3545;
+  color: var(--dx3rd-danger, #dc3545);
 }
 
 /* ============================================================
@@ -2933,9 +2933,9 @@ form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-results
   padding: 4px 0;
   max-height: 200px;
   overflow: auto;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.2);
   box-sizing: border-box;
 }
 
@@ -2947,7 +2947,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-empty {
   padding: 8px 10px;
   margin: 0;
   font-size: 0.9em;
-  color: #888;
+  color: var(--dx3rd-muted, #888);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-row {
@@ -2958,7 +2958,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-row {
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 10px;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--dx3rd-border, #333);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-row:last-child {
@@ -2971,7 +2971,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-icon {
   object-fit: contain;
   flex: 0 0 auto;
   align-self: center;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-search-name {
@@ -2997,7 +2997,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-add-btn {
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-add-btn:hover i,
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-add-btn:focus-visible i {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-linked {
@@ -3033,7 +3033,7 @@ form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-icon {
   height: 36px;
   object-fit: contain;
   flex: 0 0 auto;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-body {
@@ -3049,14 +3049,14 @@ form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-name {
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-missing {
-  color: #888;
+  color: var(--dx3rd-muted, #888);
   font-style: italic;
 }
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-meta.dx3rd-item-meta {
   min-height: 18px;
   font-size: 11px;
-  color: gray;
+  color: var(--dx3rd-muted, gray);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3092,6 +3092,6 @@ form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-remove-btn {
 
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-remove-btn:hover,
 form.dx3rd-fvtt .dx3rd-item-sheet.combo-sheet .dx3rd-combo-powers-remove-btn:focus-visible {
-  color: #dc3545;
+  color: var(--dx3rd-danger, #dc3545);
 }
 

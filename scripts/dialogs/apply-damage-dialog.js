@@ -41,6 +41,8 @@
    * @property {boolean} [ignoreGuard] 채팅 `sheetDamageIgnoreGuard` — true면 가드 미적용·체크 불가
    * @property {string} [afterDamageBatchId] 복수 타겟 데미지 적용 묶음 id(가해자 afterDamage는 모두 확정 후 1회)
    * @property {string[]} [afterDamageBatchDefenderIds] 묶음에 포함된 방어자 액터 id
+   * @property {string} [combatId] 데미지 롤이 생성된 Main의 Combat id
+   * @property {number|null} [initiativeEpoch] 데미지 롤이 생성된 Main의 initiative epoch
    */
 
   /**
@@ -156,6 +158,8 @@
       this.payload = payload;
       /** 확인으로 HP 반영 완료 시 true — 닫기만 하면 배치에 hp 0 기록 */
       this._applyDamageConfirmed = false;
+      /** 확인 더블클릭/연타로 비용·데미지가 중복 적용되는 것을 방지한다. */
+      this._confirmInProgress = false;
       /** 채팅 플래그 초기값 — 하단 제한 체크로 임의 변경 가능 */
       this._effective = {
         ignoreArmor: this.payload.ignoreArmor === true,
@@ -395,6 +399,16 @@
      * 확인 — 최종 데미지만큼 방어자 HP를 감소시킨 뒤 다이얼로그를 닫는다.
      */
     async _confirmApplyDamage() {
+      if (this._confirmInProgress) return;
+      this._confirmInProgress = true;
+      try {
+        return await this._confirmApplyDamageOnce();
+      } finally {
+        this._confirmInProgress = false;
+      }
+    }
+
+    async _confirmApplyDamageOnce() {
       const root = this.element;
       if (!root) return;
 
@@ -411,6 +425,71 @@
         return;
       }
 
+      // 실제 가드를 확정한 경우에만 체크된 무기들의 가드 비용을 별도로 처리한다.
+      // 콤보/이펙트 비용에는 합산하지 않으며, 미리보기 변경 시에도 비용을 평가하지 않는다.
+      const useGuard =
+        this._effective.ignoreGuard !== true &&
+        root.querySelector('[name="dx3rd-use-guard"]')?.checked === true;
+      const selectedGuardWeaponIds = [];
+      if (useGuard) {
+        const seen = new Set();
+        root.querySelectorAll('input[name="dx3rd-guard-weapon"]:checked').forEach((inp) => {
+          if (!(inp instanceof HTMLInputElement)) return;
+          const id = String(inp.value ?? "").trim();
+          if (!id || seen.has(id)) return;
+          seen.add(id);
+          selectedGuardWeaponIds.push(id);
+        });
+      }
+
+      if (selectedGuardWeaponIds.length) {
+        const Utils = window.DX3rdActorUtils;
+        if (
+          typeof Utils?.dx3rdApplyItemCost !== "function" ||
+          typeof Utils?.dx3rdCommitPreparedItemCosts !== "function"
+        ) {
+          console.warn("dx3rd-fvtt: guard weapon cost helpers unavailable");
+          ui.notifications?.error?.(game.i18n.localize("Dialogs.ApplyDamage.Block"));
+          return;
+        }
+
+        const preparedGuardCosts = [];
+        try {
+          for (const itemId of selectedGuardWeaponIds) {
+            const item = actor.items?.get?.(itemId);
+            if (!item || item.type !== "weapon") {
+              console.warn("dx3rd-fvtt: selected guard weapon missing", itemId);
+              ui.notifications?.error?.(game.i18n.localize("Dialogs.ApplyDamage.Block"));
+              return;
+            }
+            const result = await Utils.dx3rdApplyItemCost(actor, item, {
+              mode: "guard",
+              prepareOnly: true
+            });
+            if (result?.ok === false) return;
+            preparedGuardCosts.push({ item, result });
+          }
+
+          const committed = await Utils.dx3rdCommitPreparedItemCosts(actor, preparedGuardCosts, { phase: "all" });
+          if (committed?.ok === false) return;
+
+          if (typeof Utils.dx3rdPostPreparedItemCostInfo === "function") {
+            for (const entry of preparedGuardCosts) {
+              try {
+                await Utils.dx3rdPostPreparedItemCostInfo(actor, entry.item, entry.result);
+              } catch (e) {
+                console.warn("dx3rd-fvtt | guard weapon cost info chat failed", entry.item?.id, e);
+              }
+            }
+          }
+        } catch (e) {
+          console.warn("dx3rd-fvtt | guard weapon costs failed", e);
+          ui.notifications?.error?.(game.i18n.localize("Dialogs.ApplyDamage.Block"));
+          return;
+        }
+      }
+
+      // 가드 HP 비용이 먼저 적용될 수 있으므로, 데미지 계산 직전에 현재 HP를 다시 읽는다.
       const raw = actor.system?.attributes?.hp?.value;
       const cur = Number(raw);
       const curSafe = Number.isFinite(cur) ? Math.trunc(cur) : 0;
@@ -489,17 +568,27 @@
           Hooks.callAll("dx3rdAfterDamageApplied", {
             attackerId: resolveAfterDamageAttackerId(this.payload),
             sourceChatMessageId: String(this.payload?.sourceChatMessageId ?? "").trim(),
+            sourceItemId: String(this.payload?.sourceItemId ?? "").trim(),
+            useId: String(this.payload?.useId ?? "").trim(),
+            weaponItemIds: Array.isArray(this.payload?.weaponItemIds) ? this.payload.weaponItemIds.map(String) : [],
             defenderId: actor.id,
             hpLost: hpActuallyLost,
             afterDamageBatchId: batchId,
-            afterDamageBatchDefenderIds: batchDefIds
+            afterDamageBatchDefenderIds: batchDefIds,
+            combatId: String(this.payload?.combatId ?? "").trim(),
+            initiativeEpoch: Number.isFinite(Number(this.payload?.initiativeEpoch)) ? Math.trunc(Number(this.payload.initiativeEpoch)) : null
           });
         } else if (hpActuallyLost >= 1) {
           Hooks.callAll("dx3rdAfterDamageApplied", {
             attackerId: resolveAfterDamageAttackerId(this.payload),
             sourceChatMessageId: String(this.payload?.sourceChatMessageId ?? "").trim(),
+            sourceItemId: String(this.payload?.sourceItemId ?? "").trim(),
+            useId: String(this.payload?.useId ?? "").trim(),
+            weaponItemIds: Array.isArray(this.payload?.weaponItemIds) ? this.payload.weaponItemIds.map(String) : [],
             defenderId: actor.id,
-            hpLost: hpActuallyLost
+            hpLost: hpActuallyLost,
+            combatId: String(this.payload?.combatId ?? "").trim(),
+            initiativeEpoch: Number.isFinite(Number(this.payload?.initiativeEpoch)) ? Math.trunc(Number(this.payload.initiativeEpoch)) : null
           });
         }
       } catch (e) {
@@ -523,10 +612,15 @@
               Hooks.callAll("dx3rdAfterDamageApplied", {
                 attackerId: resolveAfterDamageAttackerId(p),
                 sourceChatMessageId: String(p.sourceChatMessageId ?? "").trim(),
+                sourceItemId: String(p.sourceItemId ?? "").trim(),
+                useId: String(p.useId ?? "").trim(),
+                weaponItemIds: Array.isArray(p.weaponItemIds) ? p.weaponItemIds.map(String) : [],
                 defenderId: defId,
                 hpLost: 0,
                 afterDamageBatchId: batchId,
-                afterDamageBatchDefenderIds: batchDefIds
+                afterDamageBatchDefenderIds: batchDefIds,
+                combatId: String(p.combatId ?? "").trim(),
+                initiativeEpoch: Number.isFinite(Number(p.initiativeEpoch)) ? Math.trunc(Number(p.initiativeEpoch)) : null
               });
             } catch (e) {
               console.warn("dx3rd-fvtt | afterDamage batch abandon hook failed", e);
@@ -549,8 +643,8 @@
     }
 
     /** @inheritDoc */
-    _onRender(context, options) {
-      super._onRender(context, options);
+    async _onRender(context, options) {
+      await super._onRender(context, options);
       queueMicrotask(() => {
         if (this.rendered && this.element?.parentElement) this.setPosition({});
       });

@@ -153,15 +153,6 @@
   async function removeSkillKeyFromActor(actor, skillKey) {
     const prev = getSkillsMapForUpdate(actor);
     const keysBefore = Object.keys(prev);
-    console.log("DX3rd | skill-delete [before]", {
-      actorId: actor.id,
-      uuid: actor.uuid,
-      isToken: actor.isToken,
-      skillKey,
-      keysBefore,
-      hadKey: Object.prototype.hasOwnProperty.call(prev, skillKey)
-    });
-
     if (!Object.prototype.hasOwnProperty.call(prev, skillKey) && prev[skillKey] === undefined) {
       console.warn("DX3rd | skill-delete: 키가 직렬화된 skills에 없음 (이름·키 불일치 가능)", { skillKey, keysBefore });
     }
@@ -181,7 +172,6 @@
       );
     }
 
-    console.log("DX3rd | skill-delete [ok]", { skillKey, keysAfter: Object.keys(actor._source?.system?.attributes?.skills ?? {}) });
   }
 
   class DX3rdSkillDialog extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -315,8 +305,8 @@
     }
 
     /** @override */
-    _onRender(context, options) {
-      super._onRender(context, options);
+    async _onRender(context, options) {
+      await super._onRender(context, options);
       const root = this.element;
       if (!root) return;
       const $root = $(root);
@@ -468,6 +458,7 @@
 
       const displayName = getDisplayNameForActorSkill(key, sk);
       const confirmed = await DialogV2.confirm({
+        classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
         window: { title: game.i18n.localize("Dialogs.Skills.SkillDeleteConfirmTitle") },
         content: `<p>${game.i18n.format("Dialogs.Skills.SkillDeleteConfirmContent", { Name: displayName })}</p>`,
         modal: true,

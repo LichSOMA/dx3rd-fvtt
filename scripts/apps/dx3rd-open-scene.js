@@ -68,20 +68,6 @@
     }
   }
 
-  async function postOpenSceneChatMessage(lines) {
-    const gm = getActiveGmUser();
-    if (!gm) return;
-    const safeLines = (Array.isArray(lines) ? lines : [])
-      .map((s) => foundry.utils.escapeHTML(String(s ?? "").trim()))
-      .filter(Boolean);
-    if (!safeLines.length) return;
-    await ChatMessage.create({
-      user: gm.id,
-      speaker: speakerForGmUser(gm),
-      content: `<div class="dx3rd-open-scene-msg">${safeLines.join("<br>")}</div>`
-    });
-  }
-
   async function postOpenSceneStartedMessage({ number, name, appearingNames }) {
     const gm = getActiveGmUser();
     if (!gm) return;
@@ -232,21 +218,17 @@ ${appearHtml}`;
    * 장면 정리 시퀀스
    * - 장면 열기: afterScenario 제외
    * - 세션 종료: afterScenario 포함
-   * @param {{ includeScenario?: boolean, log?: boolean, logLabel?: string }} [options]
+   * @param {{ includeScenario?: boolean }} [options]
    */
   async function runDisableHooksForSceneFlow(options) {
     const o = options ?? {};
     const includeScenario = o.includeScenario === true;
-    const log = o.log === true;
-    const label = String(o.logLabel ?? "").trim() || "open scene";
 
     const timings = ["afterRoll", "afterDamageRoll", "afterReaction", "afterSpell", "afterMajor", "afterMain", "afterRound", "afterScene"];
     if (includeScenario) timings.push("afterScenario");
 
-    if (log) console.log(`dx3rd-fvtt | ${label} | disable hooks start`, { timings });
     for (const t of timings) {
       await runDisableHooksForTiming(t);
-      if (log) console.log(`dx3rd-fvtt | ${label} | disable hook executed: ${t}`);
     }
   }
 
@@ -311,7 +293,7 @@ ${appearHtml}`;
             const v = readDialogValues();
             if (!v) return null;
 
-            await runDisableHooksForSceneFlow({ includeScenario: false, log: true, logLabel: "open scene" });
+            await runDisableHooksForSceneFlow({ includeScenario: false });
 
             await postOpenSceneStartedMessage({
               number: v.number,
@@ -336,13 +318,12 @@ ${appearHtml}`;
         {
           label: game.i18n.localize("DX3rd.OpenScene.SessionEnd"),
           callback: async () => {
-            await runDisableHooksForSceneFlow({ includeScenario: true, log: true, logLabel: "close session" });
+            await runDisableHooksForSceneFlow({ includeScenario: true });
             await executeMacrosByPrefix(PREFIX_SESSION_AFTER);
             await postOpenSceneTitleOnly(game.i18n.localize("DX3rd.OpenScene.SessionEnd"));
 
             _state.history = [];
             await saveHistoryToSettings();
-            console.log("dx3rd-fvtt | close session | scene history cleared");
             return { sessionEnd: true };
           }
         }

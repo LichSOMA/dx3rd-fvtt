@@ -158,9 +158,46 @@ Hooks.on("preCreateItem", (document, data, options) => {
   document.updateSource(foundry.utils.mergeObject(foundry.utils.duplicate(document.toObject()), patch, mergeDefaults));
 });
 
+/** Actor별 비클 단독 장착 후처리를 순차 실행한다. */
+const _dx3rdVehicleEquipExclusiveChains = new Map();
+
+async function dx3rdQueueVehicleEquipExclusive(actor, itemId) {
+  const aid = String(actor?.id ?? actor?.uuid ?? "").trim();
+  const iid = String(itemId ?? "").trim();
+  if (!aid || !iid) return;
+
+  const previous = _dx3rdVehicleEquipExclusiveChains.get(aid) ?? Promise.resolve();
+  const current = previous
+    .catch(() => undefined)
+    .then(async () => {
+      const equipped = actor.items?.get?.(iid);
+      // 대기 중 다시 해제되었거나 삭제된 요청은 이미 낡은 요청이므로 건드리지 않는다.
+      if (!equipped || equipped.type !== "vehicle" || equipped.system?.equipment !== true) return;
+
+      const patches = [];
+      for (const it of actor.items ?? []) {
+        if (it.id === iid) continue;
+        if (it.type !== "vehicle") continue;
+        if (it.system?.equipment === true) patches.push({ _id: it.id, "system.equipment": false });
+      }
+      if (!patches.length) return;
+      await actor.updateEmbeddedDocuments("Item", patches, { dx3rdVehicleEquipExclusive: true });
+    });
+
+  _dx3rdVehicleEquipExclusiveChains.set(aid, current);
+  try {
+    await current;
+  } finally {
+    if (_dx3rdVehicleEquipExclusiveChains.get(aid) === current) {
+      _dx3rdVehicleEquipExclusiveChains.delete(aid);
+    }
+  }
+}
+
 /**
  * 비클은 액터당 1개만 장착 가능.
  * - 어떤 비클이 `system.equipment: true`로 켜지면, 같은 액터의 다른 비클 장착을 모두 해제한다.
+ * - 단일 actor mutation executor에서 Actor별로 직렬 처리하여 연속/동시 장착의 마지막 요청이 수렴하도록 한다.
  */
 Hooks.on("updateItem", async (item, changes, options, userId) => {
   try {
@@ -170,25 +207,14 @@ Hooks.on("updateItem", async (item, changes, options, userId) => {
     if (nextEquip !== true) return;
     const actor = item.parent;
     if (!actor) return;
-    if (userId !== undefined && userId !== null) {
-      if (String(userId) !== String(game.userId)) return;
-    } else if (
-      window.DX3rdAuthority?.isCurrentActorMutationExecutor?.(actor, {
-        initiatorUserId: "",
-        allowInitiatorGm: false
-      }) !== true
-    ) {
-      return;
-    }
 
-    const patches = [];
-    for (const it of actor.items ?? []) {
-      if (it.id === item.id) continue;
-      if (it.type !== "vehicle") continue;
-      if (it.system?.equipment === true) patches.push({ _id: it.id, "system.equipment": false });
-    }
-    if (!patches.length) return;
-    await actor.updateEmbeddedDocuments("Item", patches, { dx3rdVehicleEquipExclusive: true });
+    const isExecutor = window.DX3rdAuthority?.isCurrentActorMutationExecutor?.(actor, {
+      initiatorUserId: userId ?? "",
+      allowInitiatorGm: userId !== undefined && userId !== null
+    });
+    if (isExecutor !== true) return;
+
+    await dx3rdQueueVehicleEquipExclusive(actor, item.id);
   } catch (e) {
     console.warn("dx3rd-fvtt | vehicle equipment exclusive update failed", e);
   }

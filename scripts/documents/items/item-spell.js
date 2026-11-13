@@ -82,7 +82,6 @@ function ensureSpellSystemDefaults(system, item) {
   else s.disable = String(s.disable);
   if (typeof s.macro !== "string") s.macro = "";
   if (typeof s.attackSpell !== "boolean") s.attackSpell = false;
-  if (typeof s.spellDamageFormula !== "string") s.spellDamageFormula = "";
   if (typeof s.spellDamageDice !== "string") s.spellDamageDice = "";
   else s.spellDamageDice = String(s.spellDamageDice);
   if (typeof s.spellDamageModify !== "string") s.spellDamageModify = "";
@@ -135,7 +134,7 @@ function applySpellEffectTabRulesToSystem(system) {
     system.restriction ??= {};
     system.restriction.ignoreArmor = false;
     system.restriction.ignoreReduce = false;
-    system.spellDamageFormula = "";
+    if (Object.prototype.hasOwnProperty.call(system, "spellDamageFormula")) system.spellDamageFormula = "";
     system.spellDamageDice = "";
     system.spellDamageModify = "";
     system.resistance = "";
@@ -167,7 +166,6 @@ Hooks.on("preCreateItem", (document, data, options) => {
       disable: "",
       macro: "",
       attackSpell: false,
-      spellDamageFormula: "",
       spellDamageDice: "",
       spellDamageModify: "",
       restriction: { ignoreArmor: false, ignoreReduce: false },

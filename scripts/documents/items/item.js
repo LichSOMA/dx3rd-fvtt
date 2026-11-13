@@ -68,6 +68,8 @@ function dx3rdNormalizeAttributeRows(raw) {
 function dx3rdEnsureTargetAppliedPrepared(ta) {
   if (!ta || typeof ta !== "object") return;
   if (typeof ta.check !== "boolean") ta.check = false;
+  if (typeof ta.runTiming !== "string") ta.runTiming = "";
+  else ta.runTiming = String(ta.runTiming);
   if (typeof ta.disable !== "string") ta.disable = "";
   else ta.disable = String(ta.disable);
   ta.attributes = dx3rdNormalizeAttributeRows(ta.attributes);
@@ -486,6 +488,36 @@ function dx3rdItemEffectRunTimingForRules(item) {
 }
 
 /**
+ * 대상 Applied 실행 타이밍 허용 값.
+ * - 무기/비클/방어구/기타/일회용: 수동 사용 시 즉시만
+ * - 술식: 즉시/성공 시
+ * - 콤보/이펙트/사이오닉: 판정→명중→데미지 적용 lifecycle 네 단계
+ * `afterMainProcess`는 현재 대상 snapshot lifecycle이 없으므로 대상 Applied에서는 허용하지 않는다.
+ * @param {string} itemType
+ * @returns {Set<string>}
+ */
+function dx3rdTargetAppliedTimingAllowedForItemType(itemType) {
+  const t = String(itemType ?? "").trim();
+  if (t === "weapon" || t === "vehicle" || t === "protect" || t === "etc" || t === "expendable" || t === "connection") {
+    return new Set(["immediate"]);
+  }
+  if (t === "spell") return new Set(["immediate", "afterSuccess"]);
+  return new Set(["immediate", "afterSuccess", "afterHit", "afterDamage"]);
+}
+
+/**
+ * 대상 Applied 실행 타이밍 SSOT. 오직 `system.targetApplied.runTiming`만 사용한다.
+ * 빈 값 또는 허용되지 않는 값은 실행하지 않는다. 본체 `system.runTiming`은 상속하지 않는다.
+ * @param {{ type?: string, system?: object } | null | undefined} item
+ * @returns {string}
+ */
+function dx3rdTargetAppliedRunTimingForRules(item) {
+  const allowed = dx3rdTargetAppliedTimingAllowedForItemType(item?.type);
+  const own = String(item?.system?.targetApplied?.runTiming ?? "").trim();
+  return allowed.has(own) ? own : "";
+}
+
+/**
  * 사용 초기화(`used.reset`)·공격 초기화(`used.attackReset`) 등 — `-`/공백이면 추적 안 함(횟수 증가·소진 판정 제외).
  * @param {unknown} resetRaw
  * @returns {boolean}
@@ -516,6 +548,8 @@ window.DX3rdItemUtils = Object.assign(window.DX3rdItemUtils || {}, {
 
   itemOptionEffectivelyEnabled: dx3rdItemOptionEffectivelyEnabled,
   itemEffectRunTimingForRules: dx3rdItemEffectRunTimingForRules,
+  targetAppliedTimingAllowedForItemType: dx3rdTargetAppliedTimingAllowedForItemType,
+  targetAppliedRunTimingForRules: dx3rdTargetAppliedRunTimingForRules,
   itemUsedResetTracksUses: dx3rdItemUsedResetTracksUses
 });
 
@@ -601,7 +635,8 @@ Hooks.on("preUpdateItem", (item, changes, _options, _userId) => {
   }
 });
 
-Hooks.once("init", async () => {
+Hooks.once("init", () => {
+  window.DX3rdItemPartialsReady = (async () => {
   try {
     const url = "systems/dx3rd-fvtt/templates/items/partial-extension-hp-damage-rows.hbs";
     const res = await fetch(url, { cache: "no-cache" });
@@ -679,4 +714,5 @@ Hooks.once("init", async () => {
   } catch (_e) {
     /* ignore */
   }
+  })();
 });

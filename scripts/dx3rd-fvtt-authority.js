@@ -25,12 +25,12 @@
   function assignedActorIdForUser(user) {
     if (!user) return "";
     const ch = user.character;
-    return String(ch?.id ?? ch ?? user?._source?.character ?? "").trim();
+    return String(ch?.id ?? ch ?? "").trim();
   }
 
   function actorIdentityIds(actor) {
     return new Set(
-      [actor?.id, actor?.token?.actorId, actor?._source?._id]
+      [actor?.id, actor?.token?.actorId]
         .map((v) => String(v ?? "").trim())
         .filter(Boolean)
     );

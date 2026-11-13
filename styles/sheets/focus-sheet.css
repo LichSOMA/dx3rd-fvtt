@@ -74,8 +74,8 @@
   box-sizing: border-box;
   font-weight: bold;
   font-size: inherit;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 .dx3rd-focus-sheet .dx3rd-desc.dx3rd-desc--focus .dx3rd-desc__head-left {
@@ -100,8 +100,8 @@
   width: 100%;
   padding: 6px;
   box-sizing: border-box;
-  color: #f5f5f5;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5);
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 2px;
   resize: none;
@@ -135,8 +135,8 @@
   padding: 5px 6px;
   box-sizing: border-box;
   font-weight: bold;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 .dx3rd-focus-sheet__event-toolbar-title {
@@ -155,8 +155,8 @@
 }
 
 .dx3rd-focus-sheet__event-card {
-  border: 1px solid rgba(80, 80, 80, 0.55);
-  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgb(var(--dx3rd-scrim-rgb, 80 80 80) / 0.55);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.18);
   padding: 8px;
   box-sizing: border-box;
 }
@@ -218,18 +218,18 @@
   padding: 0;
   background: transparent;
   border: none;
-  color: rgba(245, 245, 245, 0.9);
+  color: rgb(var(--dx3rd-ink-rgb, 245 245 245) / 0.9);
   cursor: pointer;
 }
 
 .dx3rd-focus-sheet__event-add:hover,
 .dx3rd-focus-sheet__event-add:focus-visible {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
 }
 
 .dx3rd-focus-sheet__event-del:hover,
 .dx3rd-focus-sheet__event-del:focus-visible {
-  color: #dc3545 !important;
+  color: var(--dx3rd-danger, #dc3545) !important;
 }
 
 .dx3rd-focus-sheet__event-add i {
@@ -252,8 +252,8 @@
   margin: 0 0 6px 0;
   box-sizing: border-box;
   font-weight: bold;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 .dx3rd-focus-sheet:not(.dx3rd-focus-sheet--editable) .dx3rd-focus-sheet__happening-table-head {
@@ -314,8 +314,8 @@
   line-height: 30px;
   padding: 0 8px;
   box-sizing: border-box;
-  color: #f5f5f5 !important;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5) !important;
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -348,20 +348,20 @@
   padding: 0;
   background: transparent;
   border: none;
-  color: rgba(245, 245, 245, 0.9);
+  color: rgb(var(--dx3rd-ink-rgb, 245 245 245) / 0.9);
   cursor: pointer;
   transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
 }
 
 .dx3rd-focus-sheet__happening-add:hover,
 .dx3rd-focus-sheet__happening-add:focus-visible {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
   background: rgba(255, 187, 0, 0.08);
 }
 
 .dx3rd-focus-sheet__happening-del:hover,
 .dx3rd-focus-sheet__happening-del:focus-visible {
-  color: #dc3545 !important;
+  color: var(--dx3rd-danger, #dc3545) !important;
   background: rgba(220, 53, 69, 0.08);
 }
 
@@ -426,7 +426,7 @@
   display: block;
   width: 66px;
   height: 66px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.2);
   border-radius: 2px;
   object-fit: contain;
   cursor: pointer;
@@ -453,8 +453,8 @@
   padding: 5px 6px;
   box-sizing: border-box;
   font-weight: bold;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 .dx3rd-focus-sheet .dx3rd-sheet-top__name-field,
@@ -470,13 +470,13 @@
   padding: 0 8px;
   box-sizing: border-box;
   text-align: center;
-  color: #f5f5f5;
-  background: #404040;
+  color: var(--dx3rd-text, #f5f5f5);
+  background: var(--dx3rd-surface, #404040);
 }
 
 .dx3rd-focus-sheet .dx3rd-sheet-top__name-field {
-  color: #f5f5f5 !important;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5) !important;
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -508,8 +508,8 @@
   padding: 5px 6px;
   box-sizing: border-box;
   font-weight: bold;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 .dx3rd-focus-sheet__endcond-summary {
@@ -522,8 +522,8 @@
   line-height: 32px;
   text-align: center;
   font-weight: 700;
-  color: #f5f5f5;
-  background: #404040;
+  color: var(--dx3rd-text, #f5f5f5);
+  background: var(--dx3rd-surface, #404040);
   border: none;
   border-radius: 0;
   cursor: pointer;
@@ -541,8 +541,8 @@
   top: calc(100% + 6px);
   width: 280px;
   padding: 10px;
-  background: rgba(10, 10, 18, 0.96);
-  border: 1px solid rgba(80, 80, 80, 0.65);
+  background: rgb(var(--dx3rd-scrim-rgb, 10 10 18) / 0.96);
+  border: 1px solid rgb(var(--dx3rd-scrim-rgb, 80 80 80) / 0.65);
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
   z-index: 30;
 }
@@ -578,8 +578,8 @@
   padding: 5px 6px;
   box-sizing: border-box;
   font-weight: bold;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 .dx3rd-focus-sheet__section-head--with-input {
@@ -595,7 +595,7 @@
   margin: 0;
   background: transparent;
   border: none;
-  color: rgba(245, 245, 245, 0.85);
+  color: rgb(var(--dx3rd-ink-rgb, 245 245 245) / 0.85);
   font-weight: 700;
   font-size: 12px;
   line-height: 26px;
@@ -603,7 +603,7 @@
 }
 
 .dx3rd-focus-sheet__section-left-action:hover {
-  color: #dc3545;
+  color: var(--dx3rd-danger, #dc3545);
 }
 
 .dx3rd-focus-sheet__section-left-action:focus {
@@ -640,8 +640,8 @@
   height: 26px;
   padding: 0 6px;
   text-align: center;
-  color: #f5f5f5 !important;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5) !important;
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -669,8 +669,8 @@
   padding: 5px 6px;
   box-sizing: border-box;
   font-weight: bold;
-  background: #000;
-  color: #fff;
+  background: var(--dx3rd-panel, #000);
+  color: var(--dx3rd-text, #fff);
 }
 
 .dx3rd-focus-sheet__input-body {
@@ -687,8 +687,8 @@
   box-sizing: border-box;
   line-height: 32px;
   text-align: center;
-  color: #f5f5f5 !important;
-  background: #404040 !important;
+  color: var(--dx3rd-text, #f5f5f5) !important;
+  background: var(--dx3rd-surface, #404040) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -716,11 +716,11 @@
 
 .dx3rd-focus-sheet__cell {
   aspect-ratio: 1 / 1;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.25);
   box-shadow: none;
   position: relative;
   overflow: hidden; /* glow/gradient가 gap으로 번지는 것 방지 */
-  border: 1px solid rgba(80, 80, 80, 0.6); /* 기본 테두리(두께 통일) */
+  border: 1px solid rgb(var(--dx3rd-scrim-rgb, 80 80 80) / 0.6); /* 기본 테두리(두께 통일) */
   box-sizing: border-box;
 }
 
@@ -771,7 +771,7 @@
 
 .dx3rd-focus-sheet__overlay-help {
   font-size: 13px;
-  color: #e8e8e8;
+  color: var(--dx3rd-text, #e8e8e8);
 }
 
 .dx3rd-focus-sheet__overlay {
@@ -801,7 +801,7 @@
 }
 
 .dx3rd-focus-sheet__overlay-name--clickable:hover {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
 }
 
 .dx3rd-focus-sheet__overlay-prefix {
@@ -843,8 +843,8 @@
   box-sizing: border-box;
   height: 30px;
   padding: 0 6px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.16);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.28);
   border-radius: 0;
   display: flex;
   align-items: center;
@@ -861,9 +861,9 @@
   box-sizing: border-box;
   height: 30px;
   padding: 0 6px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.22);
   border-top: 0;
-  background: rgba(0, 0, 0, 0.38);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.38);
   border-radius: 0;
   display: flex;
   align-items: center;
@@ -872,7 +872,7 @@
 
 .dx3rd-focus-sheet__overlay-applied {
   border: 1px solid rgba(255, 187, 0, 0.35);
-  background: rgba(0, 0, 0, 0.28);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.28);
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
@@ -882,7 +882,7 @@
 .dx3rd-focus-sheet__overlay-applied-line {
   font-weight: 700;
   font-size: 12px;
-  color: rgba(230, 230, 230, 0.95);
+  color: rgb(var(--dx3rd-ink-rgb, 230 230 230) / 0.95);
   white-space: pre-line;
 }
 

@@ -1,0 +1,218 @@
+/* Palette only: existing sheet geometry and semantic resource fills stay intact. */
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window, #dx3rd-action-ui-side-control, .dx3rd-action-ui-window) {
+  --dx3rd-bg: #0b0a13;
+  --dx3rd-panel: #000;
+  --dx3rd-surface: #404040;
+  --dx3rd-control: #29252e;
+  --dx3rd-text: #e8e5df;
+  --dx3rd-muted: #a6a0ae;
+  --dx3rd-border: #59535f;
+  --dx3rd-border-strong: #a6a0ae;
+  --dx3rd-hover: #403846;
+  --dx3rd-active: #504455;
+  --dx3rd-accent: #ffbb00;
+  --dx3rd-danger: #f16060;
+  --dx3rd-success: #6ecb91;
+  --dx3rd-info: #73aae6;
+  --dx3rd-ink-rgb: 232 229 223;
+  --dx3rd-scrim-rgb: 0 0 0;
+  --dx3rd-theme-font: var(--font-primary, Arial, sans-serif);
+  --dx3rd-scheme: dark;
+  --dx3rd-field-line: color-mix(in srgb, var(--dx3rd-border) 70%, var(--dx3rd-bg));
+}
+body[data-dx3rd-system-theme="simple-light"] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window, #dx3rd-action-ui-side-control, .dx3rd-action-ui-window) {
+  --dx3rd-bg: #d9dce1;
+  --dx3rd-panel: #b5bbc3;
+  --dx3rd-surface: #c3c7cd;
+  --dx3rd-control: #e4e7eb;
+  --dx3rd-text: #262a32;
+  --dx3rd-muted: #424c59;
+  --dx3rd-border: #8b95a3;
+  --dx3rd-border-strong: #626d7b;
+  --dx3rd-hover: #bfc8d3;
+  --dx3rd-active: #abb9ca;
+  --dx3rd-accent: #294d73;
+  --dx3rd-danger: #8a1d14;
+  --dx3rd-success: #205333;
+  --dx3rd-info: #244d78;
+  --dx3rd-ink-rgb: 38 42 50;
+  --dx3rd-scheme: light;
+}
+body[data-dx3rd-system-theme="retro-terminal"] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window, #dx3rd-action-ui-side-control, .dx3rd-action-ui-window) {
+  --dx3rd-bg: #050908;
+  --dx3rd-panel: #07110d;
+  --dx3rd-surface: #0d1b15;
+  --dx3rd-control: #13231d;
+  --dx3rd-text: #8fffc7;
+  --dx3rd-muted: #6cb99a;
+  --dx3rd-border: #36584a;
+  --dx3rd-border-strong: #6ccea3;
+  --dx3rd-hover: #244b3a;
+  --dx3rd-active: #17382b;
+  --dx3rd-accent: #baffdd;
+  --dx3rd-danger: #ff8585;
+  --dx3rd-success: #8fffc7;
+  --dx3rd-info: #87c7ff;
+  --dx3rd-ink-rgb: 143 255 199;
+  --dx3rd-theme-font: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+body[data-dx3rd-system-theme="terminal-red"] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window, #dx3rd-action-ui-side-control, .dx3rd-action-ui-window) {
+  --dx3rd-bg: #0b0505;
+  --dx3rd-panel: #160909;
+  --dx3rd-surface: #210e0e;
+  --dx3rd-control: #291313;
+  --dx3rd-text: #ff9b9b;
+  --dx3rd-muted: #c57878;
+  --dx3rd-border: #643737;
+  --dx3rd-border-strong: #dc8585;
+  --dx3rd-hover: #512525;
+  --dx3rd-active: #3b1919;
+  --dx3rd-accent: #ffd0d0;
+  --dx3rd-danger: #ff8585;
+  --dx3rd-success: #ff9b9b;
+  --dx3rd-info: #87c7ff;
+  --dx3rd-ink-rgb: 255 155 155;
+  --dx3rd-theme-font: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) {
+  --font-body: var(--dx3rd-font-system, var(--dx3rd-theme-font));
+  --font-window-title: var(--font-body);
+  color: var(--dx3rd-text);
+  font-family: var(--font-body);
+  color-scheme: var(--dx3rd-scheme);
+  scrollbar-color: var(--dx3rd-muted) transparent;
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window):not(.dx3rd-overlay-dialog) {
+  background: var(--dx3rd-bg);
+  border-color: var(--dx3rd-border);
+}
+
+/* Fixed to the sheet viewport, so scrolling never moves the CRT edge shading.
+ * One layer combines scanlines/vignette without covering input hit targets. */
+body:is([data-dx3rd-system-theme="retro-terminal"], [data-dx3rd-system-theme="terminal-red"]) :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt).sheet {
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    background: repeating-linear-gradient(to bottom,
+      rgba(255, 255, 255, 0.025) 0,
+      rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 4px);
+    box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.74);
+  }
+}
+
+/* Local tokens also cover core light/dark resets on individual controls. */
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window),
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) :is(input, select, textarea, button, a.button) {
+  --color-text-primary: var(--dx3rd-text);
+  --color-text-secondary: var(--dx3rd-muted);
+  --color-text-emphatic: var(--dx3rd-accent);
+  --color-text-heading: var(--dx3rd-text);
+  --color-text-light-primary: var(--dx3rd-text);
+  --color-text-light-heading: var(--dx3rd-text);
+  --color-text-light-highlight: var(--dx3rd-accent);
+  --color-text-light-0: var(--dx3rd-text);
+  --color-text-light-1: var(--dx3rd-text);
+  --color-text-light-2: var(--dx3rd-text);
+  --color-text-light-3: var(--dx3rd-text);
+  --color-text-light-4: var(--dx3rd-text);
+  --color-text-light-5: var(--dx3rd-muted);
+  --color-text-light-6: var(--dx3rd-muted);
+  --color-text-dark-primary: var(--dx3rd-text);
+  --color-text-dark-secondary: var(--dx3rd-muted);
+  --color-text-hyperlink: var(--dx3rd-info);
+  --color-border-light-primary: var(--dx3rd-border);
+  --color-border-dark-primary: var(--dx3rd-border);
+  --color-border-highlight: var(--dx3rd-accent);
+  --color-border-highlight-alt: var(--dx3rd-accent);
+  --color-cool-3: var(--dx3rd-border);
+  --color-cool-4: var(--dx3rd-surface);
+  --color-cool-5: var(--dx3rd-bg);
+  --color-warm-1: var(--dx3rd-accent);
+  --color-warm-2: var(--dx3rd-active);
+  --color-light-2: var(--dx3rd-text);
+  --color-shadow-primary: color-mix(in srgb, var(--dx3rd-accent) 35%, transparent);
+  --button-background-color: var(--dx3rd-control);
+  --button-text-color: var(--dx3rd-text);
+  --button-border-color: var(--dx3rd-border);
+  --button-hover-background-color: var(--dx3rd-hover);
+  --button-hover-text-color: var(--dx3rd-accent);
+  --button-focus-outline-color: var(--dx3rd-accent);
+  --input-background-color: var(--dx3rd-control);
+  --input-text-color: var(--dx3rd-text);
+  --input-border-color: var(--dx3rd-border);
+  --input-focus-outline-color: var(--dx3rd-accent);
+  --checkbox-background-color: var(--dx3rd-muted);
+  --checkbox-unchecked-color: var(--dx3rd-muted);
+  --checkbox-checked-color: var(--dx3rd-accent);
+  --checkbox-checkmark-color: var(--dx3rd-bg);
+  --color-scrollbar: var(--dx3rd-muted);
+  accent-color: var(--dx3rd-accent);
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) > :is(.window-header, .window-content) {
+  background: var(--dx3rd-bg);
+  color: var(--dx3rd-text);
+  border-color: var(--dx3rd-border);
+}
+/* Core colors the title itself; setting only its parent leaves light text behind. */
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) > .window-header .window-title {
+  color: var(--dx3rd-text);
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) :is(button:not(.icon, [class*="fa-"], .fas, .far, .fab), input, select, textarea:not(.dx3rd-webfont-css-editor__form textarea)) {
+  font-family: var(--font-body);
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) :is(input, select, textarea) {
+  color: var(--dx3rd-text);
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) select option {
+  background: var(--dx3rd-control);
+  color: var(--dx3rd-text);
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) :is(button, a.button):not(:disabled):is(:hover, :focus-visible) {
+  --button-background-color: var(--dx3rd-hover);
+  --button-text-color: var(--dx3rd-accent);
+}
+/* Preserve transparent stat fields and existing special-purpose button fills. */
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) input::placeholder {
+  color: var(--dx3rd-muted);
+}
+
+body[data-dx3rd-system-theme] .dx3rd-overlay-dialog__panel {
+  background: var(--dx3rd-bg);
+}
+
+/* One frame per field group, not one full frame on both label and value.
+   Inside outlines preserve dimensions and stay visible over child backgrounds. */
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt).sheet
+  :is(.sheet-wrapper, .dx3rd-item-sheet, .dx3rd-focus-sheet)
+  :is(.cell:not(:has(> .dx3rd-condition-stack)), .dx3rd-condition-stack,
+      .dx3rd-detail-cell, .dx3rd-sheet-top__name-block, .dx3rd-desc,
+      .dx3rd-focus-sheet__input-block, .dx3rd-focus-sheet__endcond) {
+  outline: 1px solid var(--dx3rd-field-line);
+  outline-offset: -1px;
+}
+/* A single bottom stroke separates each header from its value area. */
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt).sheet
+  :is(.sheet-wrapper, .dx3rd-item-sheet, .dx3rd-focus-sheet)
+  :is(.cell--title, .dx3rd-detail-cell__head, .dx3rd-sheet-top__name-label,
+      .dx3rd-desc__head, .dx3rd-focus-sheet__input-head, .dx3rd-focus-sheet__endcond-label) {
+  box-shadow: inset 0 -1px 0 var(--dx3rd-field-line);
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt).sheet
+  .sheet-stat :is(.title:not(:where(.skill-box .title)), .value)::before {
+  box-shadow: inset 0 0 0 1px var(--dx3rd-field-line);
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt).sheet
+  .sheet-stat :is(.name-wrapper, .stat-list, .skill-box .title)::before {
+  border-color: var(--dx3rd-field-line);
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt).sheet
+  .sheet-stat .skill-box .title::before {
+  border-width: 1px;
+}

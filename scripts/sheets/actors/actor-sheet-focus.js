@@ -16,6 +16,18 @@
       super(...args);
       /** @type {Record<string, number>} */
       this._tabScrollTops = {};
+      this._focusAutosaveState = {
+        events: {
+          path: "system.focus.events.table.entries",
+          queuedEntries: null,
+          promise: null
+        },
+        happening: {
+          path: "system.focus.happening.table.entries",
+          queuedEntries: null,
+          promise: null
+        }
+      };
     }
 
     static DEFAULT_OPTIONS = foundry.utils.mergeObject(foundry.utils.deepClone(super.DEFAULT_OPTIONS), {
@@ -109,8 +121,6 @@
     }
 
     async _updateObject(event, formData) {
-      // eslint-disable-next-line no-console
-      console.debug("[DX3rdFocusSheet] _updateObject start", { eventType: event?.type, formData });
       const expanded = foundry.utils.expandObject(formData);
       const flattened = foundry.utils.flattenObject(expanded);
 
@@ -190,14 +200,11 @@
         flattened["system.focus.happening.table.entries"] = nextEntries;
       }
 
-      // eslint-disable-next-line no-console
-      console.debug("[DX3rdFocusSheet] _updateObject prepared", { touched, nextEntries, flattened });
-
       return super._updateObject(event, flattened);
     }
 
-    _onRender(context, options) {
-      super._onRender(context, options);
+    async _onRender(context, options) {
+      await super._onRender(context, options);
       const el = this.element;
       if (!el) return;
       const $el = el.jquery ? el : $(el);
@@ -207,7 +214,7 @@
       this._bindProgressGridClicks($el);
       this._bindProgressReset($el);
       this._bindHappeningTable($el);
-      this._bindHappeningAutosaveDebug($el);
+      this._bindHappeningAutosave($el);
       this._bindEventTable($el);
       this._bindEventAutosave($el);
     }
@@ -258,6 +265,45 @@
     }
 
     /**
+     * Focus 테이블 autosave를 직렬화하고, 실행 중 들어온 변경은 최신 snapshot 하나로 합친다.
+     * Sheet가 재렌더되어 DOM이 교체되어도 인스턴스 상태를 공유한다.
+     * @param {"events"|"happening"} kind
+     * @param {any[]} entries
+     * @returns {Promise<void>}
+     */
+    _queueFocusAutosave(kind, entries) {
+      const state = this._focusAutosaveState?.[kind];
+      if (!state) return Promise.resolve();
+
+      state.queuedEntries = foundry.utils.deepClone(Array.isArray(entries) ? entries : []);
+      if (state.promise) return state.promise;
+
+      state.promise = (async () => {
+        try {
+          while (state.queuedEntries !== null) {
+            const nextEntries = state.queuedEntries;
+            state.queuedEntries = null;
+            await this.actor.update({ [state.path]: nextEntries });
+          }
+        } finally {
+          state.promise = null;
+        }
+      })();
+
+      return state.promise;
+    }
+
+    /**
+     * 구조 변경(행 추가/삭제) 전에 같은 테이블의 대기 중 autosave를 모두 반영한다.
+     * @param {"events"|"happening"} kind
+     * @returns {Promise<void>}
+     */
+    async _flushFocusAutosave(kind) {
+      const state = this._focusAutosaveState?.[kind];
+      if (state?.promise) await state.promise;
+    }
+
+    /**
      * 이벤트 테이블: 추가/삭제
      * @param {JQuery} $el
      */
@@ -281,6 +327,7 @@
         addBtn.addEventListener("click", async (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
+          await this._flushFocusAutosave("events");
           const cur = foundry.utils.deepClone(actor.system?.focus?.events?.table?.entries ?? []);
           const last = cur.length ? cur[cur.length - 1] : null;
           const nextAt = Math.max(0, Math.trunc(Number(last?.triggerAt) || 0));
@@ -302,6 +349,7 @@
         btn.addEventListener("click", async (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
+          await this._flushFocusAutosave("events");
           const idx = Math.max(0, Math.trunc(Number(btn.dataset.index) || 0));
           const cur = foundry.utils.deepClone(actor.system?.focus?.events?.table?.entries ?? []);
           if (!Array.isArray(cur) || idx < 0 || idx >= cur.length) return;
@@ -323,7 +371,6 @@
       if (table.dataset.dx3rdAutosaveBound) return;
       table.dataset.dx3rdAutosaveBound = "1";
 
-      let pending = false;
       const readEntries = () => {
         /** @type {any[]} */
         const out = [];
@@ -337,8 +384,7 @@
           const diff = get('input[data-focus-event-field="patchDifficulty"]');
           const maxA = get('input[data-focus-event-field="patchMaxAttainment"]');
           const macro = get('input[data-focus-event-field="macroRef"]');
-          const idEl = get('[data-focus-event-id]');
-          const id = idEl instanceof HTMLElement ? String(idEl.getAttribute("data-focus-event-id") ?? "").trim() : "";
+          const id = String(rowEl.getAttribute("data-focus-event-id") ?? "").trim();
 
           const num = (el) => Math.max(0, Math.trunc(Number(el?.value) || 0));
           const txt = (el) => String(el?.value ?? "");
@@ -376,14 +422,8 @@
         if (!this._isSheetEditing()) return;
         if (!this.actor?.canUserModify?.(game.user, "update")) return;
         if (ev.type !== "change") return;
-        try {
-          if (pending) return;
-          pending = true;
-          const entries = readEntries();
-          await this.actor.update({ "system.focus.events.table.entries": entries });
-        } finally {
-          pending = false;
-        }
+        const entries = readEntries();
+        await this._queueFocusAutosave("events", entries);
       };
 
       table.addEventListener("change", handler);
@@ -485,11 +525,10 @@
     }
 
     /**
-     * 트러블슈팅용: 해프닝 입력 변경이 실제로 발생/저장되는지 확인.
-     * - change/input 이벤트를 콘솔에 남기고, change 시 submit()을 강제로 호출한다.
+     * 해프닝 테이블: 변경 시 최신 DOM snapshot을 직렬화하여 저장한다.
      * @param {JQuery} $el
      */
-    _bindHappeningAutosaveDebug($el) {
+    _bindHappeningAutosave($el) {
       const root = $el[0];
       if (!root) return;
       const table = root.querySelector(".dx3rd-focus-sheet__happening-table");
@@ -497,7 +536,6 @@
       if (table.dataset.dx3rdAutosaveBound) return;
       table.dataset.dx3rdAutosaveBound = "1";
 
-      let pending = false;
       const readEntriesFromDom = () => {
         /** @type {any[]} */
         const out = [];
@@ -542,61 +580,16 @@
         const row = t.closest?.(".dx3rd-focus-sheet__happening-row");
         if (!(row instanceof HTMLElement)) return;
 
-        const value = t instanceof HTMLInputElement && t.type === "checkbox" ? t.checked : t.value;
-        // eslint-disable-next-line no-console
-        console.debug("[DX3rdFocusSheet] happening DOM event", {
-          type: ev.type,
-          field,
-          index: row.dataset.index,
-          value,
-          sheetEditable: this._isSheetEditing(),
-          docEditable: this.isEditable
-        });
-
         if (ev.type === "change") {
           try {
-            if (pending) return;
-            pending = true;
             const entries = readEntriesFromDom();
-            // eslint-disable-next-line no-console
-            console.debug("[DX3rdFocusSheet] happening update → actor.update", { entries });
-            await this.actor.update({ "system.focus.happening.table.entries": entries });
-            // eslint-disable-next-line no-console
-            console.debug("[DX3rdFocusSheet] actor.update() ok", {
-              saved0: this.actor.system?.focus?.happening?.table?.entries?.[0],
-              saved0Timing: this.actor.system?.focus?.happening?.table?.entries?.[0]?.releaseTiming
-            });
-            setTimeout(() => {
-              try {
-                const a = this.actor;
-                const again0 = a?.system?.focus?.happening?.table?.entries?.[0];
-                const againTiming = again0?.releaseTiming;
-                const fromGame = game?.actors?.get?.(a?.id ?? "");
-                const fromGame0 = fromGame?.system?.focus?.happening?.table?.entries?.[0];
-                const fromGameTiming = fromGame0?.releaseTiming;
-                // eslint-disable-next-line no-console
-                console.debug("[DX3rdFocusSheet] 100ms later snapshot", {
-                  actorId: a?.id,
-                  again0,
-                  againTiming,
-                  fromGameTiming,
-                  sameInstance: fromGame === a
-                });
-              } catch (e2) {
-                // eslint-disable-next-line no-console
-                console.error("[DX3rdFocusSheet] 100ms later snapshot failed", e2);
-              }
-            }, 100);
+            await this._queueFocusAutosave("happening", entries);
           } catch (e) {
-            // eslint-disable-next-line no-console
-            console.error("[DX3rdFocusSheet] actor.update() failed", e);
-          } finally {
-            pending = false;
+            console.error("[DX3rdFocusSheet] happening autosave failed", e);
           }
         }
       };
 
-      table.addEventListener("input", handler);
       table.addEventListener("change", handler);
     }
 
@@ -625,6 +618,7 @@
         addBtn.addEventListener("click", async (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
+          await this._flushFocusAutosave("happening");
 
           const cur = foundry.utils.deepClone(actor.system?.focus?.happening?.table?.entries ?? []);
           const nextMin = cur.length ? Math.max(0, Math.trunc(Number(cur[cur.length - 1]?.max) || 0)) + 1 : 1;
@@ -647,6 +641,7 @@
         btn.addEventListener("click", async (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
+          await this._flushFocusAutosave("happening");
           const idx = Math.max(0, Math.trunc(Number(btn.dataset.index) || 0));
 
           const cur = foundry.utils.deepClone(actor.system?.focus?.happening?.table?.entries ?? []);
@@ -898,6 +893,7 @@
         `;
 
         const picked = await DialogV2.wait({
+          classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
           window: { title },
           position: { width: 520, height: "auto" },
           content,

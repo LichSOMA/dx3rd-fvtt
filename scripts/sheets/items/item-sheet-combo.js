@@ -358,6 +358,7 @@ class DX3rdComboSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
   };
 
   async _prepareContext(options) {
+    await window.DX3rdItemPartialsReady;
     const context = await foundry.applications.api.HandlebarsApplicationMixin(
       foundry.applications.sheets.ItemSheetV2
     ).prototype._prepareContext.call(this, options);
@@ -480,8 +481,8 @@ class DX3rdComboSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
     return super._updateObject(event, flattened);
   }
 
-  _onRender(context, options) {
-    super._onRender(context, options);
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     const el = this.element;
     if (!el) return;
     const $el = el.jquery ? el : $(el);

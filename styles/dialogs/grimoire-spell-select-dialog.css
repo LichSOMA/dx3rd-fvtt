@@ -32,7 +32,7 @@
   padding: 6px 8px;
   border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.12);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.12);
   cursor: pointer;
   user-select: none;
 }
@@ -84,7 +84,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  color: gray;
+  color: var(--dx3rd-muted, gray);
   font-size: 0.82em;
   line-height: 1.35;
   width: fit-content;

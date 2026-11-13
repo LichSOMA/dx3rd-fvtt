@@ -356,6 +356,8 @@ Hooks.once("init", () => {
 
   // HP 전역 보호: 어떤 업데이트 경로라도 HP value가 HP max를 넘지 않도록 보정한다.
   const _dx3rdHpClampInFlight = new Set();
+  // clamp 진행 중 들어온 후속 Actor 갱신은 버리지 않고, 완료 직후 최신 HP/max로 한 번 더 수렴시킨다.
+  const _dx3rdHpClampPending = new Set();
   Hooks.on("updateActor", async (doc, _changes, options, userId) => {
     if (!(doc instanceof Actor)) return;
     if (doc.type !== "character" && doc.type !== "npc") return;
@@ -373,22 +375,36 @@ Hooks.once("init", () => {
     }
 
     const aid = String(doc.id ?? "");
-    if (!aid || _dx3rdHpClampInFlight.has(aid)) return;
+    if (!aid) return;
+    if (_dx3rdHpClampInFlight.has(aid)) {
+      _dx3rdHpClampPending.add(aid);
+      return;
+    }
 
     const curRaw = Number(doc.system?.attributes?.hp?.value);
     const maxRaw = Number(doc.system?.attributes?.hp?.max);
     const cur = Number.isFinite(curRaw) ? Math.trunc(curRaw) : null;
     const max = Number.isFinite(maxRaw) ? Math.trunc(maxRaw) : null;
-    if (cur === null || max === null) return;
-    if (cur <= max) return;
+    if (cur === null || max === null || cur <= max) return;
 
     _dx3rdHpClampInFlight.add(aid);
     try {
-      if (!doc.canUserModify(game.user, "update")) return;
-      await doc.update({ "system.attributes.hp.value": max }, { dx3rdSilentHpClamp: true });
+      do {
+        _dx3rdHpClampPending.delete(aid);
+
+        const curRaw = Number(doc.system?.attributes?.hp?.value);
+        const maxRaw = Number(doc.system?.attributes?.hp?.max);
+        const cur = Number.isFinite(curRaw) ? Math.trunc(curRaw) : null;
+        const max = Number.isFinite(maxRaw) ? Math.trunc(maxRaw) : null;
+        if (cur === null || max === null || cur <= max) break;
+        if (!doc.canUserModify(game.user, "update")) break;
+
+        await doc.update({ "system.attributes.hp.value": max }, { dx3rdSilentHpClamp: true });
+      } while (_dx3rdHpClampPending.has(aid));
     } catch (e) {
       console.error("dx3rd-fvtt: hp clamp failed", e);
     } finally {
+      _dx3rdHpClampPending.delete(aid);
       _dx3rdHpClampInFlight.delete(aid);
     }
   });

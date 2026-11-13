@@ -30,7 +30,7 @@
   padding: 5px 6px;
   border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
   border-radius: 3px;
-  background: rgba(0, 0, 0, 0.12);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.12);
   min-height: 1.75rem;
   box-sizing: border-box;
 }
@@ -74,7 +74,7 @@
   padding: 5px 6px;
   border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
   border-radius: 3px;
-  background: rgba(0, 0, 0, 0.12);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.12);
   min-height: 1.75rem;
   box-sizing: border-box;
   color: var(--color-text-light-0, #eee);
@@ -113,3 +113,15 @@
   text-align: center;
 }
 
+
+.dx3rd-spell-roll__invoke-input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+
+.dx3rd-spell-roll__invoke-input::placeholder {
+  color: var(--color-text-light-6, #aaa);
+  opacity: 1;
+}

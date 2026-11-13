@@ -14,7 +14,7 @@
   width: 100%;
   margin: 0;
   table-layout: fixed;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -36,7 +36,7 @@
 }
 
 .dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table tr:first-child td:not(:last-child) {
-  border-right: 2px solid #fff;
+  border-right: 2px solid var(--dx3rd-border-strong, #fff);
 }
 
 .dx3rd-fvtt.ability-dialog .dx3rd-fvtt-ability-table tr:nth-child(2) {

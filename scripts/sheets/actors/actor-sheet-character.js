@@ -266,8 +266,8 @@ class DX3rdCharacterSheet extends window.DX3rdRenderActorSheet {
       });
   }
 
-  _onRender(context, options) {
-    super._onRender(context, options);
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     const el = this.element;
     if (!el) return;
     const $el = el.jquery ? el : $(el);
@@ -308,6 +308,7 @@ class DX3rdCharacterSheet extends window.DX3rdRenderActorSheet {
       `;
 
       const amount = await DialogV2.wait({
+        classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
         window: { title },
         content,
         modal: true,

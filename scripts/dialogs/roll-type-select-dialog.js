@@ -118,6 +118,16 @@
         : [];
       /** @type {string} (아이템 사용) 후처리용 소스 아이템 id — 침식 비용 등 */
       this.sourceItemId = String(options.sourceItemId ?? "").trim();
+      /** 이번 사용 인스턴스 id + 최초 대상 스냅샷 */
+      this.useId = String(options.useId ?? "").trim();
+      this.targetActorIds = Array.isArray(options.targetActorIds)
+        ? [...new Set(options.targetActorIds.map((id) => String(id ?? "").trim()).filter(Boolean))]
+        : [];
+      /** 판정 미리보기를 위해 선활성화된 아이템. 비용 실패 시 롤 처리부가 원복한다. */
+      this.preActivatedItemIds = Array.isArray(options.preActivatedItemIds)
+        ? [...new Set(options.preActivatedItemIds.map((id) => String(id ?? "").trim()).filter(Boolean))]
+        : [];
+      this.comboSelfRollBatchToken = String(options.comboSelfRollBatchToken ?? "").trim();
       /** @type {string} 기능 판정 시 능력치 베이스 덮어쓰기(콤보 능력치 효과참조) — `body`|`sense`|`mind`|`social` */
       const sba = String(options.skillBaseAbilityId ?? "").trim();
       this.skillBaseAbilityId = ["body", "sense", "mind", "social"].includes(sba) ? sba : "";
@@ -190,19 +200,7 @@
       const b = Number.isFinite(base) ? base : 0;
       let weaponModifyBonus = 0;
       const ids = this.weaponItemIds.length > 0 ? this.weaponItemIds : (this.weaponItemId ? [this.weaponItemId] : []);
-      for (const wid of ids) {
-        if (!wid) continue;
-        const w = actor.items.get(wid);
-        if (w?.type === "weapon" && Utils.dx3rdWeaponAttackBonusesForRoll) {
-          weaponModifyBonus += Utils.dx3rdWeaponAttackBonusesForRoll(actor, w).modifyToHit;
-        } else if (w?.type === "vehicle") {
-          // 비클 수정치(system.modify)도 명중 수정치로 가산
-          const evalFn = Utils?.evalItemAddFormula;
-          if (typeof evalFn === "function") {
-            weaponModifyBonus += Math.trunc(Number(evalFn(actor, w, w.system?.modify)) || 0);
-          }
-        }
-      }
+      weaponModifyBonus = Utils.dx3rdWeaponHitModifyBonusForAttack(actor, ids, this.attackKind);
       let addNumeric = b + weaponModifyBonus;
       const distasteFn = window.DX3rdConditions?.isUrgeDistasteAdjacentPenaltyActive;
       if (typeof distasteFn === "function" && distasteFn(actor)) {
@@ -297,8 +295,8 @@
     }
 
     /** @inheritDoc */
-    _onRender(context, options) {
-      super._onRender(context, options);
+    async _onRender(context, options) {
+      await super._onRender(context, options);
       const root = this.element;
       if (!root) return;
       const panel = root.querySelector(".dx3rd-roll-type-select");
@@ -353,12 +351,9 @@
 
     _pick(rollType) {
       if (this._finished) return;
-      if (this.attackKind === "melee" || this.attackKind === "ranged") {
-        const targets = game.user?.targets;
-        if (!targets || targets.size === 0) {
-          ui.notifications?.info?.(game.i18n.localize("Notes.NotificationSelectTarget"));
-          return;
-        }
+      if ((this.attackKind === "melee" || this.attackKind === "ranged") && this.targetActorIds.length === 0) {
+        ui.notifications?.info?.(game.i18n.localize("Notes.NotificationSelectTarget"));
+        return;
       }
       const root = this.element;
       const difficultyNow = root ? this._readDifficultyInput(root) : "";
@@ -387,9 +382,11 @@
       if (this.weaponItemIds.length > 0) {
         payload.weaponItemIds = this.weaponItemIds.slice();
       }
-      if (this.sourceItemId) {
-        payload.sourceItemId = this.sourceItemId;
-      }
+      if (this.sourceItemId) payload.sourceItemId = this.sourceItemId;
+      if (this.useId) payload.useId = this.useId;
+      if (this.targetActorIds.length) payload.targetActorIds = this.targetActorIds.slice();
+      if (this.preActivatedItemIds.length) payload.preActivatedItemIds = this.preActivatedItemIds.slice();
+      if (this.comboSelfRollBatchToken) payload.comboSelfRollBatchToken = this.comboSelfRollBatchToken;
       if (this.skillBaseAbilityId) {
         payload.skillBaseAbilityId = this.skillBaseAbilityId;
       }
@@ -413,7 +410,7 @@
 
   /**
    * @param {foundry.documents.Actor} actor
-   * @param {{ kind: "ability"|"skill", id: string, majorOnly?: boolean, fixedRollType?: "major"|"reaction"|"dodge"|"urge"|"fear", defaultDifficulty?: string, attackKind?: "melee"|"ranged", weaponItemId?: string, weaponItemIds?: string[], sourceItemId?: string, skillBaseAbilityId?: string }} payload
+   * @param {{ kind: "ability"|"skill", id: string, majorOnly?: boolean, fixedRollType?: "major"|"reaction"|"dodge"|"urge"|"fear", defaultDifficulty?: string, attackKind?: "melee"|"ranged", weaponItemId?: string, weaponItemIds?: string[], sourceItemId?: string, useId?: string, targetActorIds?: string[], preActivatedItemIds?: string[], comboSelfRollBatchToken?: string, skillBaseAbilityId?: string }} payload
    * @returns {Promise<object | null>}
    */
   function open(actor, payload) {
@@ -425,9 +422,14 @@
     const attackKindRaw = String(payload.attackKind ?? "").trim();
     const attackKindNorm =
       attackKindRaw === "ranged" ? "ranged" : attackKindRaw === "melee" ? "melee" : "";
-    if (attackKindNorm === "melee" || attackKindNorm === "ranged") {
-      const targets = game.user?.targets;
-      if (!targets || targets.size === 0) {
+    let targetActorIds = Array.isArray(payload.targetActorIds)
+      ? [...new Set(payload.targetActorIds.map((id) => String(id ?? "").trim()).filter(Boolean))]
+      : [];
+    if ((attackKindNorm === "melee" || attackKindNorm === "ranged") && targetActorIds.length === 0) {
+      targetActorIds = [...new Set(
+        [...(game.user?.targets ?? [])].map((t) => String(t?.actor?.id ?? "").trim()).filter(Boolean)
+      )];
+      if (targetActorIds.length === 0) {
         ui.notifications?.info?.(game.i18n.localize("Notes.NotificationSelectTarget"));
         return Promise.resolve(null);
       }
@@ -443,6 +445,9 @@
       ? payload.weaponItemIds.map((id) => String(id ?? "").trim()).filter(Boolean)
       : [];
     const sourceItemId = String(payload.sourceItemId ?? "").trim();
+    const useId = String(payload.useId ?? "").trim();
+    const preActivatedItemIds = Array.isArray(payload.preActivatedItemIds) ? payload.preActivatedItemIds : [];
+    const comboSelfRollBatchToken = String(payload.comboSelfRollBatchToken ?? "").trim();
     const skillBaseAbilityIdRaw = String(payload.skillBaseAbilityId ?? "").trim();
     const skillBaseAbilityId = ["body", "sense", "mind", "social"].includes(skillBaseAbilityIdRaw)
       ? skillBaseAbilityIdRaw
@@ -460,6 +465,10 @@
         weaponItemId,
         weaponItemIds,
         sourceItemId,
+        useId,
+        targetActorIds,
+        preActivatedItemIds,
+        comboSelfRollBatchToken,
         skillBaseAbilityId,
         _resolve: resolve
       });

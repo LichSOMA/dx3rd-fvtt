@@ -26,8 +26,8 @@ class DX3rdNpcSheet extends window.DX3rdRenderActorSheet {
     return this._prepareCharacterNpcSheetContext(options);
   }
 
-  _onRender(context, options) {
-    super._onRender(context, options);
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     const el = this.element;
     if (!el) return;
     const $el = el.jquery ? el : $(el);

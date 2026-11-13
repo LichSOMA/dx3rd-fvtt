@@ -111,7 +111,7 @@ function dx3rdIsPlayerAssignedActor(actor) {
   for (const user of game.users ?? []) {
     if (!user || user.isGM) continue;
     const character = user.character;
-    const assignedId = String(character?.id ?? character ?? user?._source?.character ?? "").trim();
+    const assignedId = String(character?.id ?? character ?? "").trim();
     if (assignedId && assignedId === actorId) return true;
   }
   return false;

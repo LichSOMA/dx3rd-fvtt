@@ -19,6 +19,7 @@ class DX3rdWeaponSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
 
   /** 신드롬 능력치 기본값을 넣지 않기 위해 독립 컨텍스트(시트 템플릿에 신드롬 그리드 없음). */
   async _prepareContext(options) {
+    await window.DX3rdItemPartialsReady;
     const context = await foundry.applications.api.HandlebarsApplicationMixin(
       foundry.applications.sheets.ItemSheetV2
     ).prototype._prepareContext.call(this, options);
@@ -108,8 +109,8 @@ class DX3rdWeaponSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
     return super._updateObject(event, flattened);
   }
 
-  _onRender(context, options) {
-    super._onRender(context, options);
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     const el = this.element;
     if (!el) return;
     const $el = el.jquery ? el : $(el);

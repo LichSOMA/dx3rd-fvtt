@@ -564,7 +564,7 @@
       });
 
       Hooks.on("renderActorSheet", (app, html) => this._injectActorHeaderHudKindButton(app, html));
-      Hooks.on("renderActorSheetV2", (app, html) => this._injectActorHeaderHudKindButton(app, html));
+      Hooks.on("renderActorSheetV2", (app, html) => this._injectActorHeaderHudKindButton(app, html, true));
     }
 
     /**
@@ -1225,7 +1225,7 @@
       return true;
     }
 
-    _injectActorHeaderHudKindButton(app, html) {
+    _injectActorHeaderHudKindButton(app, html, fromActorSheetV2Hook = false) {
       const actor = app?.actor || app?.object || app?.document;
       if (!actor) return;
       if (actor.type === "focus") return;
@@ -1234,7 +1234,7 @@
       const $root = html?.jquery ? html : $(html);
       const $header = $root.find(".window-header");
       if (!$header.length) return;
-      if ($header.find(".dx3rd-action-hud-kind-btn").length) return;
+      $header.find(".dx3rd-action-hud-kind-btn").remove();
 
       const title = game.i18n.localize("DX3rd.ActionHUD.ActorHudKindButtonTitle");
       const btn = $(`
@@ -1242,6 +1242,14 @@
           <i class="fa-solid fa-heart-pulse"></i> <span class="label">${esc(game.i18n.localize("DX3rd.ActionHUD.HudLabel"))}</span>
         </button>
       `);
+
+      // Match the emotion/standing controls: V2 uses native header-control
+      // styling; legacy sheets need a compact, transparent header button.
+      const sheetRoot = $header.closest(".application, .window-app");
+      if (!fromActorSheetV2Hook && sheetRoot.length
+          && !$header.closest(".application-v2").length) {
+        btn.addClass("dx3rd-action-hud-kind-btn--legacy-sheet");
+      }
 
       const stop = (ev) => ev.stopPropagation();
       btn.on("pointerdown", stop);
@@ -1484,6 +1492,7 @@
     Hooks.on("closeFilePicker", onCloseFilePicker);
 
     const openPromise = DialogV2.wait({
+      classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
       window: { title },
       position: { width: 560, height: "auto" },
       content,

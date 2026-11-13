@@ -13,7 +13,7 @@
   padding: 10px 12px;
   border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.14));
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.22);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.22);
 }
 
 .dx3rd-apply-damage-dialog__name {
@@ -49,7 +49,7 @@
 }
 
 .dx3rd-apply-damage-dialog__hp-remain--danger {
-  color: #e86868;
+  color: var(--dx3rd-danger, #e86868);
 }
 
 .dx3rd-apply-damage-dialog__form {
@@ -57,7 +57,7 @@
   padding: 10px 12px;
   border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.12));
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.18);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.18);
 }
 
 .dx3rd-apply-damage-dialog__guard-toggle {
@@ -126,7 +126,7 @@
   font-weight: 600;
   text-align: center;
   color: var(--color-text-light-2, #eee);
-  background: rgba(0, 0, 0, 0.28);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.28);
   border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.14));
   border-radius: 4px;
   cursor: default;
@@ -147,7 +147,7 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--color-text-light-2, #eee);
-  background: rgba(0, 0, 0, 0.28);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.28);
   border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.14));
   border-radius: 4px;
 }
@@ -313,7 +313,7 @@
   padding: 8px 12px;
   border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.1));
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.12);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.12);
 }
 
 .dx3rd-apply-damage-dialog__restriction-row {

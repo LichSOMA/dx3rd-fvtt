@@ -40,35 +40,35 @@
 }
 
 .spell-angel-dialog .angel-die--selectable {
-  border: 2px solid #444;
-  background: #040404;
-  color: #e8e8e8;
+  border: 2px solid var(--dx3rd-border, #444);
+  background: var(--dx3rd-panel, #040404);
+  color: var(--dx3rd-text, #e8e8e8);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .spell-angel-dialog .angel-die--selectable:hover {
-  background: #e8e8e8;
-  color: #dc3545;
+  background: var(--dx3rd-hover, #e8e8e8);
+  color: var(--dx3rd-danger, #dc3545);
 }
 
 .spell-angel-dialog .angel-die--selectable.selected {
-  background: #e8e8e8;
-  color: #dc3545;
+  background: var(--dx3rd-active, #e8e8e8);
+  color: var(--dx3rd-danger, #dc3545);
 }
 
 .spell-angel-dialog .angel-die--locked {
-  border: 2px solid #444;
-  background: #2a2a2a;
-  color: #888;
+  border: 2px solid var(--dx3rd-border, #444);
+  background: var(--dx3rd-surface, #2a2a2a);
+  color: var(--dx3rd-muted, #888);
   cursor: default;
   opacity: 0.9;
 }
 
 .spell-angel-dialog .angel-die--removed {
-  border: 2px dashed #666;
-  background: #1a1a1a;
-  color: #c62828;
+  border: 2px dashed var(--dx3rd-border, #666);
+  background: var(--dx3rd-panel, #1a1a1a);
+  color: var(--dx3rd-danger, #c62828);
   text-decoration: line-through;
   opacity: 0.85;
   cursor: not-allowed;
@@ -77,7 +77,7 @@
 .spell-angel-dialog .angel-chain-sep {
   margin: 10px 0;
   border: none;
-  border-top: 2px solid #333;
+  border-top: 2px solid var(--dx3rd-border, #333);
   opacity: 0.85;
 }
 
@@ -87,7 +87,7 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   padding-top: 8px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--dx3rd-border-strong, #ddd);
 }
 
 .spell-angel-dialog .angel-confirm:disabled {

@@ -224,8 +224,8 @@
     }
 
     /** @override */
-    _onRender(context, options) {
-      super._onRender(context, options);
+    async _onRender(context, options) {
+      await super._onRender(context, options);
       const root = this.element;
       if (!root) return;
       const $root = $(root);
@@ -429,6 +429,7 @@
 
       const displayName = resolveSkillSettingsDisplayName(skillKey, this.element);
       const confirmed = await DialogV2.confirm({
+        classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
         window: { title: game.i18n.localize("Dialogs.Skills.SkillDeleteConfirmTitle") },
         content: `<p>${game.i18n.format("Dialogs.Skills.SkillDeleteConfirmContent", { Name: displayName })}</p>`,
         modal: true,

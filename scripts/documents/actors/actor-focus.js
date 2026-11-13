@@ -12,8 +12,12 @@
   const SYSTEM_ID = "dx3rd-fvtt";
   /** @type {Set<string>} */
   const _dx3rdFocusEventTriggerInFlight = new Set();
+  /** 실행 중 들어온 진행도 중 가장 높은 값을 보존한다. @type {Map<string, number>} */
+  const _dx3rdFocusEventTriggerPendingMax = new Map();
   /** @type {Set<string>} */
   const _dx3rdFocusEndTriggerInFlight = new Set();
+  /** 종료 판정 실행 중 들어온 후속 요청을 완료 직후 재검사하기 위한 marker. @type {Set<string>} */
+  const _dx3rdFocusEndTriggerPending = new Set();
 
   function focusProgressValueForEvents(actor) {
     const f = actor?.system?.focus ?? {};
@@ -33,7 +37,12 @@
     if (!game.user?.isGM) return;
     const aid = String(actor.id ?? "");
     if (!aid) return;
-    if (_dx3rdFocusEventTriggerInFlight.has(aid)) return;
+    const requestedProgress = Math.max(0, Math.trunc(Number(progressValue) || 0));
+    if (_dx3rdFocusEventTriggerInFlight.has(aid)) {
+      const prev = _dx3rdFocusEventTriggerPendingMax.get(aid);
+      _dx3rdFocusEventTriggerPendingMax.set(aid, prev === undefined ? requestedProgress : Math.max(prev, requestedProgress));
+      return;
+    }
     _dx3rdFocusEventTriggerInFlight.add(aid);
     try {
       const f = actor.system?.focus ?? {};
@@ -42,7 +51,7 @@
       const fired = new Set(Array.isArray(f?.events?.fired) ? f.events.fired : []);
       const eligible = entries
         .filter((e) => e && typeof e === "object")
-        .filter((e) => Math.trunc(Number(e.triggerAt) || 0) <= progressValue)
+        .filter((e) => Math.trunc(Number(e.triggerAt) || 0) <= requestedProgress)
         .filter((e) => e.id && !fired.has(e.id))
         .sort((a, b) => Math.trunc(Number(a.triggerAt) || 0) - Math.trunc(Number(b.triggerAt) || 0));
       if (!eligible.length) return;
@@ -107,7 +116,12 @@
         }
       }
     } finally {
+      const pendingProgress = _dx3rdFocusEventTriggerPendingMax.get(aid);
+      _dx3rdFocusEventTriggerPendingMax.delete(aid);
       _dx3rdFocusEventTriggerInFlight.delete(aid);
+      if (pendingProgress !== undefined) {
+        void dx3rdTriggerFocusEventsForProgress(actor, pendingProgress);
+      }
     }
   }
 
@@ -145,7 +159,10 @@
     }
     if (!reached) return;
 
-    if (_dx3rdFocusEndTriggerInFlight.has(aid)) return;
+    if (_dx3rdFocusEndTriggerInFlight.has(aid)) {
+      _dx3rdFocusEndTriggerPending.add(aid);
+      return;
+    }
     _dx3rdFocusEndTriggerInFlight.add(aid);
     try {
       await actor.update({ "system.focus.state": "ended" });
@@ -173,6 +190,9 @@
       /* ignore */
     } finally {
       _dx3rdFocusEndTriggerInFlight.delete(aid);
+      if (_dx3rdFocusEndTriggerPending.delete(aid)) {
+        void dx3rdEndFocusByGoalIfNeeded(actor);
+      }
     }
   }
 

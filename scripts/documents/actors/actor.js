@@ -907,6 +907,69 @@ const DX3RD_SELF_ROLL_SNAPSHOT_SUFFIX = "::dx3rd-self-roll";
 const DX3RD_COMBO_SELF_ROLL_SNAPSHOT_SUFFIX = "::dx3rd-combo-self-roll";
 const DX3RD_SELF_ROLL_SNAPSHOT_INFLIGHT = new Map();
 const DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES = new Map();
+const DX3RD_TRANSIENT_STATE_TTL_MS = 180_000;
+
+function dx3rdMainCombatScopeForActor(actor) {
+  const combat = game.combat ?? null;
+  if (!combat?.started || !actor) return { combatId: "", initiativeEpoch: null, round: null };
+  if (String(combat.getFlag?.("dx3rd-fvtt", "phase") ?? "") !== "main") {
+    return { combatId: "", initiativeEpoch: null, round: null };
+  }
+  const actorUuid = String(actor?.uuid ?? "").trim();
+  const actorId = String(actor?.id ?? "").trim();
+  const represented = (combat.combatants ?? []).some((c) => {
+    const a = c?.actor;
+    if (!a) return false;
+    if (actorUuid && String(a.uuid ?? "") === actorUuid) return true;
+    return !!actorId && String(a.id ?? "") === actorId;
+  });
+  if (!represented) return { combatId: "", initiativeEpoch: null, round: null };
+  return {
+    combatId: String(combat.id ?? ""),
+    initiativeEpoch: Math.max(0, Math.trunc(Number(combat.getFlag?.("dx3rd-fvtt", "initiativeEpoch") ?? 0) || 0)),
+    round: Math.max(0, Math.trunc(Number(combat.round) || 0))
+  };
+}
+
+function dx3rdIsComboSelfBatchScopeCurrent(batch) {
+  const combatId = String(batch?.combatId ?? "").trim();
+  if (!combatId) return true;
+  const combat = game.combats?.get?.(combatId) ?? null;
+  if (!combat?.started) return false;
+  if (String(combat.getFlag?.("dx3rd-fvtt", "phase") ?? "") !== "main") return false;
+  const currentEpoch = Math.max(0, Math.trunc(Number(combat.getFlag?.("dx3rd-fvtt", "initiativeEpoch") ?? 0) || 0));
+  return currentEpoch === Math.trunc(Number(batch?.initiativeEpoch) || 0);
+}
+
+function dx3rdTouchComboSelfBatch(key, batch) {
+  if (!batch) return;
+  if (batch.expiryTimer) clearTimeout(batch.expiryTimer);
+  batch.lastActivityAt = Date.now();
+  batch.expiryTimer = setTimeout(() => {
+    const current = DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.get(key);
+    if (current !== batch) return;
+    const elapsed = Date.now() - Number(batch.lastActivityAt ?? 0);
+    if (elapsed < DX3RD_TRANSIENT_STATE_TTL_MS) {
+      dx3rdTouchComboSelfBatch(key, batch);
+      return;
+    }
+    DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.delete(key);
+  }, DX3RD_TRANSIENT_STATE_TTL_MS);
+}
+
+function dx3rdDeleteComboSelfBatch(key) {
+  const batch = DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.get(key) ?? null;
+  if (batch?.expiryTimer) clearTimeout(batch.expiryTimer);
+  return DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.delete(key);
+}
+
+function dx3rdClearComboSelfRollSnapshotBatchesForCombat(combatOrId) {
+  const combatId = String(combatOrId?.id ?? combatOrId ?? "").trim();
+  if (!combatId) return;
+  for (const [key, batch] of DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES) {
+    if (String(batch?.combatId ?? "") === combatId) dx3rdDeleteComboSelfBatch(key);
+  }
+}
 
 /** @param {foundry.documents.Item} item */
 function dx3rdSelfRollSnapshotSourceId(item) {
@@ -917,6 +980,8 @@ function dx3rdSelfRollSnapshotSourceId(item) {
 /** 콤보 사용 중 자기 Roll-on-Apply 스냅샷을 한 Applied로 묶기 위한 배치. */
 function dx3rdBeginComboSelfRollSnapshotBatch(comboItem, runTiming = "") {
   if (!comboItem || comboItem.type !== "combo" || !comboItem.actor?.id) return "";
+  const now = Date.now();
+  const scope = dx3rdMainCombatScopeForActor(comboItem.actor);
   const sourceIds = new Set([String(comboItem.id)]);
   const C = window.DX3rdComboUtils;
   if (typeof C?.getComboMemberPowerIds === "function") {
@@ -932,31 +997,39 @@ function dx3rdBeginComboSelfRollSnapshotBatch(comboItem, runTiming = "") {
     runTiming: String(runTiming ?? "").trim(),
     sourceIds,
     entries: new Map(),
-    createdAt: Date.now()
+    combatId: scope.combatId,
+    initiativeEpoch: scope.initiativeEpoch,
+    round: scope.round,
+    createdAt: now,
+    lastActivityAt: now,
+    expiryTimer: null
   });
+  dx3rdTouchComboSelfBatch(token, DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.get(token));
   return token;
 }
 
-function dx3rdFindComboSelfRollSnapshotBatch(item) {
+function dx3rdGetComboSelfRollSnapshotBatch(item, token = "") {
+  const key = String(token ?? "").trim();
+  if (!key) return null;
+  const batch = DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.get(key) ?? null;
+  if (!batch) return null;
   const itemId = String(item?.id ?? "").trim();
   const actorId = String(item?.actor?.id ?? "").trim();
   if (!itemId || !actorId) return null;
-  const rt =
-    typeof window.DX3rdItemUtils?.itemEffectRunTimingForRules === "function"
-      ? window.DX3rdItemUtils.itemEffectRunTimingForRules(item)
-      : String(item?.system?.runTiming ?? "").trim();
-  const now = Date.now();
-  const rows = [...DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.values()].reverse();
-  for (const batch of rows) {
-    if (now - Number(batch.createdAt ?? now) > 30000) {
-      DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.delete(batch.token);
-      continue;
-    }
-    if (batch.actorId !== actorId || !batch.sourceIds.has(itemId)) continue;
-    if (batch.runTiming && rt && batch.runTiming !== rt) continue;
-    return batch;
+  if (batch.actorId !== actorId || !batch.sourceIds.has(itemId)) return null;
+  if (!dx3rdIsComboSelfBatchScopeCurrent(batch)) {
+    dx3rdDeleteComboSelfBatch(key);
+    return null;
   }
-  return null;
+  dx3rdTouchComboSelfBatch(key, batch);
+  return batch;
+}
+
+/** 예외/취소 시 아직 flush하지 않은 콤보 자기 스냅샷 배치를 즉시 폐기한다. */
+function dx3rdCancelComboSelfRollSnapshotBatch(token) {
+  const key = String(token ?? "").trim();
+  if (!key) return false;
+  return dx3rdDeleteComboSelfBatch(key);
 }
 
 /** 같은 콤보·같은 해제 타이밍의 자기 Roll-on-Apply를 Applied 하나로 만든다. */
@@ -964,7 +1037,11 @@ async function dx3rdFlushComboSelfRollSnapshotBatch(token) {
   const key = String(token ?? "").trim();
   const batch = key ? DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.get(key) : null;
   if (!batch) return false;
-  DX3RD_COMBO_SELF_ROLL_SNAPSHOT_BATCHES.delete(key);
+  if (!dx3rdIsComboSelfBatchScopeCurrent(batch)) {
+    dx3rdDeleteComboSelfBatch(key);
+    return false;
+  }
+  dx3rdDeleteComboSelfBatch(key);
 
   const comboItem = batch.comboItem?.actor?.items?.get?.(batch.comboItem.id) ?? batch.comboItem;
   const actor = comboItem?.actor ?? null;
@@ -1367,13 +1444,14 @@ async function dx3rdRemoveSelfRollSnapshotApplied(item) {
  * 활성화된 아이템의 자기 효과 중 Roll-on-Apply 대상 수치의 주사위식을 Applied로 스냅샷한다.
  * Applied 해제 타이밍은 원본 아이템의 system.disable을 그대로 사용한다.
  */
-async function dx3rdRefreshSelfRollSnapshotApplied(item) {
+async function dx3rdRefreshSelfRollSnapshotApplied(item, options = {}) {
   const actor = item?.actor;
   if (item?.type === "applied") return false;
   if (!actor || !item?.id) return false;
-  const comboBatch = dx3rdFindComboSelfRollSnapshotBatch(item);
+  const comboBatch = dx3rdGetComboSelfRollSnapshotBatch(item, options.comboBatchToken);
   if (comboBatch) {
     comboBatch.entries.set(String(item.id), { itemId: String(item.id), item });
+    dx3rdTouchComboSelfBatch(comboBatch.token, comboBatch);
     return true;
   }
   const key = String(item.uuid ?? `${actor.id}:${item.id}`);
@@ -1591,17 +1669,6 @@ function getActorEquippedVehicleAny(actor) {
   return list[0];
 }
 
-/**
- * 아이템 상세 등 문자열 수치 필드 → 숫자.
- * @param {unknown} raw
- * @returns {number}
- */
-function dx3rdParseItemDetailNumeric(raw) {
-  const t = String(raw ?? "").trim();
-  if (!t) return 0;
-  const n = Number(t);
-  return Number.isFinite(n) ? n : 0;
-}
 
 /**
  * 무기/방어구/비클 등 상세 수치 필드(`system.attack` 등)의 "숫자 수식" 평가.
@@ -1876,8 +1943,6 @@ function applyEmbeddedSyndromeWorksToActorAttributes(actor) {
 
   if (attrs.init && typeof attrs.init === "object") {
     const conds = actor.system?.conditions ?? {};
-    const berserkActive = conds.berserk?.active === true;
-    const berserkType   = conds.berserk?.type ?? "";
 
     let rawTotal;
     if (actor.type === "npc") {
@@ -2655,6 +2720,72 @@ function dx3rdBuildRollBucketsForSheet(actor) {
 }
 
 /**
+ * 판정 가능한 기능의 정의상 기반 능력치를 반환한다.
+ * 기본 기능은 시스템 정의, 커스텀 기능은 월드 `customSkills` 정의를 사용한다.
+ * 정의되지 않은 키는 빈 문자열을 반환한다.
+ * @param {string} skillKey
+ * @returns {string}
+ */
+function dx3rdDefinedSkillBaseForRoll(skillKey) {
+  const k = String(skillKey ?? "").trim();
+  if (!k) return "";
+  for (const [abilityId, keys] of Object.entries(DX3RD_ABILITY_SKILLS)) {
+    if (keys.includes(k)) return abilityId;
+  }
+  try {
+    if (k === "cthulhu" && game.settings?.get?.("dx3rd-fvtt", "crcMode")) return "mind";
+    const customSkills = game.settings?.get?.("dx3rd-fvtt", "customSkills") || {};
+    if (!Object.prototype.hasOwnProperty.call(customSkills, k)) return "";
+    const data = customSkills[k];
+    if (data && typeof data === "object") {
+      const base = String(data.base ?? "").trim();
+      return DX3RD_ACTOR_ABILITY_IDS.includes(base) ? base : "body";
+    }
+    // 구형 문자열형 커스텀 기능은 기존 규칙과 동일하게 육체 기반으로 취급한다.
+    return "body";
+  } catch (_e) {
+    return "";
+  }
+}
+
+/**
+ * 판정용 기능 데이터 resolver.
+ * Actor에 기능 행이 있으면 실제 값을 사용하고, 월드/시스템에 정의된 기능이지만
+ * Actor에 행이 없으면 기능값 0의 가상 행으로 처리한다. Actor 저장 데이터는 변경하지 않는다.
+ * @param {Actor} actor
+ * @param {string} skillKey
+ * @returns {object | null}
+ */
+function dx3rdResolveSkillForRoll(actor, skillKey) {
+  const k = String(skillKey ?? "").trim();
+  if (!k) return null;
+  const attrs = actor?.system?.attributes;
+  if (!attrs || typeof attrs !== "object") return null;
+
+  const actual = attrs.skills?.[k];
+  const definedBase = dx3rdDefinedSkillBaseForRoll(k);
+  if (actual && typeof actual === "object") {
+    const storedBase = String(actual.base ?? "").trim();
+    const base = DX3RD_ACTOR_ABILITY_IDS.includes(storedBase)
+      ? storedBase
+      : definedBase || "body";
+    return { ...actual, key: k, base, value: Number(actual.value) || 0 };
+  }
+
+  if (!definedBase) return null;
+  return {
+    key: k,
+    name: DX3RD_BUILTIN_SKILL_NAME_KEYS[k] ?? k,
+    base: definedBase,
+    value: 0,
+    works: 0,
+    item: 0,
+    point: 0,
+    add: 0
+  };
+}
+
+/**
  * 기능 판정 행을 시트에 저장된 기능의 능력 대신 지정 능력치 베이스로 재계산(콤보 능력치 효과참조).
  * @param {Actor} actor
  * @param {string} skillKey
@@ -2668,9 +2799,8 @@ function dx3rdSkillRollRowForAbilityBase(actor, skillKey, abilityBaseId) {
   const built = dx3rdBuildRollBucketsForSheet(actor);
   if (!built) return null;
   const { attrs, abilityBuckets, skillBuckets, encDice } = built;
-  const skObj = attrs.skills;
-  const sk = skObj?.[k];
-  if (!sk || typeof sk !== "object") return null;
+  const sk = dx3rdResolveSkillForRoll(actor, k);
+  if (!sk) return null;
   const ab = abilityBuckets[baseId] ?? dx3rdEmptyEffectBuckets();
   const sb = skillBuckets[k] ?? dx3rdEmptyEffectBuckets();
   const merged = dx3rdMergeEffectBuckets(ab, sb);
@@ -2758,28 +2888,27 @@ function dx3rdAggregateRollBreakdownForSheet(actor) {
 
   /** @type {string[]} */
   const skillOrder = [];
-  const skObj = attrs.skills;
-  if (skObj && typeof skObj === "object") {
-    const seen = new Set();
-    for (const aid of DX3RD_ACTOR_ABILITY_IDS) {
-      for (const k of getSkillKeysForAbility(aid)) {
-        if (!skObj[k]) continue;
-        if (seen.has(k)) continue;
-        seen.add(k);
-        skillOrder.push(k);
-      }
-    }
-    for (const k of Object.keys(skObj)) {
+  const skObj = attrs.skills && typeof attrs.skills === "object" ? attrs.skills : {};
+  const seen = new Set();
+  // 시스템/월드에 정의된 기능은 Actor 보유 행이 없어도 판정값 0으로 사용할 수 있다.
+  for (const aid of DX3RD_ACTOR_ABILITY_IDS) {
+    for (const k of getSkillKeysForAbility(aid)) {
       if (seen.has(k)) continue;
       seen.add(k);
       skillOrder.push(k);
     }
   }
+  // 월드 정의에서 사라졌더라도 Actor가 실제로 보유한 구/개별 기능은 계속 판정 가능하다.
+  for (const k of Object.keys(skObj)) {
+    if (seen.has(k)) continue;
+    seen.add(k);
+    skillOrder.push(k);
+  }
 
   const skills = [];
   for (const key of skillOrder) {
-    const sk = skObj[key];
-    if (!sk || typeof sk !== "object") continue;
+    const sk = dx3rdResolveSkillForRoll(actor, key);
+    if (!sk) continue;
     const base = String(sk.base ?? "body").trim() || "body";
     const ab = abilityBuckets[base] ?? dx3rdEmptyEffectBuckets();
     const sb = skillBuckets[key] ?? dx3rdEmptyEffectBuckets();
@@ -2851,6 +2980,61 @@ function dx3rdWeaponAttackBonusesForRoll(actor, weaponItem) {
     modifyToHit: Math.trunc(Number(modifyToHit) || 0),
     attackPowerBonus: Math.trunc(Number(attackPowerBonus) || 0)
   };
+}
+
+/**
+ * 공격 판정에 적용할 무기/비클 명중 수정 합계.
+ * - 실제 사용 아이템의 기존 수정은 그대로 적용한다.
+ * - 실제 사용 아이템 중 weapon이 하나라도 있을 때만, 공격 종별에 맞는 장비 중 weapon의 수정도 추가한다.
+ * - 실제 사용 weapon은 미장비이거나 공격 종별과 다른 weaponType이어도 포함한다(특수 이펙트 대응).
+ * - 같은 weapon은 한 번만 합산한다.
+ * @param {Actor} actor
+ * @param {string[]} effectiveItemIds 실제 공격에 사용된 무기/비클 id
+ * @param {""|"melee"|"ranged"} attackKind
+ * @returns {number}
+ */
+function dx3rdWeaponHitModifyBonusForAttack(actor, effectiveItemIds = [], attackKind = "") {
+  if (!actor) return 0;
+  const ids = [...new Set(
+    (Array.isArray(effectiveItemIds) ? effectiveItemIds : [])
+      .map((id) => String(id ?? "").trim())
+      .filter(Boolean)
+  )];
+  const actualItems = ids.map((id) => actor.items?.get?.(id)).filter(Boolean);
+  const hasActualWeapon = actualItems.some((item) => item?.type === "weapon");
+  const counted = new Set();
+  let total = 0;
+
+  const addActualItem = (item) => {
+    if (!item?.id || counted.has(item.id)) return;
+    if (item.type === "weapon") {
+      total += dx3rdWeaponAttackBonusesForRoll(actor, item).modifyToHit;
+      counted.add(item.id);
+      return;
+    }
+    if (item.type === "vehicle") {
+      total += Math.trunc(Number(evalItemAddFormula(actor, item, item.system?.modify)) || 0);
+      counted.add(item.id);
+    }
+  };
+
+  // 기존 동작 보존: 실제 사용한 무기/비클의 수정은 항상 포함한다.
+  for (const item of actualItems) addActualItem(item);
+
+  // 무기를 사용하지 않는 공격에는 장비 무기의 명중 수정이 개입하지 않는다.
+  const kind = String(attackKind ?? "").trim();
+  if (!hasActualWeapon || (kind !== "melee" && kind !== "ranged")) return Math.trunc(total);
+
+  const matchingWeaponType = kind === "melee" ? "closed" : "ranged";
+  for (const item of actor.items ?? []) {
+    if (item?.type !== "weapon") continue;
+    if (item.system?.equipment !== true) continue;
+    if (String(item.system?.weaponType ?? "").trim() !== matchingWeaponType) continue;
+    if (counted.has(item.id)) continue;
+    total += dx3rdWeaponAttackBonusesForRoll(actor, item).modifyToHit;
+    counted.add(item.id);
+  }
+  return Math.trunc(total);
 }
 
 /**
@@ -3191,16 +3375,22 @@ function ensureActorSystemDefaults(system) {
     if (a[id] && typeof a[id] === "object" && a[id].item === undefined) a[id].item = 0;
   }
 
-  a.skills ??= {
-    melee: { name: "DX3rd.melee", value: 0, base: "body", works: 0, item: 0, point: 0, add: 0 },
-    evade: { name: "DX3rd.evade", value: 0, base: "body", works: 0, item: 0, point: 0, add: 0 },
-    shot: { name: "DX3rd.shot", value: 0, base: "sense", works: 0, item: 0, point: 0, add: 0 },
-    perception: { name: "DX3rd.perception", value: 0, base: "sense", works: 0, item: 0, point: 0, add: 0 },
-    rc: { name: "DX3rd.rc", value: 0, base: "mind", works: 0, item: 0, point: 0, add: 0 },
-    will: { name: "DX3rd.will", value: 0, base: "mind", works: 0, item: 0, point: 0, add: 0 },
-    negotiation: { name: "DX3rd.negotiation", value: 0, base: "social", works: 0, item: 0, point: 0, add: 0 },
-    procure: { name: "DX3rd.procure", value: 0, base: "social", works: 0, item: 0, point: 0, add: 0 }
-  };
+  a.skills ??= {};
+  // 기본 기능은 모든 Actor가 사용할 수 있으므로 부분 누락된 구 데이터도 준비 단계에서 Lv.0 행으로 보완한다.
+  // prepare 단계의 보완일 뿐 DB에 강제로 저장하지 않는다.
+  for (const [base, keys] of Object.entries(DX3RD_ABILITY_SKILLS)) {
+    for (const key of keys) {
+      a.skills[key] ??= {
+        name: `DX3rd.${key}`,
+        value: 0,
+        base,
+        works: 0,
+        item: 0,
+        point: 0,
+        add: 0
+      };
+    }
+  }
 
   if (typeof game !== "undefined" && game.settings?.get?.("dx3rd-fvtt", "crcMode")) {
     a.skills.cthulhu ??= { name: "DX3rd.cthulhu", value: 0, base: "mind", works: 0, item: 0, point: 0, add: 0 };
@@ -3568,6 +3758,59 @@ async function dx3rdPostItemUseBookStyleCostInfoChats(actor, item, opts) {
 }
 
 /**
+ * 준비된 비용 결과의 인포 채팅을 기존 형식으로 출력한다.
+ * prepareOnly 판정 경로에서 실제 Roll 메시지 뒤에 비용 채팅을 출력할 때 사용한다.
+ * 비용 계산/훅을 다시 실행하지 않는다.
+ * @param {foundry.documents.Actor} actor
+ * @param {foundry.documents.Item} item
+ * @param {{ ok?: boolean, hp?: number, encroach?: number, total?: number, rollsHp?: Roll[], rollsEnc?: Roll[], rolls?: Roll[] }} res
+ */
+async function dx3rdPostPreparedItemCostInfo(actor, item, res) {
+  if (!actor || !item || !res || res.ok === false) return;
+  const t = String(item.type ?? "").trim();
+  if (["weapon", "vehicle", "protect", "etc", "expendable"].includes(t)) {
+    await dx3rdPostItemUseExtensionInfoChats(actor, item, res);
+    return;
+  }
+
+  const hp = Math.max(0, Math.trunc(Number(res.hp) || 0));
+  const enc = Math.trunc(Number(res.encroach ?? res.total) || 0);
+  const rollsHp = Array.isArray(res.rollsHp) ? res.rollsHp.filter(Boolean) : [];
+  const rollsEnc = Array.isArray(res.rollsEnc)
+    ? res.rollsEnc.filter(Boolean)
+    : Array.isArray(res.rolls)
+      ? res.rolls.filter(Boolean)
+      : [];
+
+  if (t === "power" || t === "combo" || t === "psionic") {
+    if (hp > 0 || enc !== 0) {
+      await dx3rdPostItemUseBookStyleCostInfoChats(actor, item, { hp, rollsHp, encroach: enc, rollsEnc });
+      return;
+    }
+    const infoChat = window.DX3rdInfoChat;
+    if (infoChat?.post && typeof infoChat.post === "function") {
+      const kind = foundry.utils.escapeHTML(game.i18n.localize(dx3rdItemUseCategoryLabelKey(item)));
+      const name = foundry.utils.escapeHTML(dx3rdItemUseDisplayName(item));
+      await infoChat.post(actor, game.i18n.format("Chat.ItemUseInfoBook", { kind, name }));
+    }
+    return;
+  }
+
+  if (t === "spell") {
+    const infoChat = window.DX3rdInfoChat;
+    if (!infoChat?.post || typeof infoChat.post !== "function") return;
+    const kind = foundry.utils.escapeHTML(game.i18n.localize("DX3rd.Items.Spell"));
+    const name = foundry.utils.escapeHTML(dx3rdItemUseDisplayName(item));
+    if (enc !== 0) {
+      const line = game.i18n.format("Chat.ItemUseEncroachCostInfo", { kind, name, encroach: enc });
+      await infoChat.post(actor, line, rollsEnc.length ? { rolls: rollsEnc } : {});
+    } else {
+      await infoChat.post(actor, game.i18n.format("Chat.ItemUseInfoBook", { kind, name }));
+    }
+  }
+}
+
+/**
  * 확장 탭 `system.extension.actionCosts` — 침식·HP 추가 비용.
  * - 무기·비클: 공격/가드/사용(`mode`)별 6필드.
  * - 방어구·기타·일회용: 사용 침식·사용 HP만 (`mode`는 `"use"`만 적용).
@@ -3576,7 +3819,7 @@ async function dx3rdPostItemUseBookStyleCostInfoChats(actor, item, opts) {
  *
  * @param {foundry.documents.Actor} actor
  * @param {foundry.documents.Item} item
- * @param {{ mode: "attack"|"guard"|"use" }} options
+ * @param {{ mode: "attack"|"guard"|"use", prepareOnly?: boolean }} options
  * @returns {Promise<{ ok: boolean, reason?: string, encroach: number, hp: number, rolls: Roll[], rollsHp: Roll[], rollsEnc: Roll[] }>}
  */
 async function _dx3rdApplyItemCostExtension(actor, item, options = {}) {
@@ -3654,9 +3897,10 @@ async function _dx3rdApplyItemCostExtension(actor, item, options = {}) {
         rollsEnc
       };
     }
-    await actor.update({ "system.attributes.hp.value": curHp - hpTotal }, { dx3rdSilentHpChat: true });
   }
 
+  // HP와 침식 수식 모두 평가에 성공한 뒤 한 번에 커밋한다.
+  // 뒤쪽 수식 오류 때문에 HP만 먼저 차감되는 부분 적용을 방지한다.
   const encEval = await dx3rdEvaluateEncroachmentFormula(encRaw, { rollData: { actor, item } });
   if (encEval.roll) {
     rolls.push(encEval.roll);
@@ -3664,9 +3908,28 @@ async function _dx3rdApplyItemCostExtension(actor, item, options = {}) {
   }
   const encTotal = Math.trunc(Number(encEval.total) || 0);
 
+  if (options.prepareOnly === true) {
+    return {
+      ok: true,
+      encroach: encTotal,
+      hp: hpTotal,
+      rolls,
+      rollsHp,
+      rollsEnc
+    };
+  }
+
+  const extCostPatch = {};
+  if (hpTotal > 0) {
+    const curHp = Math.trunc(Number(actor.system?.attributes?.hp?.value ?? 0) || 0);
+    extCostPatch["system.attributes.hp.value"] = curHp - hpTotal;
+  }
   if (encTotal !== 0 && actor.type !== "npc") {
     const prevEnc = Math.trunc(Number(actor.system?.attributes?.encroachment?.value ?? 0) || 0);
-    await actor.update({ "system.attributes.encroachment.value": prevEnc + encTotal });
+    extCostPatch["system.attributes.encroachment.value"] = prevEnc + encTotal;
+  }
+  if (Object.keys(extCostPatch).length) {
+    await actor.update(extCostPatch, { dx3rdSilentHpChat: true });
   }
 
   return {
@@ -3687,7 +3950,7 @@ async function _dx3rdApplyItemCostExtension(actor, item, options = {}) {
  *
  * @param {foundry.documents.Actor} actor
  * @param {foundry.documents.Item} item
- * @param {{ postInfoChat?: boolean }} [options]
+ * @param {{ postInfoChat?: boolean, weaponItemIds?: string[], prepareOnly?: boolean }} [options]
  * @returns {Promise<{ ok?: boolean, reason?: string, total: number, parts: { label: string, total: number, formula: string, roll?: Roll | null }[], rolls: Roll[], hp?: number, rollsHp?: Roll[] }>}
  */
 async function _dx3rdApplyItemCostBook(actor, item, options = {}) {
@@ -3709,8 +3972,10 @@ async function _dx3rdApplyItemCostBook(actor, item, options = {}) {
     let hpExtRaw = ac && typeof ac === "object" ? String(ac.useHpCost ?? "0") : "0";
     if (_comboHasMembers && _comboC) {
       hpExtRaw = _comboC.getAggregatedBookUseHpString(actor, item) || "0";
-      // 공격 타입이 있고 무기 슬롯에 무기가 있으면 무기 공격 HP 비용 합산
-      const weaponHpRaw = _comboC.getAggregatedWeaponAttackHpString?.(actor, item) ?? "0";
+    }
+    if ((t === "combo" || t === "power") && _comboC) {
+      // 공격 비용은 원본 weaponSlot이 아니라 이번 사용에서 확정된 실제 무기/비클을 기준으로 한다.
+      const weaponHpRaw = _comboC.getAggregatedWeaponAttackHpString?.(actor, item, options.weaponItemIds) ?? "0";
       if (weaponHpRaw && weaponHpRaw !== "0") {
         hpExtRaw =
           hpExtRaw === "0" ? weaponHpRaw
@@ -3734,13 +3999,21 @@ async function _dx3rdApplyItemCostBook(actor, item, options = {}) {
           hp: 0
         };
       }
-      await actor.update({ "system.attributes.hp.value": curHp - hpExtTotal }, { dx3rdSilentHpChat: true });
       hpApplied = hpExtTotal;
     }
   }
 
   if (t === "psionic") {
-    const hpEval = await dx3rdEvaluateEncroachmentFormula(String(sys.hp?.cost ?? "0"), { rollData: { actor, item } });
+    let psionicHpRaw = String(sys.hp?.cost ?? "0");
+    if (_comboC) {
+      const weaponHpRaw = _comboC.getAggregatedWeaponAttackHpString?.(actor, item, options.weaponItemIds) ?? "0";
+      if (weaponHpRaw && weaponHpRaw !== "0") {
+        psionicHpRaw =
+          psionicHpRaw === "0" ? weaponHpRaw
+          : _comboC.mergeEncroachOrHpFormulasForDisplay([psionicHpRaw, weaponHpRaw]);
+      }
+    }
+    const hpEval = await dx3rdEvaluateEncroachmentFormula(psionicHpRaw, { rollData: { actor, item } });
     const hpTotal = Math.max(0, Math.trunc(Number(hpEval.total) || 0));
     if (hpEval.roll) rollsHp = [hpEval.roll];
     if (hpTotal > 0) {
@@ -3757,7 +4030,6 @@ async function _dx3rdApplyItemCostBook(actor, item, options = {}) {
           hp: 0
         };
       }
-      await actor.update({ "system.attributes.hp.value": curHp - hpTotal }, { dx3rdSilentHpChat: true });
       hpApplied = hpTotal;
     }
   }
@@ -3769,8 +4041,10 @@ async function _dx3rdApplyItemCostBook(actor, item, options = {}) {
     baseRaw = sys.encroach?.cost ?? "0";
     if (_comboHasMembers && _comboC) {
       baseRaw = _comboC.getAggregatedBookEncroachString(actor, item) || "0";
-      // 공격 타입이 있고 무기 슬롯에 무기가 있으면 무기 공격 침식 비용 합산
-      const weaponEncRaw = _comboC.getAggregatedWeaponAttackEncroachString?.(actor, item) ?? "0";
+    }
+    if ((t === "combo" || t === "power" || t === "psionic") && _comboC) {
+      // 공격 비용은 원본 weaponSlot이 아니라 이번 사용에서 확정된 실제 무기/비클을 기준으로 한다.
+      const weaponEncRaw = _comboC.getAggregatedWeaponAttackEncroachString?.(actor, item, options.weaponItemIds) ?? "0";
       if (weaponEncRaw && weaponEncRaw !== "0") {
         baseRaw =
           baseRaw === "0" ? weaponEncRaw
@@ -3808,66 +4082,36 @@ async function _dx3rdApplyItemCostBook(actor, item, options = {}) {
   }
 
   const inc = Math.trunc(Number(ctx.total) || 0);
+  const prepareOnly = options.prepareOnly === true;
+
+  // prepareOnly에서는 공식/훅/HP 지불 가능 여부까지만 확정하고 Actor 데이터는 변경하지 않는다.
+  const bookCostPatch = {};
+  if (hpApplied > 0) {
+    const curHp = Math.trunc(Number(actor.system?.attributes?.hp?.value ?? 0) || 0);
+    if (!(curHp > hpApplied)) {
+      await dx3rdNotifyItemUseHpInsufficient(actor, item);
+      return { ok: false, reason: "hp_insufficient", total: 0, parts: [], rolls: [], rollsHp, hp: 0 };
+    }
+    bookCostPatch["system.attributes.hp.value"] = curHp - hpApplied;
+  }
   if (inc !== 0 && actor.type !== "npc") {
     const prevEnc = Math.trunc(Number(actor.system?.attributes?.encroachment?.value ?? 0) || 0);
-    await actor.update({ "system.attributes.encroachment.value": prevEnc + inc });
+    bookCostPatch["system.attributes.encroachment.value"] = prevEnc + inc;
+  }
+  if (!prepareOnly && Object.keys(bookCostPatch).length) {
+    await actor.update(bookCostPatch, { dx3rdSilentHpChat: true });
   }
 
-  if (options.postInfoChat === true) {
-    if (t === "psionic") {
-      if (hpApplied > 0 || inc !== 0) {
-        await dx3rdPostItemUseBookStyleCostInfoChats(actor, item, {
-          hp: hpApplied,
-          rollsHp,
-          encroach: inc,
-          rollsEnc: Array.isArray(ctx.rolls) ? ctx.rolls.filter(Boolean) : []
-        });
-      } else {
-        const infoChat = window.DX3rdInfoChat;
-        if (infoChat?.post && typeof infoChat.post === "function") {
-          const kind = foundry.utils.escapeHTML(game.i18n.localize("DX3rd.Items.Psionic"));
-          const name = foundry.utils.escapeHTML(dx3rdItemUseDisplayName(item));
-          await infoChat.post(actor, game.i18n.format("Chat.ItemUseInfoBook", { kind, name }));
-        }
-      }
-    } else if (t === "power" || t === "combo") {
-      if (hpApplied > 0 || inc !== 0) {
-        await dx3rdPostItemUseBookStyleCostInfoChats(actor, item, {
-          hp: hpApplied,
-          rollsHp,
-          encroach: inc,
-          rollsEnc: Array.isArray(ctx.rolls) ? ctx.rolls.filter(Boolean) : []
-        });
-      } else {
-        const infoChat = window.DX3rdInfoChat;
-        if (infoChat?.post && typeof infoChat.post === "function") {
-          const kindKey = t === "combo" ? "DX3rd.Items.Combo" : "DX3rd.Items.Power";
-          const kind = foundry.utils.escapeHTML(game.i18n.localize(kindKey));
-          const name = foundry.utils.escapeHTML(dx3rdItemUseDisplayName(item));
-          await infoChat.post(actor, game.i18n.format("Chat.ItemUseInfoBook", { kind, name }));
-        }
-      }
-    } else if (t === "spell" && inc !== 0) {
-      const infoChat = window.DX3rdInfoChat;
-      if (infoChat?.post && typeof infoChat.post === "function") {
-        const kindKey = "DX3rd.Items.Spell";
-        const cut = dx3rdItemUseDisplayName(item);
-        const line = game.i18n.format("Chat.ItemUseEncroachCostInfo", {
-          kind: foundry.utils.escapeHTML(game.i18n.localize(kindKey)),
-          name: foundry.utils.escapeHTML(cut),
-          encroach: inc
-        });
-        const rolls = Array.isArray(ctx.rolls) ? ctx.rolls.filter(Boolean) : [];
-        await infoChat.post(actor, line, rolls.length ? { rolls } : {});
-      }
-    } else if (t === "spell" && inc === 0) {
-      const infoChat = window.DX3rdInfoChat;
-      if (infoChat?.post && typeof infoChat.post === "function") {
-        const kind = foundry.utils.escapeHTML(game.i18n.localize("DX3rd.Items.Spell"));
-        const name = foundry.utils.escapeHTML(dx3rdItemUseDisplayName(item));
-        await infoChat.post(actor, game.i18n.format("Chat.ItemUseInfoBook", { kind, name }));
-      }
-    }
+  if (!prepareOnly && options.postInfoChat === true) {
+    await dx3rdPostPreparedItemCostInfo(actor, item, {
+      ok: true,
+      hp: hpApplied,
+      rollsHp,
+      encroach: inc,
+      total: inc,
+      rolls: ctx.rolls,
+      rollsEnc: ctx.rolls
+    });
   }
 
   return {
@@ -3927,6 +4171,58 @@ function _dx3rdUnifiedFromBook(r) {
 }
 
 /**
+ * prepareOnly로 계산한 비용들을 실제 Actor에 커밋한다.
+ * 비용 공식과 dx3rdEncroachmentCost 훅은 다시 평가하지 않는다.
+ * @param {foundry.documents.Actor} actor
+ * @param {{ item: foundry.documents.Item, result: { ok?: boolean, hp?: number, encroach?: number, total?: number } }[]} entries
+ * @param {{ phase?: "hp"|"encroachment"|"all" }} [options]
+ * @returns {Promise<{ ok: boolean, reason?: string, hp: number, encroach: number }>}
+ */
+async function dx3rdCommitPreparedItemCosts(actor, entries, options = {}) {
+  const list = Array.isArray(entries)
+    ? entries.filter((e) => e?.item && e?.result)
+    : [];
+  const failed = list.find((e) => e.result.ok === false);
+  if (failed) {
+    return {
+      ok: false,
+      reason: String(failed.result.reason ?? "cost_prepare_failed"),
+      hp: 0,
+      encroach: 0
+    };
+  }
+  const hp = list.reduce((sum, e) => sum + Math.max(0, Math.trunc(Number(e.result.hp) || 0)), 0);
+  const encroach = list.reduce(
+    (sum, e) => sum + Math.trunc(Number(e.result.encroach ?? e.result.total) || 0),
+    0
+  );
+  const phase = String(options.phase ?? "all").trim();
+  const commitHp = phase === "hp" || phase === "all";
+  const commitEnc = phase === "encroachment" || phase === "all";
+
+  if (!actor || !list.length) return { ok: true, hp: 0, encroach: 0 };
+
+  if (commitHp && hp > 0) {
+    const curHp = Math.trunc(Number(actor.system?.attributes?.hp?.value ?? 0) || 0);
+    if (!(curHp > hp)) {
+      await dx3rdNotifyItemUseHpInsufficient(actor, list[0].item);
+      return { ok: false, reason: "hp_insufficient", hp, encroach };
+    }
+    await actor.update({ "system.attributes.hp.value": curHp - hp }, { dx3rdSilentHpChat: true });
+  }
+
+  if (commitEnc && encroach !== 0 && actor.type !== "npc") {
+    const prevEnc = Math.trunc(Number(actor.system?.attributes?.encroachment?.value ?? 0) || 0);
+    await actor.update(
+      { "system.attributes.encroachment.value": prevEnc + encroach },
+      { dx3rdSilentHpChat: true }
+    );
+  }
+
+  return { ok: true, hp, encroach };
+}
+
+/**
  * 아이템 HP·침식 비용 통합 적용.
  * - 무기·비클·방어구·기타·일회용: `system.extension.actionCosts` (`mode`: attack / guard / use)
  * - 술식·이펙트·콤보·사이오닉: 기본 침식 필드 + 이펙트/콤보 확장 `useHpCost` + 사이오닉 `hp.cost` (`postInfoChat` 선택)
@@ -3934,7 +4230,7 @@ function _dx3rdUnifiedFromBook(r) {
  *
  * @param {foundry.documents.Actor} actor
  * @param {foundry.documents.Item} item
- * @param {{ mode?: "attack"|"guard"|"use", postInfoChat?: boolean }} [options]
+ * @param {{ mode?: "attack"|"guard"|"use", postInfoChat?: boolean, weaponItemIds?: string[], prepareOnly?: boolean }} [options]
  * @returns {Promise<{ ok: boolean, reason?: string, hp: number, rollsHp: Roll[], encroach: number, rollsEnc: Roll[], rolls: Roll[], total: number, parts: { label: string, total: number, formula: string, roll?: Roll | null }[] }>}
  */
 async function dx3rdApplyItemCost(actor, item, options = {}) {
@@ -3942,11 +4238,15 @@ async function dx3rdApplyItemCost(actor, item, options = {}) {
   if (!actor || !item) return _dx3rdEmptyItemCostUnified();
   if (["weapon", "vehicle", "protect", "etc", "expendable"].includes(t)) {
     const mode = String(options.mode ?? "use").trim();
-    const r = await _dx3rdApplyItemCostExtension(actor, item, { mode });
+    const r = await _dx3rdApplyItemCostExtension(actor, item, { mode, prepareOnly: options.prepareOnly === true });
     return _dx3rdUnifiedFromExtension(r);
   }
   if (["spell", "power", "combo", "psionic"].includes(t)) {
-    const r = await _dx3rdApplyItemCostBook(actor, item, { postInfoChat: options.postInfoChat === true });
+    const r = await _dx3rdApplyItemCostBook(actor, item, {
+      postInfoChat: options.postInfoChat === true,
+      weaponItemIds: Array.isArray(options.weaponItemIds) ? options.weaponItemIds : null,
+      prepareOnly: options.prepareOnly === true
+    });
     return _dx3rdUnifiedFromBook(r);
   }
   return _dx3rdEmptyItemCostUnified();
@@ -3989,6 +4289,7 @@ const dx3rdApplyWeaponActionCosts = dx3rdApplyExtensionActionCosts;
 async function dx3rdApplySpellEffectsForChat(actor, item, options = {}) {
   if (!actor || !item || item.type !== "spell") return;
   const sys = item.system ?? {};
+  const targetRunTiming = String(options.runTiming ?? (options.invoke === true ? "afterSuccess" : "immediate")).trim();
   const rawName = String(item.name ?? "");
   const disable = String(sys.disable ?? "").trim();
   const setSelfActive = disable !== "";
@@ -4024,7 +4325,7 @@ async function dx3rdApplySpellEffectsForChat(actor, item, options = {}) {
     try {
       const fn = window.DX3rdTargetApplied?.requestCreateAppliedItemsForTargets;
       if (typeof fn === "function") {
-        createdTargetApplied = (await fn(item, targets)) === true;
+        createdTargetApplied = (await fn(item, targets, { runTiming: targetRunTiming })) === true;
         if (createdTargetApplied) targetActorsForMessage = targets;
       }
     } catch (e) {
@@ -4501,20 +4802,6 @@ async function dx3rdPlaceSummonedToken(summonActor, casterToken = null, placeOpt
         } catch (_e) {
           /* ignore */
         }
-        try {
-          const td = created?.[0];
-          const t = td ? canvas.tokens?.get?.(td.id) : null;
-          const st = t?.actor?.statuses;
-          const ids = st instanceof Set ? [...st] : Array.isArray(st) ? st : [];
-          console.debug("dx3rd-fvtt | summon token created", {
-            tokenId: td?.id,
-            actorId: td?.actorId,
-            tokenEffects: Array.isArray(td?.effects) ? td.effects : [],
-            actorStatuses: ids
-          });
-        } catch (_e) {
-          /* ignore */
-        }
       } else {
         const gmId = String(window.DX3rdAuthority?.getGmTaskExecutorId?.(game.userId) ?? "");
         const recipientIds = gmId ? [gmId] : [];
@@ -4558,7 +4845,6 @@ async function dx3rdSpellCastRollForChat(actor, item, options = {}) {
   if (!actor || !item || item.type !== "spell") return;
   const rt = String(item.system?.rollType ?? "execute").trim();
   const rawName = String(item.name ?? "");
-  const nameSafe = foundry.utils.escapeHTML(rawName);
 
   // 적용/어플라이드 생성(채팅 버튼에서 호출)
   const applySpellEffects = dx3rdApplySpellEffectsForChat;
@@ -4593,6 +4879,7 @@ async function dx3rdSpellCastRollForChat(actor, item, options = {}) {
               game.i18n.localize("Dialogs.SpellRoll.Options")
             )}</p></div>`;
             const picked = await DialogV2.wait({
+              classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
               window: { title },
               content,
               modal: true,
@@ -4617,7 +4904,13 @@ async function dx3rdSpellCastRollForChat(actor, item, options = {}) {
           }
         }
 
-        const reqRaw = kind === "evocation" ? evoV : invokeV;
+        let reqRaw = kind === "evocation" ? evoV : invokeV;
+        const spellRollDialog = window.DX3rdSpellRollDialog;
+        if (spellRollDialog?.isReferenceInvokeValue?.(reqRaw)) {
+          const referenced = await spellRollDialog.promptReferenceInvokeValue?.(item, kind);
+          if (!Number.isInteger(referenced)) return;
+          reqRaw = String(referenced);
+        }
         const reqNum = parseInt(String(reqRaw ?? "").trim(), 10);
         const totalNum = Number.isFinite(reqNum) ? reqNum : Number(reqRaw);
         const outcome = "success";
@@ -4894,7 +5187,7 @@ async function dx3rdSpellCastRollForChat(actor, item, options = {}) {
         try {
           const fn = window.DX3rdTargetApplied?.requestCreateAppliedItemsForTargets;
           if (typeof fn === "function") {
-            createdTargetApplied = (await fn(item, targets)) === true;
+            createdTargetApplied = (await fn(item, targets, { runTiming: "immediate" })) === true;
             if (createdTargetApplied) targetActorsForMessage = targets;
           }
         } catch (e) {
@@ -5007,9 +5300,34 @@ async function dx3rdSpellCastRollForChat(actor, item, options = {}) {
       const picked = await open(actor, item);
       if (!picked) return;
 
-      // 사용 확정 후 침식 비용 처리(공식 가능) → 사용 메시지(침식률 상승) 먼저 출력
-      const enc = await dx3rdApplyItemCost(actor, item, { postInfoChat: false });
-      {
+      // 실제 Dice Roll 술식: 비용 공식은 판정 전에 확정하되 침식률은 판정 종료 직후 커밋한다.
+      // 무판정/자동성공 술식 경로는 기존 즉시 비용 처리를 그대로 유지한다.
+      let enc = null;
+      let spellHpCommitted = false;
+      let spellEncroachmentCommitted = false;
+      let spellCostInfoPosted = false;
+      try {
+        enc = await dx3rdApplyItemCost(actor, item, { postInfoChat: false, prepareOnly: true });
+        if (enc?.ok === false) return;
+        const hpCommit = await dx3rdCommitPreparedItemCosts(actor, [{ item, result: enc }], { phase: "hp" });
+        if (hpCommit?.ok === false) return;
+        spellHpCommitted = true;
+      } catch (e) {
+        const msg = e && typeof e === "object" && "message" in e ? e.message : String(e);
+        ui.notifications?.error?.(msg);
+        console.error(e);
+        return;
+      }
+
+      const commitSpellEncroachment = async () => {
+        if (spellEncroachmentCommitted || !enc) return;
+        const r = await dx3rdCommitPreparedItemCosts(actor, [{ item, result: enc }], { phase: "encroachment" });
+        if (r?.ok === false) throw new Error("DX3rd prepared spell encroachment commit failed.");
+        spellEncroachmentCommitted = true;
+      };
+      const postSpellCostInfo = async () => {
+        if (spellCostInfoPosted || !enc) return;
+        spellCostInfoPosted = true;
         const infoChat = window.DX3rdInfoChat;
         if (infoChat?.post && typeof infoChat.post === "function") {
           const cut = rawName.includes("|") ? rawName.split("|")[0].trim() : rawName.trim();
@@ -5021,12 +5339,19 @@ async function dx3rdSpellCastRollForChat(actor, item, options = {}) {
           const rolls = Array.isArray(enc.rolls) ? enc.rolls.filter(Boolean) : [];
           await infoChat.post(actor, line, rolls.length ? { rolls } : {});
         }
-      }
+      };
 
       try {
         const roll = await Roll.create(String(picked.formula)).evaluate();
+        await commitSpellEncroachment();
         const totalNum = Number(roll.total);
-        const reqRaw = picked.kind === "evocation" ? String(sys.evocation?.value ?? "").trim() : String(sys.invoke?.value ?? "").trim();
+        const storedReqRaw = picked.kind === "evocation" ? String(sys.evocation?.value ?? "").trim() : String(sys.invoke?.value ?? "").trim();
+        const enteredReq = Number.isInteger(picked.invokeValue)
+          ? picked.invokeValue
+          : Number.isInteger(picked.referenceInvokeValue)
+            ? picked.referenceInvokeValue
+            : null;
+        const reqRaw = enteredReq !== null ? String(enteredReq) : storedReqRaw;
         const reqNum = parseInt(reqRaw, 10);
         const outcome =
           Number.isFinite(totalNum) && Number.isFinite(reqNum) ? (totalNum >= reqNum ? "success" : "failure") : undefined;
@@ -5216,6 +5541,7 @@ async function dx3rdSpellCastRollForChat(actor, item, options = {}) {
             }
           }
         });
+        await postSpellCostInfo();
 
         // 성공 시만(afterSuccess)이면 즉시 적용하지 않고 "술식 발동" 버튼을 노출
         // (immediate 등은 기존대로 즉시 적용)
@@ -5265,6 +5591,18 @@ async function dx3rdSpellCastRollForChat(actor, item, options = {}) {
           }
         }
       } catch (err) {
+        if (spellHpCommitted) {
+          try {
+            await commitSpellEncroachment();
+          } catch (e) {
+            console.warn("dx3rd-fvtt | deferred spell encroachment fallback commit failed", e);
+          }
+          try {
+            await postSpellCostInfo();
+          } catch (e) {
+            console.warn("dx3rd-fvtt | deferred spell cost info chat failed", e);
+          }
+        }
         const msg = err && typeof err === "object" && "message" in err ? err.message : String(err);
         ui.notifications?.error?.(msg);
         console.error(err);
@@ -5484,6 +5822,31 @@ Hooks.on("updateItem", (item, changes, _options, userId) => {
   }
 });
 
+Hooks.on("updateCombat", (combat, changed) => {
+  try {
+    if (!combat?.id) return;
+    const phase = String(combat.getFlag?.("dx3rd-fvtt", "phase") ?? "");
+    if (phase === "initiative" || phase === "cleanup" || phase === "setup") {
+      dx3rdClearComboSelfRollSnapshotBatchesForCombat(combat.id);
+    }
+    const roundChanged = !!(changed && Object.prototype.hasOwnProperty.call(changed, "round"));
+    const epoch = Math.max(0, Math.trunc(Number(combat.getFlag?.("dx3rd-fvtt", "initiativeEpoch") ?? 0) || 0));
+    if (roundChanged && Math.trunc(Number(combat.round) || 0) === 1 && epoch === 0) {
+      dx3rdClearComboSelfRollSnapshotBatchesForCombat(combat.id);
+    }
+  } catch (_e) {
+    /* ignore */
+  }
+});
+
+Hooks.on("deleteCombat", (combat) => {
+  try {
+    dx3rdClearComboSelfRollSnapshotBatchesForCombat(combat?.id);
+  } catch (_e) {
+    /* ignore */
+  }
+});
+
 window.DX3rdActor = DX3rdActor;
 window.DX3rdActorUtils = {
   DX3RD_ABILITY_SKILLS,
@@ -5510,6 +5873,7 @@ window.DX3rdActorUtils = {
   dx3rdBuildAttackColumns,
   dx3rdCombatSnapshotForDamageRoll,
   dx3rdWeaponAttackBonusesForRoll,
+  dx3rdWeaponHitModifyBonusForAttack,
   dx3rdDiceInfoValuesForView,
   dx3rdDiceInfoValuesForViewWithOptions,
   dx3rdAbilityGrowthExpCost,
@@ -5520,6 +5884,8 @@ window.DX3rdActorUtils = {
   dx3rdComputeFinalDamageTaken,
   dx3rdEvaluateEncroachmentFormula,
   dx3rdApplyItemCost,
+  dx3rdCommitPreparedItemCosts,
+  dx3rdPostPreparedItemCostInfo,
   dx3rdApplyExtensionActionCosts,
   dx3rdApplyWeaponActionCosts,
   dx3rdApplyItemUseEncroachmentCost,
@@ -5539,6 +5905,8 @@ window.DX3rdActorUtils = {
   removeSelfRollSnapshotApplied: dx3rdRemoveSelfRollSnapshotApplied,
   beginComboSelfRollSnapshotBatch: dx3rdBeginComboSelfRollSnapshotBatch,
   flushComboSelfRollSnapshotBatch: dx3rdFlushComboSelfRollSnapshotBatch,
+  cancelComboSelfRollSnapshotBatch: dx3rdCancelComboSelfRollSnapshotBatch,
+  clearComboSelfRollSnapshotBatchesForCombat: dx3rdClearComboSelfRollSnapshotBatchesForCombat,
   evalItemDetailNumericFormula: dx3rdEvalItemDetailNumericFormula,
   evalItemAddFormula
 };

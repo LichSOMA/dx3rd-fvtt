@@ -244,11 +244,9 @@ Hooks.on("preUpdateItem", (item, changes, _options, _userId) => {
 
     const hudImage = actor.getFlag?.(SYSTEM_ID, "hudImage");
     const actorImage = String(hudImage ?? "").trim() || String(actor.img ?? "").trim();
-    const hudOffsetX = actor.getFlag?.(SYSTEM_ID, "hudOffsetX");
     const hudOffsetY = actor.getFlag?.(SYSTEM_ID, "hudOffsetY");
     const hudScale = actor.getFlag?.(SYSTEM_ID, "hudScale");
 
-    const finalOffsetX = hudOffsetX !== null && hudOffsetX !== undefined ? Number(hudOffsetX) : 50;
     const finalOffsetY = hudOffsetY !== null && hudOffsetY !== undefined ? Number(hudOffsetY) : 50;
     const finalScale = hudScale !== null && hudScale !== undefined ? Number(hudScale) : 100;
 

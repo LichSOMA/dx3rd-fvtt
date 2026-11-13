@@ -563,9 +563,6 @@
     }
   }
 
-  function openEtcPicker(actor) {
-    // NOTE: legacy placeholder — 메뉴 UI로 대체됨(하단 renderMenu)
-  }
 
   class DX3rdActionUiManager {
     constructor() {
@@ -1103,7 +1100,6 @@
         let deferredEasyPowerButton = null;
 
         const pushBattleMoveMinor = async () => {
-          postCombatProcessLeafInfo(actor, timing, L("DX3rd.BattleMove"), true);
           const move = actor.system?.attributes?.move ?? {};
           const simplified = game.settings?.get?.(SYSTEM_ID, "simplifiedDistance") === true;
           const n = Math.trunc(Number(move.battle) || 0);
@@ -1113,7 +1109,6 @@
           this._goRoot();
         };
         const pushFullMoveMajor = async () => {
-          postCombatProcessLeafInfo(actor, timing, L("DX3rd.FullMove"), true);
           const move = actor.system?.attributes?.move ?? {};
           const simplified = game.settings?.get?.(SYSTEM_ID, "simplifiedDistance") === true;
           const n = Math.trunc(Number(move.full) || 0);

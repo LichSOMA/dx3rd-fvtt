@@ -23,9 +23,9 @@ body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__r
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.08);
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.18);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.18);
 }
 
 body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__row + .dx3rd-equipment-update__row {
@@ -57,7 +57,7 @@ body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__i
   object-fit: contain;
   display: block;
   cursor: pointer;
-  border: 1px solid #404040;
+  border: 1px solid var(--dx3rd-border, #404040);
   box-sizing: border-box;
 }
 
@@ -75,7 +75,7 @@ body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__n
 body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__meta {
   min-height: 20px;
   font-size: 11px;
-  color: gray;
+  color: var(--dx3rd-muted, gray);
   line-height: 20px;
   display: flex;
   flex-wrap: wrap;
@@ -125,20 +125,20 @@ body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__b
   height: 32px;
   padding: 0 0.85rem;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.14);
+  background: rgb(var(--dx3rd-scrim-rgb, 0 0 0) / 0.25);
   color: inherit;
 }
 
 /* 확인은 기본은 취소와 동일, 호버 시에만 강조색 */
 body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__btn--primary:hover {
-  color: #ffbb00;
+  color: var(--dx3rd-danger, #ffbb00);
   border-color: rgba(255, 187, 0, 0.45);
 }
 
 /* 취소: 기본은 동일, 호버 시 경고색 */
 body.system-dx3rd-fvtt #dx3rd-equipment-update-dialog .dx3rd-equipment-update__btn:not(.dx3rd-equipment-update__btn--primary):hover {
-  color: #dc3545;
+  color: var(--dx3rd-danger, #dc3545);
   border-color: rgba(220, 53, 69, 0.45);
 }
 

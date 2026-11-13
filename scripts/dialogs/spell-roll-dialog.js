@@ -29,6 +29,78 @@
   }
 
   /**
+   * 가변 발동치를 뜻하는 효과참조 토큰인지 판별한다.
+   * - 영문 표기는 대소문자를 구분하지 않는다.
+   * - 수식이나 접미사는 해석하지 않고 정확히 지정된 토큰만 허용한다.
+   * @param {unknown} raw
+   * @returns {boolean}
+   */
+  function isReferenceInvokeValue(raw) {
+    const text = String(raw ?? "").trim();
+    if (text === "[효과참조]" || text === "[効果参照]") return true;
+    const lower = text.toLowerCase();
+    return lower === "[refer]" || lower === "[reference]";
+  }
+
+  /**
+   * 효과참조 발동치의 최종 목표값을 판정 직전에 입력받는다.
+   * FVTT v14 DialogV2.input을 사용하며, 취소하면 null을 반환한다.
+   * @param {foundry.documents.Item} item
+   * @param {"invoke"|"evocation"} kind
+   * @returns {Promise<number|null>}
+   */
+  async function promptReferenceInvokeValue(item, kind) {
+    const { DialogV2 } = foundry.applications.api;
+    if (!DialogV2?.input) {
+      ui.notifications?.error?.(game.i18n.localize("Dialogs.SpellRoll.ReferenceUnavailable"));
+      return null;
+    }
+
+    const spell = foundry.utils.escapeHTML(itemNameBeforePipe(item?.name) || String(item?.name ?? "").trim());
+    const kindLabel = foundry.utils.escapeHTML(
+      kind === "evocation"
+        ? game.i18n.localize("Dialogs.SpellRoll.RollEvocation")
+        : game.i18n.localize("DX3rd.Spells.Roll")
+    );
+    const fieldLabel = foundry.utils.escapeHTML(game.i18n.localize("DX3rd.Spells.InvokeValue"));
+    const hint = foundry.utils.escapeHTML(game.i18n.localize("Dialogs.SpellRoll.ReferenceHint"));
+
+    while (true) {
+      const fd = await DialogV2.input({
+        classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
+        window: {
+          title: game.i18n.format("Dialogs.SpellRoll.ReferenceTitle", {
+            spell: itemNameBeforePipe(item?.name) || String(item?.name ?? "").trim()
+          })
+        },
+        content: `
+          <div class="standard-form dx3rd-spell-reference-input">
+            <div class="form-group">
+              <label>${fieldLabel}</label>
+              <div class="form-fields">
+                <input type="number" step="1" name="referenceInvokeValue" required autofocus />
+              </div>
+              <p class="hint">${spell} · ${kindLabel}<br>${hint}</p>
+            </div>
+          </div>
+        `,
+        modal: true,
+        rejectClose: false,
+        ok: {
+          label: game.i18n.localize("Dialogs.SpellRoll.ReferenceConfirm")
+        }
+      });
+
+      if (!fd) return null;
+      const raw = String(fd.referenceInvokeValue ?? "").trim();
+      const value = Number(raw);
+      if (raw !== "" && Number.isFinite(value) && Number.isInteger(value)) return value;
+
+      ui.notifications?.warn?.(game.i18n.localize("Dialogs.SpellRoll.ReferenceInvalid"));
+    }
+  }
+
+  /**
    * @param {foundry.documents.Actor} actor
    * @returns {{ dice: number, add: number, eibon: number }}
    */
@@ -46,7 +118,7 @@
 
   /**
    * @param {foundry.documents.Item} item
-   * @returns {{ invokeText: string, hasInvokeOrEvocation: boolean }}
+   * @returns {{ hasInvokeOrEvocation: boolean }}
    */
   function buildInvokeDisplay(item) {
     const sys = item?.system ?? {};
@@ -55,20 +127,22 @@
     const invOk = inv !== "" && inv !== "-" && inv !== "0";
     const evoOn = sys.evocation?.check === true && evo !== "" && evo !== "-" && evo !== "0";
     const has = invOk || evoOn;
-    const text = evoOn ? `${invOk ? inv : "-"} / ${evo}` : `${invOk ? inv : "-"}`;
     const hasBoth = invOk && evoOn;
     const onlyInvoke = invOk && !evoOn;
     const onlyEvocation = evoOn && !invOk;
+    const invokeIsReference = invOk && isReferenceInvokeValue(inv);
+    const evocationIsReference = evoOn && isReferenceInvokeValue(evo);
     return {
-      invokeText: text,
       hasInvokeOrEvocation: has,
       hasInvoke: invOk,
       hasEvocation: evoOn,
       hasBothInvokeEvocation: hasBoth,
       hasOnlyInvoke: onlyInvoke,
       hasOnlyEvocation: onlyEvocation,
-      invokeValueText: invOk ? inv : "-",
-      evocationValueText: evoOn ? evo : "-"
+      invokeIsReference,
+      evocationIsReference,
+      invokeInputValue: invokeIsReference ? "" : (invOk ? inv : ""),
+      evocationInputValue: evocationIsReference ? "" : (evoOn ? evo : "")
     };
   }
 
@@ -152,15 +226,17 @@
         diceCurrent: totals.dice,
         addCurrent: totals.add,
         eibonDiceCount: totals.eibon,
-        invokeText: invoke.invokeText,
         hasInvokeOrEvocation: invoke.hasInvokeOrEvocation,
         hasInvoke: invoke.hasInvoke,
         hasEvocation: invoke.hasEvocation,
         hasBothInvokeEvocation: invoke.hasBothInvokeEvocation,
         hasOnlyInvoke: invoke.hasOnlyInvoke,
         hasOnlyEvocation: invoke.hasOnlyEvocation,
-        invokeValueText: invoke.invokeValueText,
-        evocationValueText: invoke.evocationValueText,
+        invokeIsReference: invoke.invokeIsReference,
+        evocationIsReference: invoke.evocationIsReference,
+        invokeInputValue: invoke.invokeInputValue,
+        evocationInputValue: invoke.evocationInputValue,
+        referencePlaceholder: game.i18n.localize("Dialogs.SpellRoll.ReferencePlaceholder"),
         labelDice: game.i18n.localize("DX3rd.Attributes.SpellDice"),
         labelAdd: game.i18n.localize("DX3rd.Attributes.SpellModify"),
         labelInvokeHeader: game.i18n.localize("DX3rd.Spells.InvokeValue"),
@@ -175,6 +251,29 @@
     /**
      * @param {HTMLElement} root
      */
+    _readInvokeValue(root, kind) {
+      const name = kind === "evocation"
+        ? "dx3rd-spell-roll-evocation-value"
+        : "dx3rd-spell-roll-invoke-value";
+      const input = root.querySelector(`[name="${name}"]`);
+      const raw = String(input?.value ?? "").trim();
+      if (!raw) return null;
+      const value = Number(raw);
+      return Number.isFinite(value) && Number.isInteger(value) ? value : null;
+    }
+
+    /**
+     * 현재 발동치 입력값에 맞춰 각 굴림 버튼의 활성 상태를 갱신한다.
+     * 효과참조는 빈 입력으로 시작하므로 숫자를 입력하기 전까지 버튼이 비활성화된다.
+     * @param {HTMLElement} root
+     */
+    _syncInvokeButtons(root) {
+      const invokeButton = root.querySelector('button[data-action="roll-invoke"]');
+      const evocationButton = root.querySelector('button[data-action="roll-evocation"]');
+      if (invokeButton) invokeButton.disabled = !Number.isInteger(this._readInvokeValue(root, "invoke"));
+      if (evocationButton) evocationButton.disabled = !Number.isInteger(this._readInvokeValue(root, "evocation"));
+    }
+
     _readState(root) {
       const diceBaseEl = root.querySelector('[data-dx3rd-spell-roll-stat="dice"]');
       const addBaseEl = root.querySelector('[data-dx3rd-spell-roll-stat="add"]');
@@ -228,18 +327,26 @@
     }
 
     /** @override */
-    _onRender(context, options) {
-      super._onRender(context, options);
+    async _onRender(context, options) {
+      await super._onRender(context, options);
       const root = this.element;
       if (!root) return;
 
       const $root = $(root);
-      const apply = () => this._applyComputedToDom(root, this._readState(root));
+      const apply = () => {
+        this._applyComputedToDom(root, this._readState(root));
+        this._syncInvokeButtons(root);
+      };
 
       $root
         .find('input[name="dx3rd-spell-roll-adjust-dice"], input[name="dx3rd-spell-roll-adjust-add"], input[type="checkbox"]')
         .off("change.dx3rdSpellRoll keyup.dx3rdSpellRoll")
         .on("change.dx3rdSpellRoll keyup.dx3rdSpellRoll", apply);
+
+      $root
+        .find('input[data-dx3rd-spell-roll-invoke-value]')
+        .off("input.dx3rdSpellRoll change.dx3rdSpellRoll")
+        .on("input.dx3rdSpellRoll change.dx3rdSpellRoll", apply);
 
       $root.find('button[data-action="roll-invoke"]').off("click.dx3rdSpellRoll").on("click.dx3rdSpellRoll", () => {
         void this._pick("invoke");
@@ -273,7 +380,18 @@
       }
       const formula = this._buildFormula(st);
       const k = kind === "evocation" ? "evocation" : "invoke";
-      this._finish({ ...st, kind: k, formula });
+      const invokeValue = this._readInvokeValue(root, k);
+      if (!Number.isInteger(invokeValue)) return;
+      const sys = this.item?.system ?? {};
+      const invokeRaw = k === "evocation" ? sys.evocation?.value : sys.invoke?.value;
+      const referenceInvokeValue = isReferenceInvokeValue(invokeRaw) ? invokeValue : null;
+      this._finish({
+        ...st,
+        kind: k,
+        formula,
+        invokeValue,
+        ...(referenceInvokeValue !== null ? { referenceInvokeValue } : {})
+      });
     }
 
     _finish(payload) {
@@ -295,7 +413,7 @@
     /**
      * @param {foundry.documents.Actor} actor
      * @param {foundry.documents.Item} item
-     * @returns {Promise<{ kind: "invoke"|"evocation", dice: number, add: number, eibon: boolean, angel: boolean, formula: string } | null>}
+     * @returns {Promise<{ kind: "invoke"|"evocation", dice: number, add: number, eibon: boolean, angel: boolean, formula: string, invokeValue: number, referenceInvokeValue?: number } | null>}
      */
     static async open(actor, item) {
       if (!actor || !item) return null;
@@ -312,6 +430,8 @@
 
   window.DX3rdSpellRollDialog = {
     open: DX3rdSpellRollDialog.open,
+    isReferenceInvokeValue,
+    promptReferenceInvokeValue,
     DX3rdSpellRollDialog
   };
 })();

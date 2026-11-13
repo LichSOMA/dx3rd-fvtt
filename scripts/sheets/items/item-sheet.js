@@ -103,6 +103,12 @@ class DX3rdBaseItemSheet extends foundry.applications.api.HandlebarsApplicationM
     setTimeout(apply, 0);
   }
 
+  /** @inheritDoc — partial preload 완료 후 컨텍스트 준비 */
+  async _prepareContext(options) {
+    await window.DX3rdItemPartialsReady;
+    return super._prepareContext(options);
+  }
+
   /** @inheritDoc — DOM 교체 직전에 스크롤 저장 */
   async _preRender(context, options) {
     this._dx3rdPendingScrollRestore = this._dx3rdReadItemSheetScrollState();
@@ -190,8 +196,8 @@ class DX3rdBaseItemSheet extends foundry.applications.api.HandlebarsApplicationM
     this.render();
   }
 
-  _onRender(context, options) {
-    super._onRender?.(context, options);
+  async _onRender(context, options) {
+    await super._onRender?.(context, options);
     const el = this.element;
     if (!el) return;
 
@@ -216,6 +222,13 @@ class DX3rdBaseItemSheet extends foundry.applications.api.HandlebarsApplicationM
     $form
       .off("input.dx3rdRememberScroll change.dx3rdRememberScroll")
       .on("input.dx3rdRememberScroll change.dx3rdRememberScroll", "input, select, textarea", rememberScroll);
+
+    // 저장 필드가 아닌 로컬 검색 input의 blur/change가 submitOnChange를 일으켜
+    // 검색 결과의 첫 클릭을 재렌더로 삼키지 않도록 form 전파만 차단한다.
+    $el
+      .find('input[type="search"]:not([name])')
+      .off("change.dx3rdLocalSearch")
+      .on("change.dx3rdLocalSearch", (ev) => ev.stopPropagation());
 
     queueMicrotask(() => {
       const sc = this._dx3rdGetItemSheetScrollElement();
@@ -845,6 +858,16 @@ function dx3rdEnrichItemOptionTabContext(context, item, mode = "power") {
 
   const runTimingRows = isSpell ? _ITEM_OPTION_RUN_TIMING_SPELL : _ITEM_OPTION_RUN_TIMING;
   context.itemRunTimingSelectOptions = _itemOptionRowsToSelectOptions(runTimingRows);
+  const targetAllowed =
+    typeof window.DX3rdItemUtils?.targetAppliedTimingAllowedForItemType === "function"
+      ? window.DX3rdItemUtils.targetAppliedTimingAllowedForItemType(item?.type ?? context.item?.type)
+      : new Set(runTimingRows.map((r) => r.value).filter(Boolean));
+  const targetRunTimingRows = runTimingRows.filter((r) => r.value === "" || targetAllowed.has(r.value));
+  context.itemTargetAppliedRunTimingSelectOptions = _itemOptionRowsToSelectOptions(targetRunTimingRows);
+  context.itemTargetAppliedRunTimingLabel = _itemOptionLabelFor(
+    targetRunTimingRows,
+    context.system?.targetApplied?.runTiming
+  );
   const disableRowsForSelect = _itemOptionDisableRowsForSelect(crcEnabled);
   context.itemDisableSelectOptions = _itemOptionRowsToSelectOptions(disableRowsForSelect);
   context.itemUseResetSelectOptions = _itemOptionRowsToSelectOptions(_ITEM_OPTION_USE_RESET);
@@ -1280,7 +1303,9 @@ function dx3rdProcessOptionTabItemSystemUpdate(item, expanded, formData, applyOp
                   keyRaw === "berserk" ||
                   keyRaw === "rigor" ||
                   keyRaw === "pressure" ||
-                  keyRaw === "dazed"
+                  keyRaw === "dazed" ||
+                  keyRaw === "stealth" ||
+                  keyRaw === "fly"
                     ? keyRaw
                     : "poisoned";
                 const applyTo = String(prevByIndex.applyTo ?? "target").trim() === "self" ? "self" : "target";
@@ -1358,7 +1383,9 @@ function dx3rdProcessOptionTabItemSystemUpdate(item, expanded, formData, applyOp
               keyRaw === "berserk" ||
               keyRaw === "rigor" ||
               keyRaw === "pressure" ||
-              keyRaw === "dazed"
+              keyRaw === "dazed" ||
+              keyRaw === "stealth" ||
+              keyRaw === "fly"
                 ? keyRaw
                 : "poisoned";
 
@@ -1753,16 +1780,19 @@ function dx3rdBindOptionTabAttributeEffectButtons($el, sheet, spec) {
 function dx3rdBindOptionTabTargetAppliedFieldLocks($el, sheet, changeNamespace) {
   if (!sheet._isSheetEditing()) return;
   const $chk = $el.find('input[type="checkbox"][name="system.targetApplied.check"]');
+  const $rt = $el.find('select[name="system.targetApplied.runTiming"]');
   const $dis = $el.find('select[name="system.targetApplied.disable"]');
   if (!$chk.length || !$dis.length) return;
 
   const apply = () => {
     const on = !!$chk.prop("checked");
+    $rt.prop("disabled", !on);
     $dis.prop("disabled", !on);
   };
 
   const ch = `change${changeNamespace}`;
   $chk.off(ch).on(ch, apply);
+  $rt.off(ch).on(ch, apply);
   $dis.off(ch).on(ch, apply);
   apply();
 }

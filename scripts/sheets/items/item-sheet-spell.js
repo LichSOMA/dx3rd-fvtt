@@ -1,7 +1,6 @@
 /* global foundry, game, $, Handlebars */
 
 /**
- * 무기형 상단 + 해설만 — 로이스(`lois`)용 `DX3rdSimpleDescItemSheet`.
  * 술식(`spell`) — 상세·효과·대상 탭 (`items-sheet-spell.hbs`). `item-sheet-lois.js`는 이 파일 이후 로드.
  */
 
@@ -26,77 +25,6 @@ const _SPELL_DETAIL_TIMING_ROWS = [
   { value: "minor", labelKey: "DX3rd.Timings.Minor" }
 ];
 
-class DX3rdSimpleDescItemSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
-  /** @type {string} i18n 키 — `DX3rd.Items.Spell` 등 */
-  static SIMPLE_TOP_ARIA_KEY = "DX3rd.Items.Item";
-
-  static DEFAULT_OPTIONS = (() => {
-    const opts = foundry.utils.duplicate(window.DX3rdSheets.DX3rdBaseItemSheet.DEFAULT_OPTIONS);
-    opts.classes = ["dx3rd-fvtt", "sheet", "item", "simple-desc"];
-    opts.position = { width: 600, height: 560 };
-    return opts;
-  })();
-
-  static PARTS = {
-    content: { template: "systems/dx3rd-fvtt/templates/items/items-sheet-simple-desc.hbs" }
-  };
-
-  async _prepareContext(options) {
-    const context = await foundry.applications.api.HandlebarsApplicationMixin(
-      foundry.applications.sheets.ItemSheetV2
-    ).prototype._prepareContext.call(this, options);
-    const item = context.document ?? this.item;
-    context.item = item;
-    context.system ??= item?.system ?? {};
-    const t = item?.type;
-    if (t === "spell") window.DX3rdItemUtils?.ensureSpellSystemDefaults?.(context.system, item);
-    else if (t === "lois") window.DX3rdItemUtils?.ensureLoisSystemDefaults?.(context.system, item);
-    if (t === "lois") {
-      const loc = game.i18n.localize.bind(game.i18n);
-      context.loisTypeSelectOptions = [
-        { value: "-", label: "-" },
-        { value: "D", label: loc("DX3rd.Lois.TypeD") },
-        { value: "S", label: loc("DX3rd.Lois.TypeS") },
-        { value: "M", label: loc("DX3rd.Lois.Memory") },
-        { value: "E", label: loc("DX3rd.Lois.TypeE") }
-      ];
-      context.loisIsMemoryType = String(context.system?.type ?? "-") === "M";
-    }
-    context.simpleTopAriaKey = this.constructor.SIMPLE_TOP_ARIA_KEY;
-    context.canEdit = this._isSheetEditing();
-    context.owner = item?.isOwner ?? false;
-    context.editable = this._isSheetEditing();
-
-    const TextEditor = foundry.applications.ux.TextEditor;
-    const rawDesc = context.system.description ?? "";
-    context.enrichedDescription = await TextEditor.enrichHTML(rawDesc, {
-      async: true,
-      relativeTo: item,
-      secrets: item.isOwner
-    });
-
-    const PM = foundry.applications.elements?.HTMLProseMirrorElement;
-    context.descriptionField = null;
-    if (this._isSheetEditing() && PM?.create) {
-      const el = PM.create({
-        name: "system.description",
-        value: rawDesc,
-        toggled: false,
-        disabled: false,
-        collaborate: false,
-        rootId: context.rootId,
-        classes: "dx3rd-desc__editor editor sized",
-        dataset: {
-          documentUuid: item.uuid
-        }
-      });
-      context.descriptionField = new Handlebars.SafeString(el.outerHTML);
-    }
-
-    return context;
-  }
-}
-
 class DX3rdSpellSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
   static DEFAULT_OPTIONS = (() => {
     const opts = foundry.utils.duplicate(window.DX3rdSheets.DX3rdBaseItemSheet.DEFAULT_OPTIONS);
@@ -110,6 +38,7 @@ class DX3rdSpellSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
   };
 
   async _prepareContext(options) {
+    await window.DX3rdItemPartialsReady;
     const context = await foundry.applications.api.HandlebarsApplicationMixin(
       foundry.applications.sheets.ItemSheetV2
     ).prototype._prepareContext.call(this, options);
@@ -233,8 +162,8 @@ class DX3rdSpellSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
     return super._updateObject(event, flattened);
   }
 
-  _onRender(context, options) {
-    super._onRender(context, options);
+  async _onRender(context, options) {
+    await super._onRender(context, options);
     const el = this.element;
     if (!el) return;
     const $el = el.jquery ? el : $(el);
@@ -448,14 +377,17 @@ class DX3rdSpellSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
         if ($dMod.length) $dMod.val("");
         if ($res.length) $res.val("");
 
-        await this.item.update({
+        const patch = {
           "system.restriction.ignoreArmor": false,
           "system.restriction.ignoreReduce": false,
-          "system.spellDamageFormula": "",
           "system.spellDamageDice": "",
           "system.spellDamageModify": "",
           "system.resistance": ""
-        });
+        };
+        if (Object.prototype.hasOwnProperty.call(this.item?._source?.system ?? {}, "spellDamageFormula")) {
+          patch["system.spellDamageFormula"] = "";
+        }
+        await this.item.update(patch);
       }
     };
 
@@ -465,5 +397,4 @@ class DX3rdSpellSheet extends window.DX3rdSheets.DX3rdBaseItemSheet {
 }
 
 window.DX3rdSheets = window.DX3rdSheets || {};
-window.DX3rdSheets.DX3rdSimpleDescItemSheet = DX3rdSimpleDescItemSheet;
 window.DX3rdSheets.DX3rdSpellSheet = DX3rdSpellSheet;

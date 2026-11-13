@@ -94,6 +94,51 @@ async function dx3rdRunItemMacrosForTiming(actor, item, timing, extraScope) {
 }
 
 /**
+ * 무기/비클처럼 자동 공격 lifecycle에서 제외한 아이템의 연동 매크로를
+ * 채팅의 명시적 「아이템 사용」버튼으로 실행합니다.
+ *
+ * 수동 실행은 사용자가 실행 시점을 직접 결정하므로 Macro의 itemRunTiming flag로
+ * 다시 필터하지 않습니다. 단, 아이템 `system.macro`에 실제로 연결된 매크로만
+ * 앞에서부터 한 번씩 실행합니다.
+ *
+ * @param {foundry.documents.Actor} actor
+ * @param {foundry.documents.Item} item
+ * @param {Record<string, unknown>} [extraScope]
+ * @returns {Promise<void>}
+ */
+async function dx3rdRunItemMacrosManual(actor, item, extraScope) {
+  if (!actor || !item) return;
+  if (typeof window.DX3rdClientCanvas?.selectTokenForActorOnScene === "function") {
+    window.DX3rdClientCanvas.selectTokenForActorOnScene(actor);
+  }
+  if (typeof actor.isOwner === "boolean" && !actor.isOwner && !game.user?.isGM) return;
+
+  const raw = item.system?.macro;
+  if (typeof raw !== "string" || !raw.trim()) return;
+
+  const tokens = dx3rdParseItemMacroField(raw);
+  if (!tokens.length) return;
+
+  const baseScope = { actor, item, ...(extraScope && typeof extraScope === "object" ? extraScope : {}) };
+  for (const ref of tokens) {
+    const macro = dx3rdResolveMacroByRef(ref);
+    if (!macro) continue;
+    if (!macro.canExecute) {
+      const msg = game.i18n?.format
+        ? game.i18n.format("DX3rd.Macros.ExecutePermissionDenied", { name: String(macro.name ?? "") })
+        : "";
+      if (msg) ui.notifications?.warn?.(msg);
+      continue;
+    }
+    try {
+      await macro.execute(baseScope);
+    } catch (e) {
+      console.error(`dx3rd-fvtt | manually executed item-linked macro failed (${String(macro.name ?? "")})`, e);
+    }
+  }
+}
+
+/**
  * 가해자 액터의 **모든** 아이템에 대해, `system.macro`에 적힌 매크로 중 `afterDamage`만 실행(데미지 적용 확정 시 1회 등).
  * @param {foundry.documents.Actor} attacker
  * @returns {Promise<void>}
@@ -218,5 +263,6 @@ window.DX3rdItemMacros = {
   resolveMacroByRef: dx3rdResolveMacroByRef,
   getItemRunTiming: dx3rdGetItemMacroRunTiming,
   runForItem: dx3rdRunItemMacrosForTiming,
+  runManualForItem: dx3rdRunItemMacrosManual,
   runForAllItems: dx3rdRunItemMacrosForAllItemsWithTiming
 };

@@ -580,7 +580,24 @@
               {{/if}}
             </div>
           </div>
-          <div class="item-option-field item-option-field--g16-s14">
+          <div class="item-option-field item-option-field--g16-s7">
+            <span class="item-option-label">{{localize "DX3rd.CommonData.RunTiming"}}</span>
+            <div class="item-option-control">
+              {{#if editable}}
+                <select
+                  class="dx3rd-detail-input item-option-input"
+                  name="system.targetApplied.runTiming"
+                  data-dtype="String"
+                  {{#unless system.targetApplied.check}}disabled{{/unless}}
+                >
+                  {{selectOptions itemTargetAppliedRunTimingSelectOptions selected=system.targetApplied.runTiming localize=false}}
+                </select>
+              {{else}}
+                <span class="dx3rd-detail-readonly item-option-readonly">{{itemTargetAppliedRunTimingLabel}}</span>
+              {{/if}}
+            </div>
+          </div>
+          <div class="item-option-field item-option-field--g16-s7">
             <span class="item-option-label">{{localize "DX3rd.CommonData.Disable"}}</span>
             <div class="item-option-control">
               {{#if editable}}

@@ -48,7 +48,7 @@ form.chat-form .dx3rd-system {
   padding: 0;
   border: 1px solid rgba(212, 175, 55, 0.45);
   border-radius: 4px;
-  object-fit: cover;
+  object-fit: contain;
   background: rgba(0, 0, 0, 0.35);
 }
 

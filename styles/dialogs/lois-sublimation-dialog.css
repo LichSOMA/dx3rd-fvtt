@@ -22,7 +22,7 @@
   flex: 0 0 auto;
   height: 1px;
   margin: 0.55rem 0;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgb(var(--dx3rd-ink-rgb, 255 255 255) / 0.14);
   border: none;
 }
 

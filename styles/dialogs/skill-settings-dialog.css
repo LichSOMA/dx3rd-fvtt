@@ -33,9 +33,11 @@
   text-align: center !important;
   font-weight: bold !important;
   padding: 8px !important;
-  background: #000000 !important;
-  color: #ffffff !important;
+  background: var(--dx3rd-panel, #000000) !important;
+  color: var(--dx3rd-text, #ffffff) !important;
   margin-bottom: 4px !important;
+  outline: 1px solid var(--dx3rd-field-line, var(--dx3rd-border, #444));
+  outline-offset: -1px;
 }
 
 .dx3rd-fvtt.skills-settings-dialog .skill-row {
@@ -44,13 +46,12 @@
   gap: 5px !important;
   align-items: center !important;
   padding: 5px 0 !important;
-  border-bottom: 1px solid #eee !important;
 }
 
 .dx3rd-fvtt.skills-settings-dialog .skill-name input {
   width: 100% !important;
   padding: 4px !important;
-  border: 1px solid #ccc !important;
+  border: 1px solid var(--dx3rd-border-strong, #ccc) !important;
   border-radius: 3px !important;
   font-size: 12px !important;
 }
@@ -58,11 +59,11 @@
 .dx3rd-fvtt.skills-settings-dialog .skill-key input[readonly] {
   width: 100% !important;
   padding: 4px !important;
-  border: 1px solid #ddd !important;
+  border: 1px solid var(--dx3rd-border-strong, #ddd) !important;
   border-radius: 3px !important;
   font-size: 12px !important;
-  background: #f5f5f5 !important;
-  color: #666 !important;
+  background: var(--dx3rd-control, #f5f5f5) !important;
+  color: var(--dx3rd-muted, #666) !important;
   cursor: default !important;
 }
 
@@ -78,11 +79,11 @@
 }
 
 .dx3rd-fvtt.skills-settings-dialog .delete-skill:hover:not(.disabled) {
-  color: #dc3545 !important;
+  color: var(--dx3rd-danger, #dc3545) !important;
 }
 
 .dx3rd-fvtt.skills-settings-dialog .delete-skill.disabled {
-  color: #999 !important;
+  color: var(--dx3rd-muted, #999) !important;
   cursor: not-allowed !important;
 }
 
@@ -92,6 +93,7 @@
   gap: 5px !important;
   align-items: center !important;
   padding: 5px 0 !important;
+  border-top: 1px solid var(--dx3rd-field-line, var(--dx3rd-border, #444));
 }
 
 .dx3rd-fvtt.skills-settings-dialog .add-skill {
@@ -106,7 +108,7 @@
 }
 
 .dx3rd-fvtt.skills-settings-dialog .add-skill:hover {
-  color: #ffbb00 !important;
+  color: var(--dx3rd-danger, #ffbb00) !important;
 }
 
 .dx3rd-fvtt.skills-settings-dialog .form-buttons {
@@ -117,5 +119,5 @@
 
 .dx3rd-fvtt.skills-settings-dialog .save-skills {
   width: 100% !important;
-  background: #000000 !important;
+  background: var(--dx3rd-panel, #000000) !important;
 }

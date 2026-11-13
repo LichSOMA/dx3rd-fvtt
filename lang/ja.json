@@ -56,9 +56,7 @@
         "SystemDescription": "Foundry VTTで『ダブルクロス The 3rd Edition』をプレイするためのシステムです。",
         "ActionHUD": {
             "Toggle": "Action HUD",
-            "DisabledWarn": "Action HUDが無効になっています。",
             "ActorHudKindButtonTitle": "Action HUD分類設定",
-            "ActorHudKindTitle": "Action HUD分類：{name}",
             "ActorHudKindLabel": "HUDタイプ",
             "KindNpc": "NPC（非表示）",
             "KindPlayer": "Player",
@@ -67,13 +65,8 @@
             "KindTroop": "Troop",
             "HudLabel": "HUD",
             "ImageSettingsButtonTitle": "HUD画像設定",
-            "ImageSettingsTitle": "HUD画像設定：{name}",
             "ImageSettingsImagePath": "HUD画像パス",
-            "ImageSettingsOffsetX": "水平位置（X）",
-            "ImageSettingsOffsetY": "垂直位置（Y）",
-            "ImageSettingsScale": "拡大／縮小",
             "ImageSettingsSaveSuccess": "{name}のHUD画像設定を保存しました。",
-            "ImageSettingsResetSuccess": "{name}のHUD画像設定をリセットしました。",
             "SettingsTitle": "Action HUD設定：{name}",
             "EditHpTitle": "HP修正",
             "EditEncTitle": "侵蝕率修正",
@@ -104,12 +97,6 @@
                 "ChatNoSetupDeclaration": "セットアッププロセスなし",
                 "ChatNoInitiativeDeclaration": "イニシアチブプロセスなし",
                 "ChatNoCleanupDeclaration": "クリンナッププロセスなし"
-            },
-            "AbilityRollTitle": "能力値選択",
-            "RollAbilityOnly": "能力値判定",
-            "SelectTiming": "タイミング選択",
-            "Etc": {
-                "BackTrackHold": "バックトラックはまだ実装されていません。"
             }
         },
         "Focus": {
@@ -125,9 +112,7 @@
             "EventPatchSkill": "技能修正",
             "EventPatchDifficulty": "難易度修正",
             "EventPatchMaxAttainment": "最大達成値修正",
-            "EventPatchHeader": "トリガー時の変更",
             "EventMacroPlaceholder": "ドロップまたは［名前］を入力",
-            "HappeningRangeFormat": "{min}～{max}",
             "Combat": {
                 "MultiFocusPreventStart": "フォーカス戦闘参加者は戦闘に1人だけ登録できます。",
                 "FsCheckPrefix": "FS判定：",
@@ -158,7 +143,6 @@
             "TabDetail": "詳細",
             "TabHappening": "ハプニング",
             "TabEvent": "イベント",
-            "Description": "説明",
             "MaxAttainment": "最大達成値",
             "EndCondition": "終了条件",
             "EndConditionUnset": "未設定",
@@ -166,11 +150,7 @@
             "EndConditionAttemptsValueMaxFormat": "{v}回判定／{m}回判定",
             "FailKindRounds": "ラウンド経過",
             "FailKindAttempts": "判定回数",
-            "FailMax": "最大",
-            "Placeholder": {
-                "Happening": "ハプニング設定UIは今後実装されます。",
-                "Event": "イベント設定UIは今後実装されます。"
-            }
+            "FailMax": "最大"
         },
         "Settings": {
             "skilSetting": "技能管理",
@@ -221,6 +201,20 @@
             "actionUiWebfontCSSHint": "Action UIに適用するWebフォントCSSです。font-family、font-weight、font-style、font-variation-settingsを自動的に適用します。",
             "actionUiWebfontCSSEdit": "Action UI WebフォントCSSを編集",
             "actionUiWebfontCSSSaved": "Action UI WebフォントCSSを保存しました。",
+            "systemTheme": "システムテーマ",
+            "systemThemeHint": "DX3rdのシート・専用ダイアログ・Action UIのテーマを選択します。共通ウィンドウ・ダイアログ、他のモジュール、チャットカードとAction HUDは変更しません。",
+            "systemThemeDark": "シンプルダーク",
+            "systemThemeLight": "シンプルライト",
+            "systemThemeTerminal": "ターミナルグリーン",
+            "systemThemeTerminalRed": "ターミナルレッド",
+            "systemWebfontCSS": "システムウェブフォントCSS",
+            "systemWebfontCSSEdit": "システムウェブフォントCSSを編集",
+            "systemWebfontCSSHint": "DX3rdのシート・専用ダイアログに適用するWebフォントCSSです。カードの設定が空ならチャットカードにも使用します。空にするとテーマの標準フォントに戻り、アイコンと強調書式は維持されます。",
+            "systemWebfontCSSSaved": "システムウェブフォントCSSを保存しました。",
+            "chatCardWebfontCSS": "チャットカードWebフォントCSS",
+            "chatCardWebfontCSSEdit": "チャットカードWebフォントCSS編集",
+            "chatCardWebfontCSSHint": "DX3rdカードのタイトル・表・判定・ダイスに適用し、HTMLログにも含めます。空ならシステムWebフォントを継承し、両方空ならチャットテーマの標準フォントを使用します。話者ヘッダー・通常チャット・シート・HUD・Action UIは変更しません。",
+            "chatCardWebfontCSSSaved": "チャットカードWebフォントCSSを保存しました。",
             "webfontCSSCodeLabel": "CSSコード",
             "webfontCSSSaveFailed": "WebフォントCSSの保存中にエラーが発生しました。"
         },
@@ -256,10 +250,8 @@
             "HistoryTitle": "過去のシーン",
             "HistoryEmpty": "まだ使用したシーンはありません。",
             "WarnGMOnly": "この機能はGMのみ使用できます。",
-            "WarnSceneNameRequired": "シーンタイトルを入力してください。",
             "ChatSceneTitleFormat": "#{number} {name}",
             "ChatAppearingTitle": "登場キャラクター",
-            "ChatAppearingEmpty": "（なし）",
             "SessionStart": "プリプレイ",
             "SessionEnd": "アフタープレイ"
         },
@@ -988,15 +980,6 @@
         "EquipmentUpdate": {
             "TitleWeaponAndVehicle": "武器／ヴィークル選択"
         },
-        "ItemEffectSelect": {
-            "Title": "アイテム効果適用",
-            "Body": "〈{item}〉の効果を適用しますか？"
-        },
-        "ItemEffectTargetSelect": {
-            "Title": "対象効果適用",
-            "Body": "〈{item}〉の対象効果を適用しますか？",
-            "Skip": "適用しない"
-        },
         "GrimoireUse": {
             "SelectSpellLabel": "取得する術式",
             "Learned": "取得済み",
@@ -1039,7 +1022,13 @@
             "Options": "オプション",
             "PreviewAria": "魔術ロール式プレビュー",
             "FieldsAria": "術式魔術ロール入力",
-            "RollEvocation": "喚起ロール"
+            "RollEvocation": "喚起ロール",
+            "ReferenceTitle": "効果参照の発動値・{spell}",
+            "ReferenceHint": "この判定に適用する最終的な発動値を入力します。",
+            "ReferenceConfirm": "確認",
+            "ReferenceInvalid": "発動値は整数で入力してください。",
+            "ReferenceUnavailable": "効果参照の発動値入力ダイアログを使用できません。",
+            "ReferencePlaceholder": "効果参照"
         },
         "SummonActorSelect": {
             "Title": "召喚アクター選択",

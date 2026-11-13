@@ -189,7 +189,7 @@ async function onDx3rdChatSpellUseClick(ev) {
  * 콤보 본체(`type: combo`)도 동일 옵션·대상 스키마이면 이 함수로 즉시 적용 가능(`used` 증가는 파워·사이오닉만).
  * @param {foundry.documents.Actor} actor
  * @param {foundry.documents.Item} item
- * @param {{ applyCost: boolean, postSystemMessage: boolean, postInfoChat?: boolean }} opts
+ * @param {{ applyCost: boolean, postSystemMessage: boolean, postInfoChat?: boolean, useId?: string, targetActorIds?: string[], targetBatchToken?: string, selfRollBatchToken?: string }} opts
  * @returns {Promise<{ selfActivatedNew: boolean, createdTargetApplied: boolean, targetActorsForMessage: foundry.documents.Actor[], itemNameForBook: string, hpAborted: boolean }>}
  */
 async function dx3rdRunPowerItemNoRollFromChat(actor, item, opts) {
@@ -225,6 +225,10 @@ async function dx3rdRunPowerItemNoRollFromChat(actor, item, opts) {
     typeof window.DX3rdItemUtils?.itemEffectRunTimingForRules === "function"
       ? window.DX3rdItemUtils.itemEffectRunTimingForRules(item)
       : String(item.system?.runTiming ?? "").trim();
+  const targetRt =
+    typeof window.DX3rdItemUtils?.targetAppliedRunTimingForRules === "function"
+      ? window.DX3rdItemUtils.targetAppliedRunTimingForRules(item)
+      : String(item.system?.targetApplied?.runTiming ?? "").trim();
   const disable = String(item.system?.disable ?? "").trim();
   const broken = item.system?.broken === true;
   const ta = item.system?.targetApplied ?? {};
@@ -232,18 +236,23 @@ async function dx3rdRunPowerItemNoRollFromChat(actor, item, opts) {
   const taCheck = ta.check === true;
   const optDisable = disable !== "";
   const taHasDisable = taDisable !== "";
-  const targets = [...(game.user?.targets ?? [])].map((t) => t?.actor).filter(Boolean);
+  const explicitTargetIds = Array.isArray(opts.targetActorIds)
+    ? opts.targetActorIds.map((id) => String(id ?? "").trim()).filter(Boolean)
+    : [];
+  const targets = explicitTargetIds.length
+    ? explicitTargetIds.map((id) => game.actors?.get?.(id)).filter(Boolean)
+    : [...(game.user?.targets ?? [])].map((t) => t?.actor).filter(Boolean);
   const hasAppliedFn = window.DX3rdTargetApplied?.hasAppliedFromSourceOnActor;
   const hasOnAnyTarget =
     targets.length > 0 && typeof hasAppliedFn === "function" && targets.some((t) => hasAppliedFn(t, item));
-  const pairRules = optDisable && taHasDisable && rt === "immediate" && !broken;
+  const pairRules = optDisable && taHasDisable && rt === "immediate" && targetRt === "immediate" && !broken;
 
   let setSelfActive = false;
   let runTargetDelivery = false;
   /** @type {{ forceTarget?: boolean }} */
   const targetDeliveryOpts = {};
 
-  if (!broken && rt === "immediate") {
+  if (!broken) {
     if (pairRules) {
       if (taCheck) {
         setSelfActive = false;
@@ -257,8 +266,8 @@ async function dx3rdRunPowerItemNoRollFromChat(actor, item, opts) {
         targetDeliveryOpts.forceTarget = true;
       }
     } else {
-      setSelfActive = optDisable;
-      runTargetDelivery = taCheck && targets.length > 0;
+      setSelfActive = rt === "immediate" && optDisable;
+      runTargetDelivery = targetRt === "immediate" && taCheck && targets.length > 0;
     }
   }
 
@@ -269,12 +278,14 @@ async function dx3rdRunPowerItemNoRollFromChat(actor, item, opts) {
       const res = await window.DX3rdActorUtils.dx3rdApplyItemCost(actor, item, {
         postInfoChat
       });
-      if (res && res.ok === false && res.reason === "hp_insufficient") {
+      if (res && res.ok === false) {
         out.hpAborted = true;
         return out;
       }
     } catch (e) {
       console.warn("dx3rd-fvtt | power(no roll) use action costs failed", e);
+      out.hpAborted = true;
+      return out;
     }
   }
   if (setSelfActive) patch["system.active.state"] = true;
@@ -282,7 +293,9 @@ async function dx3rdRunPowerItemNoRollFromChat(actor, item, opts) {
     await item.update(patch);
   }
   if (setSelfActive && typeof window.DX3rdActorUtils?.refreshSelfRollSnapshotApplied === "function") {
-    await window.DX3rdActorUtils.refreshSelfRollSnapshotApplied(item);
+    await window.DX3rdActorUtils.refreshSelfRollSnapshotApplied(item, {
+      comboBatchToken: String(opts.selfRollBatchToken ?? "").trim()
+    });
   }
 
   let createdTargetApplied = false;
@@ -292,7 +305,11 @@ async function dx3rdRunPowerItemNoRollFromChat(actor, item, opts) {
     try {
       const fn = window.DX3rdTargetApplied?.requestCreateAppliedItemsForTargets;
       if (typeof fn === "function") {
-        const delivered = await fn(item, targets, targetDeliveryOpts);
+        const delivered = await fn(item, targets, {
+          ...targetDeliveryOpts,
+          batchToken: String(opts.targetBatchToken ?? "").trim(),
+          runTiming: "immediate"
+        });
         if (delivered === true) {
           createdTargetApplied = true;
           targetActorsForMessage = targets;
@@ -332,40 +349,10 @@ async function dx3rdRunPowerItemNoRollFromChat(actor, item, opts) {
     }
   }
 
-  try {
-    if (typeof window.DX3rdExtensionHpDamage?.postRowsForItem === "function") {
-      await window.DX3rdExtensionHpDamage.postRowsForItem(actor, item, "immediate");
-      if (typeof window.DX3rdExtensionHpDamage?.postHealRowsForItem === "function") {
-        await window.DX3rdExtensionHpDamage.postHealRowsForItem(actor, item, "immediate");
-      }
-      if (typeof window.DX3rdExtensionHpDamage?.enqueueAfterMainProcessForItem === "function") {
-        await window.DX3rdExtensionHpDamage.enqueueAfterMainProcessForItem(actor, item);
-      }
-    }
-    if (typeof window.DX3rdExtensionCondition?.applyConditionRowsForItem === "function") {
-      await window.DX3rdExtensionCondition.applyConditionRowsForItem(actor, item, "immediate");
-    }
-    if (typeof window.DX3rdExtensionCreateWeapon?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionCreateWeapon.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionCreateProtect?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionCreateProtect.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionCreateVehicle?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionCreateVehicle.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionUpdateWeapon?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionUpdateWeapon.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionUpdateProtect?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionUpdateProtect.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionUpdateVehicle?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionUpdateVehicle.applyRowsForItem(actor, item);
-    }
-  } catch (e) {
-    console.warn("dx3rd-fvtt | power(no roll) HP extension(immediate) failed", e);
-  }
+  await window.DX3rdComboUtils?.runExecutionExtensionsForTiming?.(actor, item, "immediate", {
+    targetActors: targets,
+    useId: String(opts.useId ?? "").trim()
+  });
 
   try {
     if (window.DX3rdItemMacros?.runForItem) {
@@ -491,12 +478,17 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
     if (typeof window.DX3rdActorUtils?.dx3rdApplyItemCost === "function") {
       try {
         const res = await window.DX3rdActorUtils.dx3rdApplyItemCost(actor, item, { postInfoChat: true });
-        if (res && res.ok === false && res.reason === "hp_insufficient") return;
+        if (res?.ok === false) return;
       } catch (e) {
         console.warn("dx3rd-fvtt | combo(no roll) apply item cost failed", e);
+        return;
       }
     }
     const ids = C.getComboMemberPowerIds(item);
+    const useId = foundry.utils.randomID();
+    const targetActorIds = [...new Set(
+      [...(game.user?.targets ?? [])].map((t) => String(t?.actor?.id ?? "").trim()).filter(Boolean)
+    )];
     const comboTargetBatchToken =
       window.DX3rdTargetApplied?.beginComboTargetAppliedBatch?.(item, "immediate") ?? "";
     const comboSelfRollBatchToken =
@@ -507,57 +499,56 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
     /** @type {foundry.documents.Actor[]} */
     const unionTargets = [];
     let targetBookNameEsc = "";
-    for (const pid of ids) {
-      const p = actor.items.get(pid);
-      if (!p || p.type !== "power") continue;
-      const r = await dx3rdRunPowerItemNoRollFromChat(actor, p, {
-        applyCost: false,
-        postSystemMessage: false,
-        postInfoChat: false
-      });
-      if (r.selfActivatedNew) {
-        activatedPowerNamesForSelf.push(r.itemNameForBook);
-      }
-      if (r.createdTargetApplied && r.targetActorsForMessage.length) {
-        anyTarget = true;
-        targetBookNameEsc = r.itemNameForBook;
-        for (const a of r.targetActorsForMessage) {
-          if (a && !unionTargets.includes(a)) unionTargets.push(a);
+    let comboNoRollSucceeded = false;
+    try {
+      for (const pid of ids) {
+        const p = actor.items.get(pid);
+        if (!p || p.type !== "power") continue;
+        const r = await dx3rdRunPowerItemNoRollFromChat(actor, p, {
+          applyCost: false,
+          postSystemMessage: false,
+          postInfoChat: false,
+          useId,
+          targetActorIds,
+          targetBatchToken: comboTargetBatchToken,
+          selfRollBatchToken: comboSelfRollBatchToken
+        });
+        if (r.selfActivatedNew) activatedPowerNamesForSelf.push(r.itemNameForBook);
+        if (r.createdTargetApplied && r.targetActorsForMessage.length) {
+          anyTarget = true;
+          targetBookNameEsc = r.itemNameForBook;
+          for (const a of r.targetActorsForMessage) if (a && !unionTargets.includes(a)) unionTargets.push(a);
         }
       }
-    }
-    // 콤보 본체의 옵션·대상 적용(즉시) — 기존엔 멤버 파워만 처리되어 `active.state` 등이 안 켜짐
-    try {
       const comboSelf = await dx3rdRunPowerItemNoRollFromChat(actor, item, {
         applyCost: false,
         postSystemMessage: false,
-        postInfoChat: false
+        postInfoChat: false,
+        useId,
+        targetActorIds,
+        targetBatchToken: comboTargetBatchToken,
+        selfRollBatchToken: comboSelfRollBatchToken
       });
       if (comboSelf.createdTargetApplied && comboSelf.targetActorsForMessage.length) {
         anyTarget = true;
-        const cEsc = foundry.utils.escapeHTML(
+        targetBookNameEsc = foundry.utils.escapeHTML(
           String(item.name ?? "").split("|")[0]?.trim() || String(item.name ?? "").trim() || ""
         );
-        targetBookNameEsc = cEsc;
-        for (const a of comboSelf.targetActorsForMessage) {
-          if (a && !unionTargets.includes(a)) unionTargets.push(a);
-        }
+        for (const a of comboSelf.targetActorsForMessage) if (a && !unionTargets.includes(a)) unionTargets.push(a);
       }
-    } catch (e) {
-      console.warn("dx3rd-fvtt | combo(no roll) combo self immediate apply failed", e);
-    }
-    if (comboTargetBatchToken) {
-      try {
+      if (comboTargetBatchToken) {
         await window.DX3rdTargetApplied?.flushComboTargetAppliedBatch?.(comboTargetBatchToken);
-      } catch (e) {
-        console.warn("dx3rd-fvtt | combo(no roll) merged targetApplied failed", e);
       }
-    }
-    if (comboSelfRollBatchToken) {
-      try {
+      if (comboSelfRollBatchToken) {
         await window.DX3rdActorUtils?.flushComboSelfRollSnapshotBatch?.(comboSelfRollBatchToken);
-      } catch (e) {
-        console.warn("dx3rd-fvtt | combo(no roll) merged roll-on-apply failed", e);
+      }
+      comboNoRollSucceeded = true;
+    } catch (e) {
+      console.warn("dx3rd-fvtt | combo(no roll) immediate execution failed", e);
+    } finally {
+      if (!comboNoRollSucceeded) {
+        window.DX3rdTargetApplied?.cancelComboTargetAppliedBatch?.(comboTargetBatchToken);
+        window.DX3rdActorUtils?.cancelComboSelfRollSnapshotBatch?.(comboSelfRollBatchToken);
       }
     }
     const systemChat = window.DX3rdSystemChat;
@@ -677,6 +668,7 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
         return;
       }
     }
+    if (abCore) skillBaseAbilityId = abilityRaw;
   }
 
   // 이펙트/콤보/사이오닉의 "기능"은 스킬뿐 아니라 능력치(육체/감각/정신/사회)도 지정될 수 있다.
@@ -748,7 +740,6 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
       const dm = u.displayMax;
       const maxN = Number.isFinite(Number(dm)) ? Number(dm) : Number(u.max) || 0;
       const useExhausted = useTracked && maxN > 0 && state >= maxN;
-      if (w.type !== "weapon") return useExhausted;
       const attackTracked =
         typeof window.DX3rdItemUtils?.itemUsedResetTracksUses === "function"
           ? window.DX3rdItemUtils.itemUsedResetTracksUses(u.attackReset)
@@ -760,8 +751,8 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
       const adm = u.attackDisplayMax;
       const attackMaxN = Number.isFinite(Number(adm)) ? Number(adm) : Number(u.attackMax) || 0;
       const attackExhausted = attackTracked && attackMaxN > 0 && attackState >= attackMaxN;
-      // 무기: "공격 횟수" 소모를 우선 기준으로 사용 불가 판정(used.state 소진은 무기 슬롯 판정에 사용하지 않음)
-      return attackExhausted;
+      // 무기·비클: 공격 횟수를 추적하면 attackState를 SSOT로, 아니면 일반 사용 횟수 소진을 사용한다.
+      return attackTracked ? attackExhausted : useExhausted;
     };
 
     // 슬롯의 소진·파괴되지 않은 무기/비클을 모두 수집
@@ -786,6 +777,32 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
     }
   }
 
+  const useId = foundry.utils.randomID();
+  const targetActorIds = [...new Set(
+    [...(game.user?.targets ?? [])].map((t) => String(t?.actor?.id ?? "").trim()).filter(Boolean)
+  )];
+  const comboImmediateSelfBatchToken =
+    item.type === "combo"
+      ? window.DX3rdActorUtils?.beginComboSelfRollSnapshotBatch?.(item, "immediate") ?? ""
+      : "";
+  /** @type {string[]} 이번 판정 준비 중 새로 활성화한 item id. 취소/비용 실패 시 원복한다. */
+  const preActivatedItemIds = [];
+  const rollbackPreparedRollUse = async () => {
+    for (const iid of preActivatedItemIds) {
+      const it = actor.items?.get?.(iid);
+      if (!it || it.system?.active?.state !== true) continue;
+      try {
+        await it.update({ "system.active.state": false });
+        await window.DX3rdActorUtils?.refreshSelfRollSnapshotApplied?.(it);
+      } catch (e) {
+        console.warn("dx3rd-fvtt | prepared roll use rollback failed", e);
+      }
+    }
+    if (comboImmediateSelfBatchToken) {
+      window.DX3rdActorUtils?.cancelComboSelfRollSnapshotBatch?.(comboImmediateSelfBatchToken);
+    }
+  };
+
   // 즉시(immediate) 실행 타이밍 + 해제 타이밍 있는 이펙트/콤보/사이오닉:
   // rollType이 설정된 경우 no-roll 분기를 통과하지 않아 active.state가 켜지지 않음.
   // 판정 다이얼로그를 열기 전에 active.state=true로 설정해야 액터 파생 데이터에 보정치가 반영됨.
@@ -804,16 +821,20 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
         try {
           await target.update({ "system.active.state": true });
           if (typeof window.DX3rdActorUtils?.refreshSelfRollSnapshotApplied === "function") {
-            await window.DX3rdActorUtils.refreshSelfRollSnapshotApplied(target);
+            await window.DX3rdActorUtils.refreshSelfRollSnapshotApplied(target, {
+              comboBatchToken: comboImmediateSelfBatchToken
+            });
           }
+          return true;
         } catch (e) {
           console.warn("dx3rd-fvtt | pre-roll active.state set failed", e);
         }
       }
     }
+    return false;
   };
 
-  await _setActiveIfImmediate(item);
+  if (await _setActiveIfImmediate(item)) preActivatedItemIds.push(item.id);
 
   // 콤보: 멤버 파워도 동일하게 처리(판정 전 즉시 효과 반영)
   if (item.type === "combo") {
@@ -821,7 +842,7 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
     if (C?.getComboMemberPowerIds) {
       for (const pid of C.getComboMemberPowerIds(item)) {
         const p = actor.items?.get?.(pid);
-        if (p?.type === "power") await _setActiveIfImmediate(p);
+        if (p?.type === "power" && await _setActiveIfImmediate(p)) preActivatedItemIds.push(p.id);
       }
     }
   }
@@ -847,8 +868,12 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
           difficulty: String(item.system?.difficulty ?? "").trim(),
           attackKind,
           weaponItemIds: resolvedWeaponItemIds,
-          weaponItemId: resolvedWeaponItemIds.length > 0 ? resolvedWeaponItemIds[0] : item.id,
+          ...(resolvedWeaponItemIds.length > 0 ? { weaponItemId: resolvedWeaponItemIds[0] } : {}),
           sourceItemId: item.id,
+          useId,
+          targetActorIds,
+          preActivatedItemIds,
+          comboSelfRollBatchToken: comboImmediateSelfBatchToken,
           ...(skillBaseAbilityId && resolvedKind === "skill" ? { skillBaseAbilityId } : {})
         });
         return;
@@ -859,21 +884,28 @@ async function onDx3rdChatSkillItemUseClick(ev, expectedType) {
   const openDlg = window.DX3rdRollTypeSelectDialog?.open;
   if (typeof openDlg !== "function") {
     ui.notifications?.error?.(game.i18n.localize("DX3rd.Error.RollTypeDialogUnavailable"));
+    await rollbackPreparedRollUse();
     return;
   }
 
-  await openDlg(actor, {
+  const picked = await openDlg(actor, {
     kind: resolvedKind,
     id: resolvedId,
     ...(fixedRollType ? { fixedRollType } : {}),
     ...(attackKind ? { attackKind } : {}),
     weaponItemIds: resolvedWeaponItemIds,
-    // 판정 라벨 표시용 fallback: 첫 번째 무기 또는 아이템 자신
-    weaponItemId: resolvedWeaponItemIds.length > 0 ? resolvedWeaponItemIds[0] : item.id,
+    ...(resolvedWeaponItemIds.length > 0 ? { weaponItemId: resolvedWeaponItemIds[0] } : {}),
     sourceItemId: item.id,
+    useId,
+    targetActorIds,
+    preActivatedItemIds,
+    comboSelfRollBatchToken: comboImmediateSelfBatchToken,
     defaultDifficulty: String(item.system?.difficulty ?? "").trim(),
     ...(skillBaseAbilityId && resolvedKind === "skill" ? { skillBaseAbilityId } : {})
   });
+  if (!picked) {
+    await rollbackPreparedRollUse();
+  }
 }
 
 /**
@@ -1072,8 +1104,10 @@ async function onDx3rdChatItemUseClick(ev) {
     weaponLike &&
     typeof window.DX3rdSharedItem?.itemHasExtensionHpDamageRowWithTiming === "function" &&
     window.DX3rdSharedItem.itemHasExtensionHpDamageRowWithTiming(item, "immediate");
+  const hasManualWeaponMacro =
+    (type === "weapon" || type === "vehicle") && String(item.system?.macro ?? "").trim() !== "";
   const allowed =
-    always || (weaponLike && (item.system?.option?.state === true || hasImmediateHpExt));
+    always || (weaponLike && (item.system?.option?.state === true || hasImmediateHpExt || hasManualWeaponMacro));
   if (!allowed) return;
 
   const patch = {};
@@ -1094,6 +1128,10 @@ async function onDx3rdChatItemUseClick(ev) {
     typeof window.DX3rdItemUtils?.itemEffectRunTimingForRules === "function"
       ? window.DX3rdItemUtils.itemEffectRunTimingForRules(item)
       : String(item.system?.runTiming ?? "").trim();
+  const targetRt =
+    typeof window.DX3rdItemUtils?.targetAppliedRunTimingForRules === "function"
+      ? window.DX3rdItemUtils.targetAppliedRunTimingForRules(item)
+      : String(item.system?.targetApplied?.runTiming ?? "").trim();
   const disable = String(item.system?.disable ?? "").trim();
   const broken = item.system?.broken === true;
   const ta = item.system?.targetApplied ?? {};
@@ -1102,19 +1140,20 @@ async function onDx3rdChatItemUseClick(ev) {
   const optDisable = disable !== "";
   const taHasDisable = taDisable !== "";
   const targets = [...(game.user?.targets ?? [])].map((t) => t?.actor).filter(Boolean);
+  const useId = foundry.utils.randomID();
   const hasAppliedFn = window.DX3rdTargetApplied?.hasAppliedFromSourceOnActor;
   const hasOnAnyTarget =
     targets.length > 0 && typeof hasAppliedFn === "function" && targets.some((t) => hasAppliedFn(t, item));
 
   /** 옵션·대상 해제 타이밍이 둘 다 '-'가 아닐 때: 대상 우선·자기 active는 분기에 따름 */
-  const pairRules = optDisable && taHasDisable && rt === "immediate" && !broken;
+  const pairRules = optDisable && taHasDisable && rt === "immediate" && targetRt === "immediate" && !broken;
 
   let setSelfActive = false;
   let runTargetDelivery = false;
   /** @type {{ forceTarget?: boolean }} */
   const targetDeliveryOpts = {};
 
-  if (!broken && rt === "immediate") {
+  if (!broken) {
     if (pairRules) {
       if (taCheck) {
         setSelfActive = false;
@@ -1128,8 +1167,8 @@ async function onDx3rdChatItemUseClick(ev) {
         targetDeliveryOpts.forceTarget = true;
       }
     } else {
-      setSelfActive = optDisable;
-      runTargetDelivery = taCheck && targets.length > 0;
+      setSelfActive = rt === "immediate" && optDisable;
+      runTargetDelivery = targetRt === "immediate" && taCheck && targets.length > 0;
     }
   }
 
@@ -1143,7 +1182,7 @@ async function onDx3rdChatItemUseClick(ev) {
     let costRes = null;
     try {
       costRes = await window.DX3rdActorUtils.dx3rdApplyItemCost(actor, item, { mode: "use" });
-      if (costRes && costRes.ok === false && costRes.reason === "hp_insufficient") {
+      if (costRes?.ok === false) {
         return;
       }
       if (costRes?.ok && typeof window.DX3rdActorUtils.dx3rdPostItemUseExtensionInfoChats === "function") {
@@ -1151,11 +1190,12 @@ async function onDx3rdChatItemUseClick(ev) {
       }
     } catch (e) {
       console.warn("dx3rd-fvtt | extension use action costs failed", e);
+      return;
     }
 
     // 비용이 없어도 "사용" 인포는 남김(사용 횟수 +1이 수행되므로)
     try {
-      const ok = costRes?.ok !== false; // 실패(HP 부족)만 위에서 return, 그 외는 ok 취급
+      const ok = costRes?.ok !== false;
       const anyCost =
         Boolean(costRes) &&
         (Math.trunc(Number(costRes.hp) || 0) !== 0 ||
@@ -1208,7 +1248,7 @@ async function onDx3rdChatItemUseClick(ev) {
     try {
       const fn = window.DX3rdTargetApplied?.requestCreateAppliedItemsForTargets;
       if (typeof fn === "function") {
-        const delivered = await fn(item, targets, targetDeliveryOpts);
+        const delivered = await fn(item, targets, { ...targetDeliveryOpts, runTiming: "immediate" });
         if (delivered === true) {
           createdTargetApplied = true;
           targetActorsForMessage = targets;
@@ -1255,50 +1295,21 @@ async function onDx3rdChatItemUseClick(ev) {
     }
   }
 
-  try {
-    const hasExtHp = typeof window.DX3rdExtensionHpDamage?.postRowsForItem === "function";
-    if (hasExtHp) {
-      await window.DX3rdExtensionHpDamage.postRowsForItem(actor, item, "immediate");
-      if (typeof window.DX3rdExtensionHpDamage?.postHealRowsForItem === "function") {
-        await window.DX3rdExtensionHpDamage.postHealRowsForItem(actor, item, "immediate");
-      }
-      if (typeof window.DX3rdExtensionHpDamage?.enqueueAfterMainProcessForItem === "function") {
-        await window.DX3rdExtensionHpDamage.enqueueAfterMainProcessForItem(actor, item);
-      }
-    } else {
-      // ignore
-    }
-    if (typeof window.DX3rdExtensionCondition?.applyConditionRowsForItem === "function") {
-      await window.DX3rdExtensionCondition.applyConditionRowsForItem(actor, item, "immediate");
-    }
-    if (typeof window.DX3rdExtensionCreateWeapon?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionCreateWeapon.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionCreateProtect?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionCreateProtect.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionCreateVehicle?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionCreateVehicle.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionUpdateWeapon?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionUpdateWeapon.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionUpdateProtect?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionUpdateProtect.applyRowsForItem(actor, item);
-    }
-    if (typeof window.DX3rdExtensionUpdateVehicle?.applyRowsForItem === "function") {
-      await window.DX3rdExtensionUpdateVehicle.applyRowsForItem(actor, item);
-    }
-  } catch (e) {
-    console.warn("dx3rd-fvtt | extension HP damage (immediate) failed", e);
-  }
+  await window.DX3rdComboUtils?.runExecutionExtensionsForTiming?.(actor, item, "immediate", {
+    targetActors: targets,
+    useId
+  });
 
   try {
-    if (window.DX3rdItemMacros?.runForItem) {
-      await window.DX3rdItemMacros.runForItem(actor, item, "immediate");
+    if ((type === "weapon" || type === "vehicle") && hasManualWeaponMacro) {
+      if (window.DX3rdItemMacros?.runManualForItem) {
+        await window.DX3rdItemMacros.runManualForItem(actor, item, { useId });
+      }
+    } else if (window.DX3rdItemMacros?.runForItem) {
+      await window.DX3rdItemMacros.runForItem(actor, item, "immediate", { useId });
     }
   } catch (e) {
-    console.warn("dx3rd-fvtt | item macro (immediate, chat item use) failed", e);
+    console.warn("dx3rd-fvtt | item macro (manual chat item use) failed", e);
   }
 }
 
@@ -1808,17 +1819,6 @@ window.DX3rdChatItemBox = {
     );
   }
 
-  function resolveConditionTargets(actor, applyTo) {
-    const mode = String(applyTo ?? "target").trim() === "self" ? "self" : "target";
-    if (mode === "self") return [actor].filter(Boolean);
-    try {
-      const targets = [...(game.user?.targets ?? [])].map((t) => t?.actor).filter(Boolean);
-      return targets.length ? targets : [];
-    } catch (_e) {
-      return [];
-    }
-  }
-
   function evalConditionFormula(actor, item, formula) {
     const fn = window.DX3rdActorUtils?.evalItemAddFormula;
     if (typeof fn === "function") {
@@ -1862,6 +1862,7 @@ window.DX3rdChatItemBox = {
     `;
     while (true) {
       const val = await DialogV2.wait({
+        classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
         window: { title: windowTitle },
         position: { width: 420, height: "auto" },
         content,
@@ -1924,6 +1925,7 @@ window.DX3rdChatItemBox = {
     `;
 
     const picked = await DialogV2.wait({
+      classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
       window: { title: windowTitle },
       position: { width: 420, height: "auto" },
       content,
@@ -2062,7 +2064,17 @@ window.DX3rdChatItemBox = {
     return true;
   }
 
-  async function applyConditionRowsForItem(actor, item, timing) {
+  /**
+   * 확장 상태이상 행을 적용한다.
+   * `options.targetActors`가 주어지면 실행 시점의 `game.user.targets`를 다시 읽지 않고
+   * 호출자가 확정한 대상 스냅샷을 사용한다. 명중/데미지 후 비동기 처리에서 타겟 변경으로
+   * 다른 액터에게 상태가 들어가는 것을 방지하기 위한 경로다.
+   * @param {foundry.documents.Actor} actor
+   * @param {foundry.documents.Item} item
+   * @param {string} timing
+   * @param {{ targetActors?: foundry.documents.Actor[], suppressNoTargetsWarning?: boolean }} [options]
+   */
+  async function applyConditionRowsForItem(actor, item, timing, options = {}) {
     if (!actor || !item) return;
     if (!actor.isOwner && !game.user.isGM) return;
     if (item.system && item.type) {
@@ -2070,6 +2082,12 @@ window.DX3rdChatItemBox = {
     }
     const rows = collectConditionRows(item, timing);
     if (!rows.length) return;
+
+    const hasExplicitTargets = Array.isArray(options?.targetActors);
+    const explicitTargets = hasExplicitTargets
+      ? [...new Map(options.targetActors.filter((a) => a?.id).map((a) => [a.id, a])).values()]
+      : null;
+
     for (const row of rows) {
       try {
         const applyTo = String(row?.applyTo ?? "target").trim() === "self" ? "self" : "target";
@@ -2087,6 +2105,7 @@ window.DX3rdChatItemBox = {
             dx3rdEmitConditionToExecutor(executorId, {
               sceneId: canvas?.scene?.id ?? "",
               tokenIds: [],
+              targetActorIds: [],
               selfActorId: actor.id,
               applyTo: "self",
               statusId,
@@ -2097,27 +2116,36 @@ window.DX3rdChatItemBox = {
           continue;
         }
 
-        // target: 대상별 User.character 할당 유저를 우선하고, 없으면 단일 GM으로 위임한다.
-        const targets = [...(game.user?.targets ?? [])].filter(Boolean);
-        if (!targets.length) {
-          ui.notifications?.warn?.(game.i18n.localize("DX3rd.Error.ItemChatNoTargets"));
+        // target: 명시 대상이 있으면 그 스냅샷을 사용하고, 없을 때만 현재 User target을 읽는다.
+        const targetActors = hasExplicitTargets
+          ? explicitTargets
+          : [...new Map(
+              [...(game.user?.targets ?? [])]
+                .map((t) => t?.actor)
+                .filter((a) => a?.id)
+                .map((a) => [a.id, a])
+            ).values()];
+        if (!targetActors.length) {
+          if (options?.suppressNoTargetsWarning !== true) {
+            ui.notifications?.warn?.(game.i18n.localize("DX3rd.Error.ItemChatNoTargets"));
+          }
           continue;
         }
 
-        /** @type {Map<string, any[]>} */
+        // 대상별 User.character 할당 유저를 우선하고, 없으면 단일 GM으로 위임한다.
+        // 원격 전달은 token id가 아니라 actor id를 SSOT로 사용한다. (구 소켓 payload와의 호환은 수신부에서 유지)
+        /** @type {Map<string, foundry.documents.Actor[]>} */
         const remoteByExecutor = new Map();
-        for (const token of targets) {
-          const subjectActor = token?.actor;
-          if (!subjectActor) continue;
+        for (const subjectActor of targetActors) {
+          if (!subjectActor?.id) continue;
           const executorId = dx3rdActorMutationExecutorId(subjectActor);
           if (!executorId) continue;
           if (executorId === String(game.userId) && subjectActor.canUserModify(game.user, "update")) {
             await applyConditionRowToActor(subjectActor, item, row, actor);
             continue;
           }
-          if (!token?.id) continue;
           const list = remoteByExecutor.get(executorId) ?? [];
-          list.push(token);
+          list.push(subjectActor);
           remoteByExecutor.set(executorId, list);
         }
         if (!remoteByExecutor.size) continue;
@@ -2125,12 +2153,13 @@ window.DX3rdChatItemBox = {
         // 원격 mutation에서도 입력 다이얼로그는 기존처럼 적용을 시도한 사용자에게 띄운다.
         if (statusId === "poisoned" && poisonedValueAuto === null) {
           const firstRemote = [...remoteByExecutor.values()].flat()[0] ?? null;
-          const rank = await promptPoisonedValueForSocket(firstRemote?.actor);
+          const rank = await promptPoisonedValueForSocket(firstRemote);
           if (rank === null) continue;
-          for (const [executorId, tokens] of remoteByExecutor) {
+          for (const [executorId, actors] of remoteByExecutor) {
             dx3rdEmitConditionToExecutor(executorId, {
               sceneId: canvas?.scene?.id ?? "",
-              tokenIds: tokens.map((t) => t.id).filter(Boolean),
+              tokenIds: [],
+              targetActorIds: actors.map((a) => a.id).filter(Boolean),
               selfActorId: actor.id,
               applyTo: "target",
               statusId,
@@ -2142,15 +2171,15 @@ window.DX3rdChatItemBox = {
         }
 
         if (statusId === "hatred" || statusId === "fear") {
-          for (const [executorId, tokens] of remoteByExecutor) {
-            for (const t of tokens) {
-              const subjectActor = t?.actor;
-              if (!t?.id || !subjectActor) continue;
+          for (const [executorId, actors] of remoteByExecutor) {
+            for (const subjectActor of actors) {
+              if (!subjectActor?.id) continue;
               const targetName = await promptConditionTargetNameForSocket(subjectActor, statusId);
               if (!targetName) continue;
               dx3rdEmitConditionToExecutor(executorId, {
                 sceneId: canvas?.scene?.id ?? "",
-                tokenIds: [t.id],
+                tokenIds: [],
+                targetActorIds: [subjectActor.id],
                 selfActorId: actor.id,
                 applyTo: "target",
                 statusId,
@@ -2163,10 +2192,11 @@ window.DX3rdChatItemBox = {
           continue;
         }
 
-        for (const [executorId, tokens] of remoteByExecutor) {
+        for (const [executorId, actors] of remoteByExecutor) {
           dx3rdEmitConditionToExecutor(executorId, {
             sceneId: canvas?.scene?.id ?? "",
-            tokenIds: tokens.map((t) => t.id).filter(Boolean),
+            tokenIds: [],
+            targetActorIds: actors.map((a) => a.id).filter(Boolean),
             selfActorId: actor.id,
             applyTo: "target",
             statusId,
@@ -2397,18 +2427,27 @@ window.DX3rdChatItemBox = {
     }
   }
 
-  async function postAllAfterDamageForAttacker(attacker) {
-    if (!attacker?.items) return;
+  /**
+   * Compatibility helper: afterDamage extensions must be given an explicit execution-item list.
+   * Actor inventory is never scanned here; an omitted list intentionally performs no work.
+   * @param {foundry.documents.Actor} attacker
+   * @param {foundry.documents.Item[]} [items]
+   */
+  async function postAllAfterDamageForAttacker(attacker, items = []) {
+    if (!attacker || !Array.isArray(items) || items.length === 0) return;
     if (!attacker.isOwner && !game.user.isGM) return;
-    for (const it of attacker.items) {
+    for (const it of items) {
+      if (!it) continue;
       await postRowsForItem(attacker, it, "afterDamage");
     }
   }
 
-  async function postAllAfterDamageHealForAttacker(attacker) {
-    if (!attacker?.items) return;
+  /** @see postAllAfterDamageForAttacker */
+  async function postAllAfterDamageHealForAttacker(attacker, items = []) {
+    if (!attacker || !Array.isArray(items) || items.length === 0) return;
     if (!attacker.isOwner && !game.user.isGM) return;
-    for (const it of attacker.items) {
+    for (const it of items) {
+      if (!it) continue;
       await postHealRowsForItem(attacker, it, "afterDamage");
     }
   }
@@ -2427,14 +2466,18 @@ window.DX3rdChatItemBox = {
   }
 
   /**
-   * `afterMainProcess` HP 데미지 행을 이니셔티브 진입 시 출력하도록 액터에 대기 등록.
+   * `afterMainProcess` HP 데미지 행을 **현재 사용 인스턴스의 다음 이니셔티브 진입**에만 출력하도록 등록한다.
+   * 전투 밖에서는 큐를 만들지 않는다. 과거 큐가 미래 전투/턴으로 넘어가는 것을 구조적으로 막기 위함이다.
    * @param {foundry.documents.Actor} actor
    * @param {foundry.documents.Item} item
+   * @param {{ useId?: string }} [options]
    * @returns {Promise<void>}
    */
-  async function enqueueAfterMainProcessForItem(actor, item) {
+  async function enqueueAfterMainProcessForItem(actor, item, options = {}) {
     if (!actor?.id || !item?.id) return;
     if (!actor.isOwner && !game.user.isGM) return;
+    const combat = game.combat;
+    if (!combat?.started || !combat.id) return;
     const rows = collectHpDamageRows(item, "afterMainProcess");
     if (!rows.length) return;
     if (item.system && item.type) {
@@ -2442,17 +2485,27 @@ window.DX3rdChatItemBox = {
     }
     const pendingRaw = actor.getFlag?.(FLAG_SCOPE, PENDING_EXT_HP_AFTER_MAIN);
     const cur = Array.isArray(pendingRaw) ? [...pendingRaw] : [];
-    const seen = new Set(cur.map((e) => `${String(e?.itemId ?? "")}::${String(e?.rowId ?? "")}`));
-    const cid =
-      game.combat?.started && game.combat?.id ? String(game.combat.id) : "";
+    const useId = String(options.useId ?? "").trim() || foundry.utils.randomID();
+    const combatId = String(combat.id);
+    const epochNow = Math.max(0, Math.trunc(Number(combat.getFlag?.(FLAG_SCOPE, "initiativeEpoch") ?? 0) || 0));
+    const expectedInitiativeEpoch = epochNow + 1;
+    const seen = new Set(
+      cur.map((e) => `${String(e?.useId ?? "")}::${String(e?.itemId ?? "")}::${String(e?.rowId ?? "")}`)
+    );
     let added = 0;
     for (const r of rows) {
       const rid = String(r?.id ?? "").trim();
       if (!rid) continue;
-      const k = `${item.id}::${rid}`;
+      const k = `${useId}::${item.id}::${rid}`;
       if (seen.has(k)) continue;
       seen.add(k);
-      cur.push({ itemId: item.id, rowId: rid, combatId: cid });
+      cur.push({
+        useId,
+        itemId: item.id,
+        rowId: rid,
+        combatId,
+        expectedInitiativeEpoch
+      });
       added += 1;
     }
     if (added === 0) return;
@@ -2479,15 +2532,24 @@ window.DX3rdChatItemBox = {
       const pendingLen = Array.isArray(pendingRaw) ? pendingRaw.length : 0;
       if (!pendingLen) continue;
 
-      const eligible = (e) => {
+      const epochNow = Math.max(0, Math.trunc(Number(combat.getFlag?.(FLAG_SCOPE, "initiativeEpoch") ?? 0) || 0));
+      const isCurrentUse = (e) => {
         const ec = String(e?.combatId ?? "").trim();
-        return !ec || ec === combatIdStr;
+        const expected = Math.trunc(Number(e?.expectedInitiativeEpoch));
+        return ec === combatIdStr && Number.isFinite(expected) && expected === epochNow;
       };
-      const toProcess = Array.isArray(pendingRaw) ? pendingRaw.filter(eligible) : [];
-      const newPending = Array.isArray(pendingRaw) ? pendingRaw.filter((e) => !eligible(e)) : [];
+      const shouldKeep = (e) => {
+        const ec = String(e?.combatId ?? "").trim();
+        const expected = Math.trunc(Number(e?.expectedInitiativeEpoch));
+        if (ec !== combatIdStr) return Boolean(ec);
+        return Number.isFinite(expected) && expected > epochNow;
+      };
+      const toProcess = Array.isArray(pendingRaw) ? pendingRaw.filter(isCurrentUse) : [];
+      const newPending = Array.isArray(pendingRaw) ? pendingRaw.filter(shouldKeep) : [];
 
       if (!canFlush) continue;
-      if (!toProcess.length) continue;
+      // 현재 epoch 대상이 없어도 legacy/만료 큐는 이 actor의 mutation executor가 정리한다.
+      if (!toProcess.length && newPending.length === pendingLen) continue;
 
       try {
         if (newPending.length) await actor.setFlag(FLAG_SCOPE, PENDING_EXT_HP_AFTER_MAIN, newPending);
@@ -2518,27 +2580,39 @@ window.DX3rdChatItemBox = {
     }
   }
 
+  /** 특정 Combat에 귀속된 afterMainProcess Actor-flag queue만 제거한다. */
+  async function clearPendingAfterMainProcessHpDamageForCombat(combatOrId) {
+    const combatId = String(combatOrId?.id ?? combatOrId ?? "").trim();
+    if (!combatId) return;
+    const actors = new Map();
+    for (const actor of game.actors ?? []) {
+      if (actor?.id) actors.set(String(actor.uuid ?? actor.id), actor);
+    }
+    for (const c of combatOrId?.combatants ?? []) {
+      const actor = c?.actor;
+      if (actor?.id) actors.set(String(actor.uuid ?? actor.id), actor);
+    }
+    for (const actor of actors.values()) {
+      const pendingRaw = actor.getFlag?.(FLAG_SCOPE, PENDING_EXT_HP_AFTER_MAIN);
+      if (!Array.isArray(pendingRaw) || !pendingRaw.length) continue;
+      const next = pendingRaw.filter((e) => String(e?.combatId ?? "").trim() !== combatId);
+      if (next.length === pendingRaw.length) continue;
+      try {
+        if (next.length) await actor.setFlag(FLAG_SCOPE, PENDING_EXT_HP_AFTER_MAIN, next);
+        else await actor.unsetFlag(FLAG_SCOPE, PENDING_EXT_HP_AFTER_MAIN);
+      } catch (_e) {
+        /* ignore */
+      }
+    }
+  }
+
   Hooks.on("init", () => {
     Hooks.on("deleteCombat", (combat, _options, userId) => {
+      // Combat lifecycle 모듈이 로드된 정상 경로에서는 해당 finalizer가 cleanup을 직렬화한다.
+      if (typeof window.DX3rdCombatLifecycle?.ensureCombatEndFinalized === "function") return;
       const initiatorId = userId ?? "";
       if (window.DX3rdAuthority?.isCurrentGmTaskExecutor?.(initiatorId) !== true) return;
-      const delId = String(combat?.id ?? "");
-      if (!delId) return;
-      void (async () => {
-        for (const actor of game.actors ?? []) {
-          if (!actor?.id) continue;
-          const pendingRaw = actor.getFlag?.(FLAG_SCOPE, PENDING_EXT_HP_AFTER_MAIN);
-          if (!Array.isArray(pendingRaw) || !pendingRaw.length) continue;
-          const next = pendingRaw.filter((e) => String(e?.combatId ?? "").trim() !== delId);
-          if (next.length === pendingRaw.length) continue;
-          try {
-            if (next.length) await actor.setFlag(FLAG_SCOPE, PENDING_EXT_HP_AFTER_MAIN, next);
-            else await actor.unsetFlag(FLAG_SCOPE, PENDING_EXT_HP_AFTER_MAIN);
-          } catch (_e) {
-            /* ignore */
-          }
-        }
-      })();
+      void clearPendingAfterMainProcessHpDamageForCombat(combat);
     });
   });
 
@@ -2550,7 +2624,8 @@ window.DX3rdChatItemBox = {
     postHealRowsForItem,
     postAllAfterDamageHealForAttacker,
     enqueueAfterMainProcessForItem,
-    flushPendingAfterMainProcessHpDamage
+    flushPendingAfterMainProcessHpDamage,
+    clearPendingAfterMainProcessHpDamageForCombat
   };
 
   window.DX3rdExtensionCondition = {

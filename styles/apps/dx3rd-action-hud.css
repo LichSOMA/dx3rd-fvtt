@@ -644,13 +644,31 @@
   text-shadow: none !important;
 }
 
-/* Actor sheet header button (kind) */
-.dx3rd-action-hud-kind-btn {
-  color: #f0f0e0;
+/* Actor sheet header control: V2 follows the native header palette. */
+.window-header .dx3rd-action-hud-kind-btn {
+  width: auto;
+  max-width: max-content;
+  min-width: unset;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: manipulation;
 }
-.dx3rd-action-hud-kind-btn:hover {
-  color: #ffbb00;
-  text-shadow: 0 0 8px rgba(255, 187, 0, 0.8);
+
+/* Legacy sheet headers do not provide the V2 header-control presentation. */
+.window-header .dx3rd-action-hud-kind-btn--legacy-sheet {
+  padding: 0;
+  margin-left: 8px;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: inherit;
+}
+
+.window-header .dx3rd-action-hud-kind-btn--legacy-sheet:is(:hover, :focus-visible) {
+  background: transparent !important;
+  color: inherit;
+  text-shadow: 0 0 8px var(--color-shadow-primary, rgba(255, 187, 0, 0.8));
 }
 
 /* HUD 이미지 설정 DialogV2 — system.json은 apps만 로드하므로(overlays 쪽에만 있던 규칙) 여기 둔다. */

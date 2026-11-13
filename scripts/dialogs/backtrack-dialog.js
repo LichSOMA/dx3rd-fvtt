@@ -77,6 +77,7 @@
       </form>
     `;
     const out = await DialogV2.wait({
+      classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
       window: { title },
       position: { width: 320, height: "auto" },
       content,
@@ -113,6 +114,7 @@
       </form>
     `;
     const out = await DialogV2.wait({
+      classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
       window: { title },
       position: { width: 320, height: "auto" },
       content,
@@ -154,6 +156,7 @@
       </form>
     `;
     const out = await DialogV2.wait({
+      classes: ["dx3rd-fvtt", "dx3rd-system-dialog"],
       window: { title },
       position: { width: 320, height: "auto" },
       content,

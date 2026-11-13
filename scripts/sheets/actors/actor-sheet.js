@@ -423,7 +423,9 @@ function buildItemUseChatActionsHtml(actor, item) {
     needsOption &&
     typeof window.DX3rdSharedItem?.itemHasExtensionHpDamageRowWithTiming === "function" &&
     window.DX3rdSharedItem.itemHasExtensionHpDamageRowWithTiming(item, "immediate");
-  if (needsOption && item?.system?.option?.state !== true && !hasImmediateHpExt) return "";
+  const hasManualWeaponMacro =
+    (type === "weapon" || type === "vehicle") && String(item?.system?.macro ?? "").trim() !== "";
+  if (needsOption && item?.system?.option?.state !== true && !hasImmediateHpExt && !hasManualWeaponMacro) return "";
   if (item?.system?.broken === true) return "";
   const u = item?.system?.used;
   if (u && typeof u === "object") {
@@ -2527,8 +2529,8 @@ class DX3rdRenderActorSheet extends HandlebarsApplicationMixin(foundry.applicati
 
   // --- 렌더: 모드 UI + 폼/입력 + 능력·기능 + 위 바인딩 연결 ---
 
-  _onRender(context, options) {
-    super._onRender?.(context, options);
+  async _onRender(context, options) {
+    await super._onRender?.(context, options);
     const el = this.element;
     if (!el) return;
     const $el = el.jquery ? el : $(el);

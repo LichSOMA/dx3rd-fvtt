@@ -3,6 +3,19 @@
 const DX3RD_SETTINGS_SYSTEM_ID = "dx3rd-fvtt";
 const DX3RD_ACTION_HUD_WEBFONT_SETTING = "actionHudWebfontCSS";
 const DX3RD_ACTION_UI_WEBFONT_SETTING = "actionUiWebfontCSS";
+const DX3RD_SYSTEM_WEBFONT_SETTING = "systemWebfontCSS";
+const DX3RD_CHAT_WEBFONT_SETTING = "chatCardWebfontCSS";
+const DX3RD_WEBFONT_TARGETS = Object.freeze({
+  system: { setting: DX3RD_SYSTEM_WEBFONT_SETTING, styleId: "dx3rd-system-webfont-css", variable: "--dx3rd-font-system" },
+  chat: { setting: DX3RD_CHAT_WEBFONT_SETTING, styleId: "dx3rd-chat-card-webfont-css", variable: "--dx3rd-font-chat" },
+  hud: { setting: DX3RD_ACTION_HUD_WEBFONT_SETTING, styleId: "dx3rd-action-hud-webfont-css", variable: "--dx3rd-font-hud" },
+  ui: { setting: DX3RD_ACTION_UI_WEBFONT_SETTING, styleId: "dx3rd-action-ui-webfont-css", variable: "--dx3rd-font-ui" }
+});
+
+function getDx3rdChatWebfontCSS(cssText = null) {
+  const cardCSS = String(cssText ?? game.settings.get(DX3RD_SETTINGS_SYSTEM_ID, DX3RD_CHAT_WEBFONT_SETTING) ?? "").trim();
+  return cardCSS || String(game.settings.get(DX3RD_SETTINGS_SYSTEM_ID, DX3RD_SYSTEM_WEBFONT_SETTING) ?? "").trim();
+}
 
 function stripDx3rdWebfontComments(cssText) {
   return String(cssText ?? "").replace(/\/\*[\s\S]*?\*\//g, " ");
@@ -85,6 +98,17 @@ function buildDx3rdWebfontPresentationCSS(kind, profile) {
   if (profile?.variationSettings) declarations.push(`font-variation-settings: ${profile.variationSettings} !important;`);
   if (!declarations.length) return "";
 
+  if (kind === "system" || kind === "chat") {
+    const roots = kind === "system" ? window.DX3rdSystemAppearance.ROOTS
+      : 'body.system-dx3rd-fvtt :is(.chat-message.dx3rd-sheet-roll-message .message-content, .chat-message .message-content:has(> :is(.dx3rd-roll-judgment-label, .dx3rd-roll-damage-summary, .dx3rd-sheet-pseudo-roll)), :is(.chat-message, form.chat-form) :is(.dx3rd-box, .dx3rd-info, .dx3rd-system, .dx3rd-roll-judgment-label, .dx3rd-roll-damage-summary, .dx3rd-sheet-pseudo-roll, .dx3rd-combat-msg, .dx3rd-combat-start-msg, .dx3rd-combat-end-msg, .dx3rd-open-scene-msg))';
+    const family = profile.family ? `font-family: ${quoteDx3rdWebfontFamily(profile.family)} !important;` : "";
+    // Base weight/style applies to the window and controls; bold/italic content
+    // keeps its own meaning. Never replace icon faces or code-editor fonts.
+    const controls = ':where(button:not(.icon, [class*="fa-"], .fas, .far, .fab), input, select, option, textarea:not(.dx3rd-webfont-css-editor__form textarea))';
+    const text = ':where(a, button, input, select, option, textarea, label, legend, span, div, p, small, strong, em, h1, h2, h3, h4, h5, h6, table, thead, tbody, tfoot, tr, th, td, ol, ul, li, ruby, rt):not(:where(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab, [class*="fa-"], .CodeMirror, .CodeMirror *, .dx3rd-webfont-css-editor__form textarea, code, code *, pre, pre *))';
+    return `${roots}, ${roots} ${controls} {${declarations.join("\n")}}\n${roots} ${text} {${family}}`;
+  }
+
   const textNodes = ":where(a, button, input, select, option, textarea, label, legend, span, div, p, small, strong, em, h1, h2, h3, h4, h5, h6)";
   const roots = kind === "hud"
     ? ["#dx3rd-player-hud", "#dx3rd-enemy-hud"]
@@ -95,11 +119,11 @@ function buildDx3rdWebfontPresentationCSS(kind, profile) {
 
 function applyDx3rdWebfontCSS(kind, cssText = null) {
   try {
-    const isHud = kind === "hud";
-    const settingKey = isHud ? DX3RD_ACTION_HUD_WEBFONT_SETTING : DX3RD_ACTION_UI_WEBFONT_SETTING;
-    const styleId = isHud ? "dx3rd-action-hud-webfont-css" : "dx3rd-action-ui-webfont-css";
-    const variableName = isHud ? "--dx3rd-font-hud" : "--dx3rd-font-ui";
-    const css = String(cssText ?? game.settings.get(DX3RD_SETTINGS_SYSTEM_ID, settingKey) ?? "").trim();
+    const target = DX3RD_WEBFONT_TARGETS[kind];
+    if (!target) return;
+    const { styleId, variable: variableName } = target;
+    const sourceCSS = String(cssText ?? game.settings.get(DX3RD_SETTINGS_SYSTEM_ID, target.setting) ?? "").trim();
+    const css = kind === "chat" ? getDx3rdChatWebfontCSS(sourceCSS) : sourceCSS;
     const profile = extractDx3rdWebfontPresentation(css);
     let style = document.getElementById(styleId);
     if (!style) {
@@ -108,7 +132,9 @@ function applyDx3rdWebfontCSS(kind, cssText = null) {
       document.head.appendChild(style);
     }
     const presentation = buildDx3rdWebfontPresentationCSS(kind, profile);
-    style.textContent = [css, presentation].filter(Boolean).join("\n\n");
+    // Inherited font faces are already loaded by the system stylesheet.
+    const definitions = kind === "chat" && !sourceCSS ? "" : css;
+    style.textContent = [definitions, presentation].filter(Boolean).join("\n\n");
 
     const root = document.documentElement;
     if (profile.family) root?.style.setProperty(variableName, quoteDx3rdWebfontFamily(profile.family));
@@ -118,6 +144,8 @@ function applyDx3rdWebfontCSS(kind, cssText = null) {
       const weight = profile.weight || "400";
       void document.fonts.load(`${weight} 16px ${quoteDx3rdWebfontFamily(profile.family)}`).catch(() => {});
     }
+    // An empty card setting follows subsequent system-font changes immediately.
+    if (kind === "system") applyDx3rdWebfontCSS("chat");
   } catch (error) {
     console.error(`DX3rd | Failed to apply ${kind} webfont CSS`, error);
   }
@@ -244,6 +272,18 @@ class DX3rdWebfontCSSEditor extends foundry.applications.api.ApplicationV2 {
   }
 }
 
+class DX3rdChatCardWebfontCSSEditor extends DX3rdWebfontCSSEditor {
+  static settingKey = DX3RD_CHAT_WEBFONT_SETTING;
+  static titleKey = "DX3rd.Settings.chatCardWebfontCSS";
+  static savedKey = "DX3rd.Settings.chatCardWebfontCSSSaved";
+  static kind = "chat";
+  static DEFAULT_OPTIONS = foundry.utils.mergeObject(super.DEFAULT_OPTIONS, {
+    id: "dx3rd-chat-card-webfont-css-editor",
+    classes: ["dx3rd-fvtt", "dx3rd-webfont-css-editor"],
+    window: { title: "DX3rd.Settings.chatCardWebfontCSS" }
+  }, { inplace: false });
+}
+
 class DX3rdActionHudWebfontCSSEditor extends DX3rdWebfontCSSEditor {
   static settingKey = DX3RD_ACTION_HUD_WEBFONT_SETTING;
   static titleKey = "DX3rd.Settings.actionHudWebfontCSS";
@@ -263,6 +303,18 @@ class DX3rdActionUiWebfontCSSEditor extends DX3rdWebfontCSSEditor {
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(super.DEFAULT_OPTIONS, {
     id: "dx3rd-action-ui-webfont-css-editor",
     window: { title: "DX3rd.Settings.actionUiWebfontCSS" }
+  }, { inplace: false });
+}
+
+class DX3rdSystemWebfontCSSEditor extends DX3rdWebfontCSSEditor {
+  static settingKey = DX3RD_SYSTEM_WEBFONT_SETTING;
+  static titleKey = "DX3rd.Settings.systemWebfontCSS";
+  static savedKey = "DX3rd.Settings.systemWebfontCSSSaved";
+  static kind = "system";
+  static DEFAULT_OPTIONS = foundry.utils.mergeObject(super.DEFAULT_OPTIONS, {
+    id: "dx3rd-system-webfont-css-editor",
+    classes: ["dx3rd-fvtt", "dx3rd-webfont-css-editor"],
+    window: { title: "DX3rd.Settings.systemWebfontCSS" }
   }, { inplace: false });
 }
 
@@ -474,6 +526,35 @@ Hooks.once("init", () => {
     requiresReload: false
   });
 
+  game.settings.register(DX3RD_SETTINGS_SYSTEM_ID, "systemTheme", {
+    name: "DX3rd.Settings.systemTheme",
+    hint: "DX3rd.Settings.systemThemeHint",
+    scope: "client", config: true, restricted: false, type: String,
+    choices: window.DX3rdSystemAppearance.THEMES, default: "dark-simple",
+    requiresReload: false, onChange: value => window.DX3rdSystemAppearance.apply(value)
+  });
+  game.settings.registerMenu(DX3RD_SETTINGS_SYSTEM_ID, "systemWebfontCSSMenu", {
+    name: "DX3rd.Settings.systemWebfontCSS", label: "DX3rd.Settings.systemWebfontCSSEdit",
+    hint: "DX3rd.Settings.systemWebfontCSSHint", icon: "fa-solid fa-font",
+    type: DX3rdSystemWebfontCSSEditor, restricted: true
+  });
+  game.settings.register(DX3RD_SETTINGS_SYSTEM_ID, DX3RD_SYSTEM_WEBFONT_SETTING, {
+    name: "DX3rd.Settings.systemWebfontCSS", scope: "world", config: false,
+    restricted: true, type: String, default: "", requiresReload: false,
+    onChange: value => applyDx3rdWebfontCSS("system", value)
+  });
+
+  game.settings.registerMenu(DX3RD_SETTINGS_SYSTEM_ID, "chatCardWebfontCSSMenu", {
+    name: "DX3rd.Settings.chatCardWebfontCSS", label: "DX3rd.Settings.chatCardWebfontCSSEdit",
+    hint: "DX3rd.Settings.chatCardWebfontCSSHint", icon: "fa-solid fa-font",
+    type: DX3rdChatCardWebfontCSSEditor, restricted: true
+  });
+  game.settings.register(DX3RD_SETTINGS_SYSTEM_ID, DX3RD_CHAT_WEBFONT_SETTING, {
+    name: "DX3rd.Settings.chatCardWebfontCSS", scope: "world", config: false,
+    restricted: true, type: String, default: "", requiresReload: false,
+    onChange: value => applyDx3rdWebfontCSS("chat", value)
+  });
+
   game.settings.registerMenu(DX3RD_SETTINGS_SYSTEM_ID, "actionHudWebfontCSSMenu", {
     name: "DX3rd.Settings.actionHudWebfontCSS",
     label: "DX3rd.Settings.actionHudWebfontCSSEdit",
@@ -566,4 +647,14 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   applyDx3rdWebfontCSS("hud");
   applyDx3rdWebfontCSS("ui");
+  applyDx3rdWebfontCSS("system");
+});
+
+// The exporter collects this hook at save time, including current font-face CSS.
+// Use the same presentation builder as live chat; no Speaker Selector dependency.
+Hooks.on("lichsoma-speaker-selector.chatLogExportAdditionalCSS", () => {
+  const css = getDx3rdChatWebfontCSS();
+  if (!css) return "";
+  const presentation = buildDx3rdWebfontPresentationCSS("chat", extractDx3rdWebfontPresentation(css));
+  return [css, presentation].filter(Boolean).join("\n\n");
 });

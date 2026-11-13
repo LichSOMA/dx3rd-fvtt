@@ -56,9 +56,7 @@
         "SystemDescription": "FVTT에서 더블크로스 3rd을 플레이하기 위한 시스템입니다.",
         "ActionHUD": {
             "Toggle": "Action HUD",
-            "DisabledWarn": "Action HUD가 비활성화되어 있습니다.",
             "ActorHudKindButtonTitle": "Action HUD 분류 설정",
-            "ActorHudKindTitle": "Action HUD 분류: {name}",
             "ActorHudKindLabel": "HUD 타입",
             "KindNpc": "NPC(표시 안 함)",
             "KindPlayer": "Player",
@@ -67,13 +65,8 @@
             "KindTroop": "Troop",
             "HudLabel": "HUD",
             "ImageSettingsButtonTitle": "HUD 이미지 설정",
-            "ImageSettingsTitle": "HUD 이미지 설정: {name}",
             "ImageSettingsImagePath": "HUD 이미지 경로",
-            "ImageSettingsOffsetX": "수평 위치 (X)",
-            "ImageSettingsOffsetY": "수직 위치 (Y)",
-            "ImageSettingsScale": "확대/축소",
             "ImageSettingsSaveSuccess": "{name}의 HUD 이미지 설정이 저장되었습니다.",
-            "ImageSettingsResetSuccess": "{name}의 HUD 이미지 설정이 초기화되었습니다.",
             "SettingsTitle": "Action HUD 설정: {name}",
             "EditHpTitle": "HP 수정",
             "EditEncTitle": "침식률 수정",
@@ -104,12 +97,6 @@
                 "ChatNoSetupDeclaration": "셋업 프로세스 없음",
                 "ChatNoInitiativeDeclaration": "이니셔티브 프로세스 없음",
                 "ChatNoCleanupDeclaration": "클린업 프로세스 없음"
-            },
-            "AbilityRollTitle": "능력치 선택",
-            "RollAbilityOnly": "능력치 판정",
-            "SelectTiming": "타이밍 선택",
-            "Etc": {
-                "BackTrackHold": "백트랙은 아직 구현되지 않았습니다."
             }
         },
         "Focus": {
@@ -125,9 +112,7 @@
             "EventPatchSkill": "기능 수정",
             "EventPatchDifficulty": "난이도 수정",
             "EventPatchMaxAttainment": "최대 달성치 수정",
-            "EventPatchHeader": "트리거 시 변경",
             "EventMacroPlaceholder": "드롭 또는 [이름] 입력",
-            "HappeningRangeFormat": "{min}~{max}",
             "Combat": {
                 "MultiFocusPreventStart": "포커스 컴배턴트는 전투에 1명만 등록할 수 있습니다.",
                 "FsCheckPrefix": "FS판정: ",
@@ -158,7 +143,6 @@
             "TabDetail": "디테일",
             "TabHappening": "해프닝",
             "TabEvent": "이벤트",
-            "Description": "설명",
             "MaxAttainment": "최대 달성치",
             "EndCondition": "종료 조건",
             "EndConditionUnset": "미설정",
@@ -166,11 +150,7 @@
             "EndConditionAttemptsValueMaxFormat": "{v} 회 판정 / {m} 회 판정",
             "FailKindRounds": "라운드 경과",
             "FailKindAttempts": "판정 횟수",
-            "FailMax": "최대",
-            "Placeholder": {
-                "Happening": "해프닝 설정 UI는 추후 구현됩니다.",
-                "Event": "이벤트 설정 UI는 추후 구현됩니다."
-            }
+            "FailMax": "최대"
         },
         "Settings": {
             "skilSetting": "기능 관리",
@@ -221,6 +201,20 @@
             "actionUiWebfontCSSHint": "Action UI에 적용할 웹폰트 CSS입니다. font-family, font-weight, font-style, font-variation-settings를 자동으로 적용합니다.",
             "actionUiWebfontCSSEdit": "Action UI 웹폰트 CSS 편집",
             "actionUiWebfontCSSSaved": "Action UI 웹폰트 CSS를 저장했습니다.",
+            "systemTheme": "시스템 테마",
+            "systemThemeHint": "DX3rd 시트·전용 다이얼로그·액션 UI의 테마를 선택합니다. 공통 창·다이얼로그, 다른 모듈의 창, 채팅 카드와 액션 HUD는 변경하지 않습니다.",
+            "systemThemeDark": "심플 다크",
+            "systemThemeLight": "심플 라이트",
+            "systemThemeTerminal": "터미널 그린",
+            "systemThemeTerminalRed": "터미널 레드",
+            "systemWebfontCSS": "시스템 웹폰트 CSS",
+            "systemWebfontCSSEdit": "시스템 웹폰트 CSS 편집",
+            "systemWebfontCSSHint": "DX3rd 시트·전용 다이얼로그에 적용할 웹폰트 CSS입니다. 채팅 카드 웹폰트가 비어 있으면 카드에도 사용됩니다. 비우면 테마의 기본 글꼴을 사용하며 아이콘과 강조 서식은 유지됩니다.",
+            "systemWebfontCSSSaved": "시스템 웹폰트 CSS를 저장했습니다.",
+            "chatCardWebfontCSS": "채팅 카드 웹폰트 CSS",
+            "chatCardWebfontCSSEdit": "채팅 카드 웹폰트 CSS 편집",
+            "chatCardWebfontCSSHint": "DX3rd 채팅 카드의 제목·표·판정·주사위에 적용하며 HTML 로그에도 포함합니다. 비워두면 시스템 웹폰트를 따르고, 둘 다 비어 있으면 채팅 테마의 기본 글꼴을 사용합니다. 발화자 헤더·일반 채팅·시트·HUD·Action UI는 변경하지 않습니다.",
+            "chatCardWebfontCSSSaved": "채팅 카드 웹폰트 CSS를 저장했습니다.",
             "webfontCSSCodeLabel": "CSS 코드",
             "webfontCSSSaveFailed": "웹폰트 CSS 저장 중 오류가 발생했습니다."
         },
@@ -256,10 +250,8 @@
             "HistoryTitle": "지난 장면",
             "HistoryEmpty": "아직 사용한 장면이 없습니다.",
             "WarnGMOnly": "이 기능은 GM만 사용할 수 있습니다.",
-            "WarnSceneNameRequired": "장면 타이틀을 입력하세요.",
             "ChatSceneTitleFormat": "#{number} {name}",
             "ChatAppearingTitle": "등장 캐릭터",
-            "ChatAppearingEmpty": "(없음)",
             "SessionStart": "프리 플레이",
             "SessionEnd": "애프터 플레이"
         },
@@ -988,15 +980,6 @@
         "EquipmentUpdate": {
             "TitleWeaponAndVehicle": "무기/비클 선택"
         },
-        "ItemEffectSelect": {
-            "Title": "아이템 효과 적용",
-            "Body": "〈{item}〉 효과를 적용하시겠습니까?"
-        },
-        "ItemEffectTargetSelect": {
-            "Title": "대상 효과 적용",
-            "Body": "〈{item}〉의 대상 효과를 적용하시겠습니까?",
-            "Skip": "적용 안 함"
-        },
         "GrimoireUse": {
             "SelectSpellLabel": "취득할 술식",
             "Learned": "취득됨",
@@ -1039,7 +1022,13 @@
             "Options": "옵션",
             "PreviewAria": "마술 굴림 공식 미리보기",
             "FieldsAria": "술식 마술 굴림 입력",
-            "RollEvocation": "환기 굴림"
+            "RollEvocation": "환기 굴림",
+            "ReferenceTitle": "효과참조 발동치 · {spell}",
+            "ReferenceHint": "이 판정에 적용할 최종 발동치를 입력합니다.",
+            "ReferenceConfirm": "확인",
+            "ReferenceInvalid": "발동치는 정수로 입력해야 합니다.",
+            "ReferenceUnavailable": "효과참조 발동치 입력 다이얼로그를 사용할 수 없습니다.",
+            "ReferencePlaceholder": "효과참조"
         },
         "SummonActorSelect": {
             "Title": "소환 액터 선택",

@@ -12,7 +12,7 @@
     "minimum": "14",
     "verified": "14"
   },
-  "version": "2.0.0",
+  "version": "2.1.0",
   "scripts": [
     "scripts/dx3rd-fvtt-authority.js",
     "scripts/dx3rd-fvtt-conditions.js",
@@ -21,6 +21,7 @@
     "scripts/dialogs/poisoned-value-dialog.js",
     "scripts/dialogs/condition-target-token-dialog.js",
     "scripts/dialogs/skill-settings-dialog.js",
+    "scripts/dx3rd-system-appearance.js",
     "scripts/dx3rd-fvtt-settings.js",
     "scripts/dialogs/spell-eibon-dialog.js",
     "scripts/dialogs/spell-angel-dialog.js",
@@ -127,7 +128,6 @@
     "styles/dialogs/npc-attributes-setting-dialog.css",
     "styles/dialogs/equipment-change-dialog.css",
     "styles/dialogs/equipment-update-dialog.css",
-    "styles/dialogs/combat-dialog.css",
     "styles/dialogs/spell-eibon-dialog.css",
     "styles/dialogs/spell-angel-dialog.css",
     "styles/dialogs/spell-roll-dialog.css",
@@ -140,7 +140,8 @@
     "styles/apps/dx3rd-webfont-css-editor.css",
     "styles/apps/dx3rd-action-hud.css",
     "styles/apps/dx3rd-action-ui.css",
-    "styles/apps/dx3rd-sublimation-cut-in.css"
+    "styles/apps/dx3rd-sublimation-cut-in.css",
+    "styles/dx3rd-system-theme.css"
   ],
   "documentTypes": {
     "Actor": {
@@ -266,9 +267,9 @@
     "units": "m"
   },
   "socket": true,
-  "url": "https://github.com/lichsoma/dx3rd-fvtt",
-  "manifest": "https://github.com/lichsoma/dx3rd-fvtt/releases/latest/download/system.json",
-  "download": "https://github.com/lichsoma/dx3rd-fvtt/releases/download/2.0.0/dx3rd-fvtt.zip",
-  "license": "https://github.com/lichsoma/dx3rd-fvtt/blob/main/LICENSE.md",
-  "readme": "https://github.com/lichsoma/dx3rd-fvtt/blob/main/README.md"
+  "url": "https://github.com/LichSOMA/dx3rd-fvtt",
+  "manifest": "https://github.com/LichSOMA/dx3rd-fvtt/releases/latest/download/system.json",
+  "download": "https://github.com/LichSOMA/dx3rd-fvtt/releases/download/2.1.0/dx3rd-fvtt.zip",
+  "license": "https://github.com/LichSOMA/dx3rd-fvtt/blob/main/LICENSE.md",
+  "readme": "https://github.com/LichSOMA/dx3rd-fvtt/blob/main/README.md"
 }

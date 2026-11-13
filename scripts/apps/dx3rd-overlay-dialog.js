@@ -33,7 +33,7 @@
     return await new Promise((resolve) => {
       const root = document.createElement("div");
       root.id = id;
-      root.className = "dx3rd-overlay-dialog";
+      root.className = "dx3rd-overlay-dialog dx3rd-system-window";
       root.setAttribute("data-system", SYSTEM_ID);
 
       const panel = document.createElement("div");
