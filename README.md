@@ -8,11 +8,11 @@
 
 ## 배포 버전·설치 안내
 
-- **현재 버전**: 2.1.0
+- **현재 버전**: 2.1.1
 - **Foundry VTT**: 14 (manifest의 verified: 14)
 - **최신 릴리즈**: [Double Cross 3rd Releases](https://github.com/LichSOMA/dx3rd-fvtt/releases/latest)
 - **설치용 manifest**: [system.json](https://github.com/LichSOMA/dx3rd-fvtt/releases/latest/download/system.json)
-- **수동 설치 ZIP**: [dx3rd-fvtt.zip](https://github.com/LichSOMA/dx3rd-fvtt/releases/download/2.1.0/dx3rd-fvtt.zip)
+- **수동 설치 ZIP**: [dx3rd-fvtt.zip](https://github.com/LichSOMA/dx3rd-fvtt/releases/download/2.1.1/dx3rd-fvtt.zip)
 
 릴리즈 첨부 파일의 `dx3rd-fvtt.zip`을 사용하세요. GitHub의 자동 생성 `Source code` 압축 파일과는 구성이 다릅니다. ZIP에는 실행 파일·자원, README와 라이선스를 포함하며, 테스트·개발용 문서와 이전 압축 파일은 포함하지 않습니다. 개발·API 문서는 GitHub 저장소에서 확인할 수 있습니다.
 
@@ -33,10 +33,10 @@ Foundry Virtual Tabletop에서 **Double Cross 3rd Edition**을 플레이하기 �
 ### 호환성·의존성
 
 - **Foundry VTT**: v14
-- **시스템 버전**: 2.1.0
+- **시스템 버전**: 2.1.1
 - **지원 언어**: 한국어 / 日本語 / English
 
-2.1.0은 Foundry VTT 14를 기준으로 제작되었습니다. 이전 Foundry 버전의 동작은 보장하지 않습니다.
+2.1.1은 Foundry VTT 14를 기준으로 제작되었습니다. 이전 Foundry 버전의 동작은 보장하지 않습니다.
 
 ### 설치
 
@@ -506,6 +506,10 @@ Double Cross 및 관련 게임 콘텐츠의 권리는 각 권리자에게 있습
 
 ### 업데이트 내역
 
+#### 2.1.1 업데이트
+
+- 테마 적용 시 버튼 UI를 개선했습니다.
+
 #### 2.1.0 업데이트
 
 - 클라이언트별 시스템 테마(심플 다크·심플 라이트·터미널 그린·터미널 레드)와 시스템 웹폰트 CSS를 추가했습니다. DX3rd 시트·전용 다이얼로그·Action UI에 적용하며, 공통 창과 다른 모듈의 UI는 제외합니다.
@@ -536,10 +540,10 @@ Foundry Virtual Tabletopで **ダブルクロス The 3rd Edition** をプレイ�
 ### 対応環境・依存関係
 
 - **Foundry VTT**: v14
-- **システムバージョン**: 2.1.0
+- **システムバージョン**: 2.1.1
 - **対応言語**: 한국어 / 日本語 / English
 
-2.1.0はFoundry VTT 14を基準に制作されています。以前のFoundryバージョンでの動作は保証されません。
+2.1.1はFoundry VTT 14を基準に制作されています。以前のFoundryバージョンでの動作は保証されません。
 
 ### インストール
 
@@ -1003,6 +1007,10 @@ Double Crossおよび関連ゲームコンテンツの権利は、それぞれ�
 
 ### 更新履歴
 
+#### 2.1.1 更新
+
+- テーマ適用時のボタンUIを改善しました。
+
 #### 2.1.0 更新
 
 - クライアント別のシステムテーマ（シンプルダーク・シンプルライト・ターミナルグリーン・ターミナルレッド）とシステムWebフォントCSSを追加しました。DX3rdのシート・専用ダイアログ・Action UIに適用し、共通ウィンドウや他モジュールのUIは除外します。
@@ -1033,10 +1041,10 @@ This system supports Character/NPC sheets, checks and damage handling, Encroachm
 ### Compatibility and Dependencies
 
 - **Foundry VTT**: v14
-- **System version**: 2.1.0
+- **System version**: 2.1.1
 - **Languages**: 한국어 / 日本語 / English
 
-Version 2.1.0 is built for Foundry VTT 14. Operation on earlier Foundry versions is not guaranteed.
+Version 2.1.1 is built for Foundry VTT 14. Operation on earlier Foundry versions is not guaranteed.
 
 ### Installation
 
@@ -1498,6 +1506,10 @@ Double Cross and related game content are the property of their respective right
 Created by **LichSOMA**
 
 ### Release Notes
+
+#### 2.1.1 Update
+
+- Improved button UI when a theme is applied.
 
 #### 2.1.0 Update
 

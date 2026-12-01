@@ -216,3 +216,15 @@ body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvt
   .sheet-stat .skill-box .title::before {
   border-width: 1px;
 }
+
+/* Preserve native transparent utility controls. */
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) :is(button, a.button):is(.plain, .inline-control, .header-control):not(.ui-control) {
+  --button-background-color: transparent;
+  --button-border-color: transparent;
+  --button-hover-background-color: transparent;
+  --button-hover-border-color: transparent;
+}
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) .header-control:not(:disabled):focus-visible {
+  outline: 1px solid var(--dx3rd-accent);
+  outline-offset: 2px;
+}
