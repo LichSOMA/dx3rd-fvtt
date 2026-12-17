@@ -146,6 +146,8 @@ body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvt
   --button-focus-outline-color: var(--dx3rd-accent);
   --input-background-color: var(--dx3rd-control);
   --input-text-color: var(--dx3rd-text);
+  --input-focus-text-color: var(--dx3rd-text);
+  --input-placeholder-color: var(--dx3rd-muted);
   --input-border-color: var(--dx3rd-border);
   --input-focus-outline-color: var(--dx3rd-accent);
   --checkbox-background-color: var(--dx3rd-muted);
@@ -169,6 +171,7 @@ body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvt
 }
 body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) :is(input, select, textarea) {
   color: var(--dx3rd-text);
+  caret-color: var(--dx3rd-text);
 }
 body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) select option {
   background: var(--dx3rd-control);
@@ -179,8 +182,9 @@ body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvt
   --button-text-color: var(--dx3rd-accent);
 }
 /* Preserve transparent stat fields and existing special-purpose button fills. */
-body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) input::placeholder {
+body[data-dx3rd-system-theme] :is(.application.dx3rd-fvtt, .window-app.dx3rd-fvtt, .dx3rd-system-window) :is(input, textarea)::placeholder {
   color: var(--dx3rd-muted);
+  opacity: 1;
 }
 
 body[data-dx3rd-system-theme] .dx3rd-overlay-dialog__panel {
