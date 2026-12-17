@@ -509,6 +509,7 @@ Double Cross 및 관련 게임 콘텐츠의 권리는 각 권리자에게 있습
 #### 2.1.2 업데이트
 
 - 테마별 입력 안내 문구와 입력 커서의 가시성을 개선했습니다.
+- 플레이스홀더 전용 색상을 분리하고 입력값의 명도를 조정해, 안내 문구와 실제 값을 명확히 구분했습니다.
 
 #### 2.1.1 업데이트
 
@@ -1014,6 +1015,7 @@ Double Crossおよび関連ゲームコンテンツの権利は、それぞれ�
 #### 2.1.2 更新
 
 - テーマごとの入力ヒントと入力カーソルの視認性を改善しました。
+- プレースホルダー専用の配色と入力値の明度を調整し、案内文と入力済みの値を区別しやすくしました。
 
 #### 2.1.1 更新
 
@@ -1518,6 +1520,7 @@ Created by **LichSOMA**
 #### 2.1.2 Update
 
 - Improved themed input hints and text cursor visibility.
+- Give placeholders dedicated colors and distinguish them clearly from entered values.
 
 #### 2.1.1 Update
 
